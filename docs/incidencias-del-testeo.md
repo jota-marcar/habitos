@@ -98,7 +98,8 @@ Una incidencia que cambia el comportamiento descrito en la [especificación func
 ## INC-11. Los botones Cancelar y Guardar del formulario se ven grises y violeta
 
 - **Encontrada:** 2026-11-25, en el iPhone, tras actualizar iOS.
-- **Estado:** pendiente.
-- **Qué pasa:** en el formulario de creación, los botones Cancelar y Guardar aparecen con un fondo gris y el texto en violeta, que no corresponden al aspecto de la aplicación. Antes de la actualización de iOS se veían bien, y la aplicación no ha cambiado en ese aspecto.
-- **Qué se espera:** los botones se ven como antes de la actualización, con los colores de la aplicación.
-- **Por confirmar:** la versión de iOS exacta, si pasa en las dos variantes (Hábitos Dev y producción) y si afecta también al formulario de edición y al de las metas.
+- **Estado:** resuelta.
+- **Qué pasa:** en los formularios de creación y de edición (hábito, objetivo y meta), los botones Cancelar y Guardar aparecen con un fondo gris y el texto en violeta apagado, que no corresponden al aspecto de la aplicación. Antes de la actualización de iOS se veían bien, y la aplicación no ha cambiado en ese aspecto.
+- **Qué se espera:** los botones se ven con los colores de la aplicación.
+- **Por qué pasa:** desde iOS 26, el sistema mete los botones de la cabecera en una cápsula de cristal (Liquid Glass). Los nuestros eran vistas propias con un texto violeta, y el cristal les quitaba el color.
+- **Cómo se resuelve:** los formularios usan botones nativos de la barra, que iOS dibuja con su cristal sin perder el color. Siguen la convención de iOS 26 para los modales: ✕ para cancelar, en el color del texto, y ✓ para guardar, resaltado en violeta. VoiceOver los sigue leyendo como "Cancelar" y "Guardar". Se actualiza RF-52.

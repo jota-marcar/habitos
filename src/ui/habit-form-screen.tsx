@@ -2,7 +2,7 @@
 // It holds what the user types and shows the errors; each screen decides how to save it.
 
 import DateTimePicker from "@react-native-community/datetimepicker";
-import { Stack, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 import { useState } from "react";
 import {
   Keyboard,
@@ -21,7 +21,7 @@ import { localTime, localTimeOf, type LocalTime } from "@/domain/times";
 import { refreshReminders } from "@/notifications/reminders";
 import { syncSoon } from "@/sync/app-sync";
 
-import { Button, HeaderButton, Section, ToggleChip } from "./components";
+import { Button, FormHeader, Section, ToggleChip } from "./components";
 import { useDatabase } from "./database";
 import {
   AmountsSection,
@@ -137,16 +137,7 @@ export function HabitFormScreen({
         { paddingBottom: insets.bottom + spacing.md },
       ]}
     >
-      <Stack.Screen
-        options={{
-          headerLeft: () => (
-            <HeaderButton label="Cancelar" onPress={() => router.back()} />
-          ),
-          headerRight: () => (
-            <HeaderButton label="Guardar" bold onPress={save} />
-          ),
-        }}
-      />
+      <FormHeader onCancel={() => router.back()} onSave={save} />
 
       {note ? (
         <Text style={[styles.note, { color: colors.textSecondary }]}>

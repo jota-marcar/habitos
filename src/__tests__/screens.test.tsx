@@ -427,6 +427,43 @@ async function openMenu() {
   expect(screen.getByLabelText("Crear")).toBeTruthy();
 }
 
+type HeaderBarItem = {
+  accessibilityLabel?: string;
+  buttonId?: string;
+  sfSymbolName?: string;
+  variant?: string;
+};
+
+/**
+ * The buttons of the header of the screen on top. They are native buttons of the bar, not views
+ * (`FormHeader`), so they are not in the tree: they are props of the header of the last screen,
+ * the one on top.
+ */
+function headerButtons() {
+  const header = screen.container
+    .queryAll((node) => node.props.onPressHeaderBarButtonItem != null)
+    .at(-1);
+  const left: HeaderBarItem[] = header?.props.headerLeftBarButtonItems ?? [];
+  const right: HeaderBarItem[] = header?.props.headerRightBarButtonItems ?? [];
+  return { header, left, right };
+}
+
+/** Presses a button of the header of the screen on top, as iOS does: by the id of the button. */
+async function pressHeaderButton(label: string) {
+  const { header, left, right } = headerButtons();
+  const item = [...left, ...right].find(
+    (candidate) => candidate.accessibilityLabel === label,
+  );
+  if (header == null || item?.buttonId == null) {
+    throw new Error(`No header button "${label}" on the screen on top`);
+  }
+  await act(async () => {
+    header.props.onPressHeaderBarButtonItem({
+      nativeEvent: { buttonId: item.buttonId },
+    });
+  });
+}
+
 /** The names of the habits of the day, from top to bottom. */
 function habitNames() {
   return screen
@@ -869,7 +906,7 @@ describe("menu", () => {
 
 describe("new habit", () => {
   async function save() {
-    await fireEvent.press(screen.getByLabelText("Guardar"));
+    await pressHeaderButton("Guardar");
   }
 
   async function openForm() {
@@ -1197,11 +1234,30 @@ describe("new habit", () => {
     expect(screen.queryByText("08:30")).toBeNull();
   });
 
+  test("the header has native buttons, with save highlighted (INC-11)", async () => {
+    await openForm();
+
+    const { left, right } = headerButtons();
+    expect(left).toEqual([
+      expect.objectContaining({
+        accessibilityLabel: "Cancelar",
+        sfSymbolName: "xmark",
+      }),
+    ]);
+    expect(right).toEqual([
+      expect.objectContaining({
+        accessibilityLabel: "Guardar",
+        sfSymbolName: "checkmark",
+        variant: "prominent",
+      }),
+    ]);
+  });
+
   test("cancel without changes goes back to the day without asking", async () => {
     const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
     await openForm();
 
-    await fireEvent.press(screen.getByLabelText("Cancelar"));
+    await pressHeaderButton("Cancelar");
 
     expect(alert).not.toHaveBeenCalled();
     expect(screen).toHavePathname("/");
@@ -1220,7 +1276,7 @@ describe("new habit", () => {
       await openForm();
       await fireEvent.changeText(screen.getByLabelText("Nombre"), "Meditar");
 
-      await fireEvent.press(screen.getByLabelText("Cancelar"));
+      await pressHeaderButton("Cancelar");
 
       expect(alert).toHaveBeenCalledTimes(1);
       expect(alert.mock.lastCall?.[0]).toBe("¿Descartar los cambios?");
@@ -1236,7 +1292,7 @@ describe("new habit", () => {
       const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
       await openForm();
       await fireEvent.changeText(screen.getByLabelText("Nombre"), "Meditar");
-      await fireEvent.press(screen.getByLabelText("Cancelar"));
+      await pressHeaderButton("Cancelar");
 
       await pressDialogButton(alert, "Descartar");
 
@@ -1249,7 +1305,7 @@ describe("new habit", () => {
       await openForm();
       await fireEvent.press(screen.getByText("Añadir recordatorio"));
 
-      await fireEvent.press(screen.getByLabelText("Cancelar"));
+      await pressHeaderButton("Cancelar");
 
       expect(alert).toHaveBeenCalledTimes(1);
       expect(screen).toHavePathname("/habits/new");
@@ -1261,7 +1317,7 @@ describe("new habit", () => {
       await fireEvent.changeText(screen.getByLabelText("Nombre"), "Meditar");
       await fireEvent.changeText(screen.getByLabelText("Nombre"), "");
 
-      await fireEvent.press(screen.getByLabelText("Cancelar"));
+      await pressHeaderButton("Cancelar");
 
       expect(alert).not.toHaveBeenCalled();
       expect(screen).toHavePathname("/");
@@ -1272,7 +1328,7 @@ describe("new habit", () => {
       await openForm();
       await fireEvent.changeText(screen.getByLabelText("Nombre"), "Meditar");
 
-      await fireEvent.press(screen.getByLabelText("Guardar"));
+      await pressHeaderButton("Guardar");
 
       await waitFor(() => expect(screen).toHavePathname("/"));
       expect(alert).not.toHaveBeenCalled();
@@ -1516,7 +1572,7 @@ describe("edit habit (RF-08)", () => {
     await fireEvent.press(screen.getByText("Añadir recordatorio"));
     await fireEvent.press(screen.getByTestId("reminder-picker"));
     await fireEvent.press(screen.getByText("Añadir"));
-    await fireEvent.press(screen.getByLabelText("Guardar"));
+    await pressHeaderButton("Guardar");
 
     await waitFor(() => expect(screen).toHavePathname("/"));
     expect(await screen.findByText("Agua")).toBeTruthy();
@@ -1553,7 +1609,7 @@ describe("edit habit (RF-08)", () => {
     expect(screen.getByLabelText("Turquesa")).toBeChecked();
 
     await fireEvent.press(screen.getByLabelText("Rosa"));
-    await fireEvent.press(screen.getByLabelText("Guardar"));
+    await pressHeaderButton("Guardar");
 
     await waitFor(() => expect(screen).toHavePathname("/"));
     expect(await listHabits(db)).toEqual([
@@ -1578,7 +1634,7 @@ describe("edit habit (RF-08)", () => {
 
     await fireEvent.changeText(screen.getByLabelText("Nombre"), " ");
     await fireEvent.changeText(screen.getByLabelText("Cantidad"), "0");
-    await fireEvent.press(screen.getByLabelText("Guardar"));
+    await pressHeaderButton("Guardar");
 
     expect(await screen.findByText("Escribe un nombre.")).toBeTruthy();
     expect(
@@ -1615,7 +1671,7 @@ describe("reminders (RF-22 to RF-24, RF-36)", () => {
     await fireEvent.press(screen.getByText("Añadir recordatorio"));
     await fireEvent.press(screen.getByTestId("reminder-picker"));
     await fireEvent.press(screen.getByText("Añadir"));
-    await fireEvent.press(screen.getByLabelText("Guardar"));
+    await pressHeaderButton("Guardar");
   }
 
   test("saving a habit with a reminder schedules it from its next time on", async () => {
@@ -1660,7 +1716,7 @@ describe("reminders (RF-22 to RF-24, RF-36)", () => {
     await renderApp("/habits/new");
 
     await fireEvent.changeText(screen.getByLabelText("Nombre"), "Leer");
-    await fireEvent.press(screen.getByLabelText("Guardar"));
+    await pressHeaderButton("Guardar");
 
     await waitFor(() => expect(screen).toHavePathname("/"));
     expect(alert).not.toHaveBeenCalled();
@@ -1940,7 +1996,7 @@ describe("weekly goals (RF-42 to RF-50)", () => {
   }
 
   async function save() {
-    await fireEvent.press(screen.getByLabelText("Guardar"));
+    await pressHeaderButton("Guardar");
     await waitFor(() => expect(screen).toHavePathname("/"));
   }
 
@@ -2102,7 +2158,7 @@ describe("weekly goals (RF-42 to RF-50)", () => {
 
     await openNewGoal("Proyectos");
     await fireEvent.press(screen.getByText("Cantidad"));
-    await fireEvent.press(screen.getByLabelText("Guardar"));
+    await pressHeaderButton("Guardar");
 
     expect(
       await screen.findByText("La cantidad debe ser un número mayor que 0."),
@@ -2117,7 +2173,7 @@ describe("weekly goals (RF-42 to RF-50)", () => {
     await screen.findByText("Todavía no tienes objetivos semanales.");
     await openNewGoal("Proyectos");
 
-    await fireEvent.press(screen.getByLabelText("Cancelar"));
+    await pressHeaderButton("Cancelar");
 
     expect(alert.mock.lastCall?.[0]).toBe("¿Descartar los cambios?");
     expect(screen).toHavePathname("/weekly-goals/new");
@@ -2332,7 +2388,7 @@ describe("long-term goals (RF-55 to RF-61)", () => {
   }
 
   async function save() {
-    await fireEvent.press(screen.getByLabelText("Guardar"));
+    await pressHeaderButton("Guardar");
     await waitFor(() => expect(screen).toHavePathname("/"));
   }
 
@@ -2386,7 +2442,7 @@ describe("long-term goals (RF-55 to RF-61)", () => {
     await fireEvent.changeText(screen.getByLabelText("Unidad"), "libros");
 
     // The deadline has no default: saving without one says so.
-    await fireEvent.press(screen.getByLabelText("Guardar"));
+    await pressHeaderButton("Guardar");
     expect(await screen.findByText("Elige una fecha límite.")).toBeTruthy();
     expect(screen).toHavePathname("/long-term-goals/new");
 
@@ -2481,7 +2537,7 @@ describe("long-term goals (RF-55 to RF-61)", () => {
     // The calendar does not offer it, but a form left open past midnight could keep it.
     mockPicked = new Date(2026, 10, 12, 12);
     await fireEvent.press(screen.getByTestId("deadline-picker"));
-    await fireEvent.press(screen.getByLabelText("Guardar"));
+    await pressHeaderButton("Guardar");
 
     expect(
       await screen.findByText(
@@ -2498,7 +2554,7 @@ describe("long-term goals (RF-55 to RF-61)", () => {
     await fireEvent.press(screen.getByLabelText("Crear"));
     await fireEvent.press(await screen.findByText("Elegir fecha límite"));
 
-    await fireEvent.press(screen.getByLabelText("Cancelar"));
+    await pressHeaderButton("Cancelar");
 
     expect(alert).toHaveBeenCalledWith(
       "¿Descartar los cambios?",
@@ -3008,7 +3064,7 @@ describe("calendar (RF-18, RF-31)", () => {
       await screen.findByText("Los cambios se aplican desde hoy"),
     ).toBeTruthy();
 
-    await fireEvent.press(screen.getByLabelText("Cancelar"));
+    await pressHeaderButton("Cancelar");
 
     await waitFor(() => expect(screen).toHavePathname("/"));
     expect(screen.getByText("Martes, 10 nov")).toBeTruthy();
@@ -3037,7 +3093,7 @@ describe("calendar (RF-18, RF-31)", () => {
 
     await createFromMenu("Correr");
     expect(screen.getByText("Empieza el 14 de noviembre de 2026")).toBeTruthy();
-    await fireEvent.press(screen.getByLabelText("Guardar"));
+    await pressHeaderButton("Guardar");
 
     await waitFor(() => expect(screen).toHavePathname("/"));
     expect(screen.getByText("Sábado, 14 nov")).toBeTruthy();
@@ -3061,7 +3117,7 @@ describe("calendar (RF-18, RF-31)", () => {
 
     await createFromMenu("Correr");
     expect(screen.queryByText(/^Empieza el/)).toBeNull();
-    await fireEvent.press(screen.getByLabelText("Guardar"));
+    await pressHeaderButton("Guardar");
 
     await waitFor(() => expect(screen).toHavePathname("/"));
     expect(await screen.findByText("Hoy")).toBeTruthy();
@@ -3098,7 +3154,7 @@ describe("calendar (RF-18, RF-31)", () => {
       ),
     ).toBeTruthy();
     await fireEvent.changeText(screen.getByLabelText("Cantidad"), "3");
-    await fireEvent.press(screen.getByLabelText("Guardar"));
+    await pressHeaderButton("Guardar");
 
     await waitFor(() => expect(screen).toHavePathname("/"));
     expect(await listHabitVersions(db)).toEqual([

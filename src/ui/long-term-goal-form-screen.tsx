@@ -2,7 +2,7 @@
 // (RF-56). It holds what the user types and shows the errors; each screen decides how to save it.
 
 import DateTimePicker from "@react-native-community/datetimepicker";
-import { Stack, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 import { useState } from "react";
 import {
   Keyboard,
@@ -26,7 +26,7 @@ import { syncSoon } from "@/sync/app-sync";
 
 import { today } from "@/shared/clock";
 import { formatDaysLeftLine, formatFullDate } from "@/shared/format";
-import { Button, HeaderButton, Section } from "./components";
+import { Button, FormHeader, Section } from "./components";
 import { useDatabase } from "./database";
 import {
   AmountsSection,
@@ -122,16 +122,7 @@ export function LongTermGoalFormScreen({
         { paddingBottom: insets.bottom + spacing.md },
       ]}
     >
-      <Stack.Screen
-        options={{
-          headerLeft: () => (
-            <HeaderButton label="Cancelar" onPress={() => router.back()} />
-          ),
-          headerRight: () => (
-            <HeaderButton label="Guardar" bold onPress={save} />
-          ),
-        }}
-      />
+      <FormHeader onCancel={() => router.back()} onSave={save} />
 
       <NameSection
         title="Meta"
