@@ -115,7 +115,10 @@ export function HabitFormScreen({
     if (saving) return;
     setSaving(true);
     try {
-      const submitted = withPickedTime(values, picking ? pickedTime : null);
+      // Times added before choosing the limit type are not saved, nor warned about.
+      const submitted = withReminders
+        ? withPickedTime(values, pickedTime)
+        : { ...values, reminderTimes: [] };
       const rejected = await onSubmit(submitted);
       setErrors(rejected);
       if (rejected.length > 0) return;

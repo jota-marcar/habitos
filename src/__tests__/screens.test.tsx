@@ -1771,6 +1771,25 @@ describe("reminders (RF-22 to RF-24, RF-36)", () => {
     expect(alert).not.toHaveBeenCalled();
   });
 
+  test("does not warn about the reminders of a limit habit, which keeps none (RF-22)", async () => {
+    mockNotificationsAllowed = false;
+    const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
+    await renderApp("/habits/new");
+
+    await fireEvent.changeText(screen.getByLabelText("Nombre"), "Dulces");
+    await fireEvent.press(screen.getByText("Añadir recordatorio"));
+    await fireEvent.press(screen.getByTestId("reminder-picker"));
+    await fireEvent.press(screen.getByText("Añadir"));
+    await fireEvent.press(screen.getByText("Límite"));
+    await fireEvent.changeText(screen.getByLabelText("Límite"), "3");
+    await fireEvent.changeText(screen.getByLabelText("Unidad"), "dulces");
+    await pressHeaderButton("Guardar");
+
+    await waitFor(() => expect(screen).toHavePathname("/"));
+    expect(alert).not.toHaveBeenCalled();
+    expect(await listReminders(db)).toEqual([]);
+  });
+
   test("shows at once what a button of a reminder records (RF-25)", async () => {
     await addBoolean("walk", "Pasear", "21:00");
     await renderApp();
