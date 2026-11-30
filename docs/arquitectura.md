@@ -174,7 +174,7 @@ erDiagram
         uuid id
         uuid user_id
         text name
-        text type "boolean | quantitative"
+        text type "boolean | quantitative | limit"
         text color "nullable, clave de paleta"
         date created_on "primer día en que toca"
         date archived_on "nullable"
@@ -223,7 +223,7 @@ Decisiones del modelo:
 - **Metas:** dos tablas propias, sin versiones ni archivado: la configuración en `long_term_goals` y un único total por meta en `long_term_goal_entries` (clave única `long_term_goal_id`). El total va en su propia fila para que editar la meta en un dispositivo y apuntar en otro no choquen, porque la sincronización resuelve los conflictos fila a fila. Una meta está en curso de `first_day` a `deadline`, ambos incluidos, y `deadline > first_day` en las dos bases (RF-55, RF-58) ([ADR-0027](adr/0027-metas-en-dos-tablas-propias-sin-versiones-con-un-total-por-meta.md)).
 - **Campos de sincronización** en todas las tablas: identificador generado en el dispositivo (UUID), `updated_at` asignado por el servidor y `deleted` (borrado lógico) para propagar eliminaciones.
 - **En la base local** no existe `user_id` (es de un solo usuario) y cada tabla añade `pending_sync`, que marca las filas con cambios sin subir. Las claves únicas ignoran las filas borradas. Dos tablas solo existen en el dispositivo y guardan el estado de la sincronización: `sync_cursors`, hasta dónde ha bajado cada tabla, y `sync_account`, de qué cuenta son los datos ([ADR-0018](adr/0018-sincronizacion-con-pull-antes-que-push-y-union-por-clave-natural.md)).
-- **Migraciones locales:** lista ordenada en `src/data/migrations.ts`; la base guarda su versión y al abrir se aplican las que faltan. Una migración publicada no se edita.
+- **Migraciones locales:** lista ordenada en `src/data/migrations.ts`; la base guarda su versión y al abrir se aplican las que faltan. Una migración publicada no se edita. SQLite no permite cambiar un `CHECK`, así que cambiarlo exige reconstruir la tabla: una migración de tipo `rebuild` se aplica con las claves foráneas desactivadas, para que borrar la tabla antigua no borre en cascada las filas que dependen de ella, y comprueba las referencias antes de confirmar ([ADR-0028](adr/0028-habitos-de-limite-como-tercer-tipo-de-habito.md)).
 - **En la nube** (`supabase/migrations`) están las mismas tablas, columnas y claves únicas, con estas diferencias a propósito:
   - Cada tabla añade `user_id`, que por defecto es el usuario de la sesión y se borra en cascada con la cuenta.
   - Los tipos son los de Postgres: `uuid`, `date`, `boolean` y `double precision`. Las horas siguen siendo texto `HH:MM`.

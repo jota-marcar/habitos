@@ -1,7 +1,7 @@
 -- The same rules as the local database (src/data/migrations.ts): valid values and one live
 -- row per natural key.
 begin;
-select plan(12);
+select plan(13);
 
 insert into auth.users (id, email) values ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'ana@example.com');
 insert into public.habits (id, user_id, name, type, created_on) values
@@ -11,7 +11,13 @@ select throws_ok(
   $$ insert into public.habits (id, user_id, name, type, created_on)
      values ('aaaaaaaa-0000-4000-8000-000000000002', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'Swim', 'daily', '2026-11-01') $$,
   '23514', null,
-  'A habit is boolean or quantitative'
+  'A habit is boolean, quantitative or limit'
+);
+
+select lives_ok(
+  $$ insert into public.habits (id, user_id, name, type, created_on)
+     values ('aaaaaaaa-0000-4000-8000-000000000009', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'Sweets', 'limit', '2026-11-30') $$,
+  'A habit can be a limit habit'
 );
 
 select throws_ok(
