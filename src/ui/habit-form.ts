@@ -14,7 +14,7 @@ import {
   type HabitError,
   type HabitVersion,
 } from "@/domain/habits";
-import type { TrackedColor } from "@/domain/tracked";
+import type { HabitType, TrackedColor } from "@/domain/tracked";
 import {
   addReminder,
   type Reminder,
@@ -30,7 +30,7 @@ import {
   type AmountValues,
 } from "./amounts-form";
 
-export interface HabitFormValues extends AmountValues {
+export interface HabitFormValues extends AmountValues<HabitType> {
   readonly name: string;
   readonly color: TrackedColor | null;
   readonly scheduledDays: number;
@@ -79,12 +79,23 @@ export function buildHabit(
   if (!result.ok) return { ok: false, errors: result.errors };
 
   const { habit, version } = result.value;
-  const reminders = values.reminderTimes.map((time) => ({
+  const reminders = remindedTimes(habit, values).map((time) => ({
     id: newId(),
     habitId: habit.id,
     time,
   }));
   return { ok: true, habit, version, reminders };
+}
+
+/**
+ * The reminder times of the form that the habit keeps. A limit habit has none (RF-22): the form
+ * hides them, but times added before choosing that type would still be in it.
+ */
+function remindedTimes(
+  habit: Habit,
+  values: HabitFormValues,
+): readonly LocalTime[] {
+  return habit.type === "limit" ? [] : values.reminderTimes;
 }
 
 /** A habit as it is stored, with the versions and the reminders that belong to it. */
@@ -150,7 +161,7 @@ export function buildHabitChanges(
     };
   }
 
-  const times = values.reminderTimes;
+  const times = remindedTimes(habit, values);
   return {
     ok: true,
     changes: {

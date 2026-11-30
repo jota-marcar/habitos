@@ -1,9 +1,16 @@
 // What habits, weekly goals and long-term goals have in common: their type, their color, their
-// name and the amounts of the quantitative ones, with the rules that check them.
+// name and the amounts of the quantitative and limit ones, with the rules that check them.
 
 import { MAX_AMOUNT, isAmount } from "./amounts";
 
+/** The types of weekly goals and long-term goals. */
 export type TrackedType = "boolean" | "quantitative";
+
+/**
+ * Habits can also be limit habits: an amount not to exceed in a day, with a unit and an
+ * increment like a quantitative one (RF-64, ADR-0028).
+ */
+export type HabitType = TrackedType | "limit";
 
 /**
  * The colors a habit, weekly goal or long-term goal can be given to tell it apart from others
@@ -35,7 +42,7 @@ export function parseTrackedColor(text: string | null): TrackedColor | null {
   return TRACKED_COLORS.find((color) => color === text) ?? null;
 }
 
-/** The amounts of a quantitative habit, weekly goal or long-term goal: null in boolean ones. */
+/** The amounts of a quantitative or limit habit, weekly goal or long-term goal: null in boolean ones. */
 export interface Amounts {
   readonly target: number | null;
   readonly unit: string | null;
@@ -92,9 +99,9 @@ function validateAmount(
   return isAmount(value) ? [] : [tooPrecise];
 }
 
-/** Boolean ones have no amounts; quantitative ones need all of them. */
+/** Boolean ones have no amounts; quantitative and limit ones need all of them. */
 export function validateAmounts(
-  type: TrackedType,
+  type: HabitType,
   amounts: Amounts,
 ): AmountsError[] {
   if (type === "boolean") {

@@ -25,6 +25,7 @@ import {
   type PendingDigestSettings,
 } from "@/domain/digests";
 import type { Habit } from "@/domain/habits";
+import type { TrackedType } from "@/domain/tracked";
 import {
   upcomingLongTermGoalDigests,
   type GoalNeedingAttention,
@@ -132,8 +133,9 @@ export function reminderBody({ dayHabit }: UpcomingReminder): string | null {
   return `Llevas ${formatAmount(value)} de ${target} ${version.unit ?? ""}`.trim();
 }
 
-// iOS only shows the buttons of a notification after pressing and holding it (RF-25).
-const GESTURE_HINTS: Readonly<Record<Habit["type"], string>> = {
+// iOS only shows the buttons of a notification after pressing and holding it (RF-25). Limit
+// habits have no reminders (RF-22), so only these two types need a hint.
+const GESTURE_HINTS: Readonly<Record<TrackedType, string>> = {
   boolean: "Mantén pulsado para marcarlo o posponerlo",
   quantitative: "Mantén pulsado para sumar o posponerlo",
 };
@@ -219,7 +221,7 @@ export function notificationOf(
     ? NO_SNOOZE_GESTURE_HINTS
     : GESTURE_HINTS;
   const hint = showsGestureHint(gestureHint, date)
-    ? hints[dayHabit.habit.type]
+    ? hints[dayHabit.habit.type === "boolean" ? "boolean" : "quantitative"]
     : null;
   return {
     id: `${REMINDER_PREFIX}${reminder.id}.${date}`,

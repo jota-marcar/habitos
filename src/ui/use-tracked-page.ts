@@ -10,7 +10,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { LocalDate } from "@/domain/dates";
-import { isDone } from "@/domain/day";
 import {
   canRecordOn,
   decremented,
@@ -18,7 +17,7 @@ import {
   toggled,
 } from "@/domain/entries";
 import { keepGroups, type DayGroups } from "@/domain/order";
-import type { Amounts, TrackedType } from "@/domain/tracked";
+import type { Amounts, HabitType } from "@/domain/tracked";
 import { refreshReminders } from "@/notifications/reminders";
 import { onSyncedChanges, syncSoon } from "@/sync/app-sync";
 
@@ -36,7 +35,7 @@ export const SETTLE_DELAY_MS = 600;
 
 /** What a tap needs to know of an item to record it. */
 export interface Progress {
-  readonly type: TrackedType;
+  readonly type: HabitType;
   /** The amounts in force in the period on screen. */
   readonly amounts: Amounts;
   /** What is recorded in the period: 0 if there is nothing. */
@@ -75,11 +74,11 @@ export interface TrackedPage<T> {
   readonly reload: () => void;
   /** Makes a change after the ones before it and reads the period again, without sorting it. */
   readonly change: (make: () => Promise<void>) => Promise<void>;
-  /** Marks or unmarks a boolean item, or adds the increment to a quantitative one. */
+  /** Marks or unmarks a boolean item, or adds the increment to a quantitative or limit one. */
   readonly record: (id: string) => Promise<void>;
-  /** Subtracts the increment from a quantitative item. */
+  /** Subtracts the increment from a quantitative or limit item. */
   readonly decrement: (id: string) => Promise<void>;
-  /** Replaces what a quantitative item has accumulated with an exact amount. */
+  /** Replaces what a quantitative or limit item has accumulated with an exact amount. */
   readonly setAmount: (id: string, amount: number) => Promise<void>;
 }
 
@@ -197,7 +196,7 @@ export function useTrackedPage<T>(
         const value = next(progress);
         if (withHaptics) {
           const { type, amounts, done } = progress;
-          playRecorded(recordedFeedback(done, isDone(type, amounts, value)));
+          playRecorded(recordedFeedback(type, amounts, done, value));
         }
         await page.save(item, value);
       });

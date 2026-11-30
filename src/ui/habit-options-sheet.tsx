@@ -29,7 +29,7 @@ export function HabitOptionsSheet({
           : {
               id: dayHabit.habit.id,
               name: dayHabit.habit.name,
-              quantitative: dayHabit.habit.type === "quantitative",
+              type: dayHabit.habit.type,
               amounts: dayHabit.version,
               value: dayHabit.value,
               options: habitOptions(dayHabit.habit, day.date, day.today),

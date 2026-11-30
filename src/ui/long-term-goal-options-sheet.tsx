@@ -34,7 +34,7 @@ export function LongTermGoalOptionsSheet({
           : {
               id: dayGoal.goal.id,
               name: dayGoal.goal.name,
-              quantitative: dayGoal.goal.type === "quantitative",
+              type: dayGoal.goal.type,
               amounts: dayGoal.goal,
               value: dayGoal.value,
               options: longTermGoalOptions(dayGoal.goal, day, today),

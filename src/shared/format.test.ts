@@ -10,7 +10,9 @@ import {
   formatFullDate,
   formatMonthTitle,
   formatPace,
+  formatLimitProgress,
   formatProgress,
+  formatTrackedProgress,
   formatWeekRange,
 } from "./format";
 
@@ -95,4 +97,19 @@ test("formatPace says how a long-term goal is going against its pace (RF-62)", (
 test("formatDaysLeftLine starts a line with it (RF-55)", () => {
   expect(formatDaysLeftLine(217)).toBe("Quedan 217 días");
   expect(formatDaysLeftLine(0)).toBe("Último día");
+});
+
+test("formatLimitProgress shows what is available, or how much was exceeded with a plus (RF-13)", () => {
+  const sweets = { target: 3, unit: "dulces", increment: 1 };
+  expect(formatLimitProgress(0, sweets)).toBe("3 / 3 dulces");
+  expect(formatLimitProgress(1, sweets)).toBe("2 / 3 dulces");
+  expect(formatLimitProgress(3, sweets)).toBe("0 / 3 dulces");
+  expect(formatLimitProgress(4.5, sweets)).toBe("+1,5 / 3 dulces");
+});
+
+test("formatTrackedProgress follows the type: nothing for sí o no", () => {
+  const amounts = { target: 3, unit: "h", increment: 1 };
+  expect(formatTrackedProgress("boolean", 1, amounts)).toBeNull();
+  expect(formatTrackedProgress("quantitative", 1, amounts)).toBe("1 / 3 h");
+  expect(formatTrackedProgress("limit", 1, amounts)).toBe("2 / 3 h");
 });

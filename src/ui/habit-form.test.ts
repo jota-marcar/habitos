@@ -90,6 +90,28 @@ describe("buildHabit", () => {
     });
   });
 
+  test("a limit habit has amounts like a quantitative one and never keeps reminders (RF-22, RF-64)", () => {
+    const values: HabitFormValues = {
+      ...EMPTY_HABIT_FORM,
+      name: "Dulces",
+      type: "limit",
+      target: "3",
+      unit: "dulces",
+      increment: "1",
+      // Times added before choosing the limit type are not kept.
+      reminderTimes: [localTime("08:00")],
+    };
+
+    const result = buildHabit(values, sequentialIds(), today);
+
+    expect(result).toMatchObject({
+      ok: true,
+      habit: { type: "limit" },
+      version: { target: 3, unit: "dulces", increment: 1 },
+      reminders: [],
+    });
+  });
+
   test("rejects amounts that are not numbers", () => {
     const values: HabitFormValues = {
       ...EMPTY_HABIT_FORM,
@@ -308,6 +330,22 @@ describe("editing a habit (RF-08)", () => {
       addedReminders: [{ id: "id-2", habitId: "water", time: "08:30" }],
       removedReminderIds: ["r1"],
     });
+  });
+
+  test("a limit habit never gains reminders when it is edited (RF-22)", () => {
+    const sweets: StoredHabit = {
+      habit: { ...water.habit, id: "sweets", type: "limit" },
+      versions: [{ ...water.versions[0], habitId: "sweets" }],
+      reminders: [],
+    };
+    const values = {
+      ...habitFormOf(sweets.habit, sweets.versions[0], []),
+      reminderTimes: [localTime("08:30")],
+    };
+
+    const result = buildHabitChanges(sweets, values, sequentialIds(), today);
+
+    expect(result.ok && result.changes.addedReminders).toEqual([]);
   });
 
   test("the type stays as it was, whatever the form says (RF-06)", () => {

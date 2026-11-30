@@ -30,6 +30,7 @@ import { Button, FormHeader, Section } from "./components";
 import { useDatabase } from "./database";
 import {
   AmountsSection,
+  GOAL_TYPE_OPTIONS,
   ColorSection,
   NameSection,
   messagesByField,
@@ -139,6 +140,7 @@ export function LongTermGoalFormScreen({
 
       <AmountsSection
         editing={editing}
+        typeOptions={GOAL_TYPE_OPTIONS}
         values={values}
         error={messages.amounts}
         targetPlaceholder="24"

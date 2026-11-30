@@ -17,7 +17,7 @@ La `0.4.0` llegó a los probadores el 2026-11-30 como actualización del binario
 
 ## Qué viene después
 
-1. **Hábitos de límite** (RF-64, [ADR-0028](adr/0028-habitos-de-limite-como-tercer-tipo-de-habito.md)): en desarrollo, en dos PR. El primero trae la especificación y el esquema; el segundo, el dominio y la interfaz. Basta una OTA, sin build. Antes de publicarla en cada entorno hay que aplicar `20261130120000_limit_habits` con `supabase db push` en su proyecto. Lleva una migración local, así que en producción el esquema sale junto con la interfaz.
+1. **Hábitos de límite** (RF-64, [ADR-0028](adr/0028-habitos-de-limite-como-tercer-tipo-de-habito.md)): implementados en dos PR: [#128](https://github.com/jota-marcar/habitos/pull/128), con la especificación y el esquema, y el siguiente, apilado encima, con el dominio y la interfaz. Falta probarlos en el iPhone con una OTA de Hábitos Dev. Basta una OTA, sin build. Antes de publicarla en cada entorno hay que aplicar `20261130120000_limit_habits` con `supabase db push` en su proyecto. Lleva una migración local, así que en producción el esquema sale junto con la interfaz.
 2. **Cambios generales en la aplicación:** por definir y debatir con el usuario.
 3. **Estadísticas** ([IDEA-06](ideas.md#idea-06-estadísticas)): por debatir. Si no necesitan una librería nativa de gráficos, pueden salir por OTA; si la necesitan, hace falta un build.
 4. **Ideas por debatir:** las propuestas sin decidir están en [ideas.md](ideas.md), que se revisa a medida que avanza el desarrollo.

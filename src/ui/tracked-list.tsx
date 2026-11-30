@@ -14,10 +14,10 @@ import Animated, {
 } from "react-native-reanimated";
 
 import { progressOf } from "@/domain/day";
-import type { Amounts, TrackedColor, TrackedType } from "@/domain/tracked";
+import type { Amounts, HabitType, TrackedColor } from "@/domain/tracked";
 import type { DayGroups } from "@/domain/order";
 
-import { formatProgress } from "@/shared/format";
+import { formatTrackedProgress } from "@/shared/format";
 import { PROGRESS_DOT_SIZE, ProgressDot } from "./progress-dot";
 import { fontSize, spacing, useColors } from "./theme";
 import { SETTLE_DELAY_MS } from "./use-tracked-page";
@@ -40,7 +40,7 @@ const GROUP_GAP = spacing.xl;
 export interface TrackedItem {
   readonly id: string;
   readonly name: string;
-  readonly type: TrackedType;
+  readonly type: HabitType;
   readonly color: TrackedColor | null;
   readonly amounts: Amounts;
   readonly value: number;
@@ -67,7 +67,7 @@ function TrackedRow({
   const colors = useColors();
   const { id, name, type, color, amounts, value, done, detail } = item;
   const boolean = type === "boolean";
-  const progress = boolean ? null : formatProgress(value, amounts);
+  const progress = formatTrackedProgress(type, value, amounts);
 
   const targetOpacity = done ? DONE_OPACITY : 1;
   const opacity = useSharedValue(targetOpacity);
