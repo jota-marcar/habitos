@@ -165,14 +165,51 @@ const LONG_TERM_GOALS = `
     ON long_term_goal_entries (long_term_goal_id) WHERE deleted = 0;
 `;
 
+// Limit habits (ADR-0028): a third type of habit. SQLite cannot change a CHECK, so the table is
+// created again with the same columns and every row copied, in the order of the steps that
+// SQLite documents for it. The other tables refer to it by name, so they follow the new one.
+const LIMIT_HABITS: Rebuild = {
+  rebuild: `
+    CREATE TABLE habits_rebuilt (
+      id TEXT PRIMARY KEY NOT NULL,
+      name TEXT NOT NULL,
+      type TEXT NOT NULL CHECK (type IN ('boolean', 'quantitative', 'limit')),
+      created_on TEXT NOT NULL,
+      archived_on TEXT,
+      ${SYNC_COLUMNS},
+      color TEXT
+    ) STRICT;
+
+    INSERT INTO habits_rebuilt
+      (id, name, type, created_on, archived_on, updated_at, deleted, pending_sync, color)
+    SELECT id, name, type, created_on, archived_on, updated_at, deleted, pending_sync, color
+    FROM habits;
+
+    DROP TABLE habits;
+
+    ALTER TABLE habits_rebuilt RENAME TO habits;
+  `,
+};
+
+/**
+ * A migration that drops a table other tables refer to and creates it again (see `migrate`).
+ * Every other migration is just its SQL.
+ */
+export interface Rebuild {
+  readonly rebuild: string;
+}
+
+export type Migration = string | Rebuild;
+
 /** Every migration, in order. The version of the schema is the position, starting at 1. */
-export const MIGRATIONS: readonly string[] = [
+export const MIGRATIONS: readonly Migration[] = [
   INITIAL_SCHEMA,
   HABIT_COLOR,
   SYNC_STATE,
   WEEKLY_GOALS,
   QUERY_INDEXES,
   LONG_TERM_GOALS,
+  LIMIT_HABITS,
 ];
 
 /** The version of the schema of `db`: 0 for a new database. */
@@ -189,7 +226,7 @@ export async function schemaVersion(db: Database): Promise<number> {
  */
 export async function migrate(
   db: Database,
-  migrations: readonly string[] = MIGRATIONS,
+  migrations: readonly Migration[] = MIGRATIONS,
 ): Promise<void> {
   const current = await schemaVersion(db);
   if (current > migrations.length) {
@@ -199,9 +236,57 @@ export async function migrate(
   }
 
   for (let version = current + 1; version <= migrations.length; version++) {
-    await db.transaction(async (tx) => {
-      await tx.execute(migrations[version - 1]);
-      await tx.execute(`PRAGMA user_version = ${version}`);
-    });
+    const migration = migrations[version - 1];
+    if (typeof migration === "string") {
+      await apply(db, migration, version);
+    } else {
+      await withoutForeignKeys(db, () =>
+        apply(db, migration.rebuild, version, true),
+      );
+    }
+  }
+}
+
+async function apply(
+  db: Database,
+  sql: string,
+  version: number,
+  checkReferences = false,
+): Promise<void> {
+  await db.transaction(async (tx) => {
+    await tx.execute(sql);
+    // With the foreign keys off nothing checks the references while the tables change, so
+    // they are checked at the end: a rebuild that broke one is undone entirely.
+    if (checkReferences) {
+      const broken = await tx.all("PRAGMA foreign_key_check");
+      if (broken.length > 0) {
+        throw new Error(
+          `The migration to schema version ${version} broke ${broken.length} references.`,
+        );
+      }
+    }
+    await tx.execute(`PRAGMA user_version = ${version}`);
+  });
+}
+
+/**
+ * Runs `task` with the foreign keys off, as SQLite requires to rebuild a table others refer to:
+ * with them on, dropping the old table would delete in cascade every row that refers to it,
+ * such as the whole history of the habits. SQLite ignores this pragma inside a transaction, so
+ * it goes around it. The foreign keys are left as they were, also if the task fails.
+ */
+async function withoutForeignKeys(
+  db: Database,
+  task: () => Promise<void>,
+): Promise<void> {
+  // This pragma always returns exactly one row.
+  const [{ foreign_keys: before }] = await db.all<{ foreign_keys: number }>(
+    "PRAGMA foreign_keys",
+  );
+  await db.execute("PRAGMA foreign_keys = OFF");
+  try {
+    await task();
+  } finally {
+    await db.execute(`PRAGMA foreign_keys = ${before}`);
   }
 }

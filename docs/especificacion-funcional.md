@@ -30,10 +30,12 @@ La aplicación empezó por los hábitos diarios, que fueron su MVP. Se ha amplia
 | **Hábito** | `Habit` | Algo que el usuario quiere hacer de forma periódica (por ejemplo, "Meditar" o "Beber agua"). |
 | **Hábito booleano** | `boolean` | Se cumple o no se cumple (por ejemplo, "Meditar"). |
 | **Hábito cuantitativo** | `quantitative` | Tiene una cantidad que alcanzar, con unidad (por ejemplo, "Beber agua: 2 L"). |
-| **Cantidad** | `target` | Lo que hay que alcanzar para cumplir un hábito cuantitativo en un día, un objetivo semanal de cantidad en una semana o una meta de cantidad (por ejemplo, 2 L o 5 h). |
-| **Lo acumulado** | `value` | Lo que se lleva apuntado de un hábito cuantitativo en un día, de un objetivo semanal de cantidad en una semana o de una meta de cantidad. |
-| **Incremento** | `increment` | Cantidad que se suma con cada toque en un hábito cuantitativo (por ejemplo, 250 ml). |
-| **Unidad** | `unit` | Texto corto que acompaña a las cantidades de un hábito cuantitativo (por ejemplo, "L" o "páginas"). |
+| **Hábito de límite** | `limit` | Tiene una cantidad que no se debe superar en un día, con unidad (por ejemplo, "Dulces: 3"). Lo ideal es no consumir nada. |
+| **Cantidad** | `target` | Lo que hay que alcanzar para cumplir un hábito cuantitativo en un día, un objetivo semanal de cantidad en una semana o una meta de cantidad (por ejemplo, 2 L o 5 h). En un hábito de límite, lo que no se debe superar en un día. |
+| **Lo acumulado** | `value` | Lo que se lleva apuntado de un hábito cuantitativo o de límite en un día, de un objetivo semanal de cantidad en una semana o de una meta de cantidad. En un hábito de límite, lo consumido. |
+| **Lo disponible** | `available` | Lo que aún se puede consumir de un hábito de límite en un día: la cantidad menos lo acumulado. Es negativo si se ha superado la cantidad. |
+| **Incremento** | `increment` | Cantidad que se suma con cada toque en un hábito cuantitativo o de límite (por ejemplo, 250 ml). |
+| **Unidad** | `unit` | Texto corto que acompaña a las cantidades de un hábito cuantitativo o de límite (por ejemplo, "L" o "páginas"). |
 | **Días programados** | `scheduledDays` | Días de la semana en los que toca un hábito. |
 | **Registro** | `Entry` | Lo que se ha apuntado de un hábito en un día concreto: cumplido o no, o lo acumulado. |
 | **Día** | `day` | Periodo de 00:00 a 23:59 en la hora local del dispositivo. |
@@ -133,12 +135,12 @@ La aplicación tiene una sola pantalla principal, con una página por horizonte:
   | Dato | Obligatorio | Notas |
   |------|-------------|-------|
   | Nombre | Sí | Texto corto, de 40 caracteres como máximo. |
-  | Tipo | Sí | Booleano o cuantitativo. No se puede cambiar después de crearlo. |
-  | Cantidad | Solo cuantitativo | Número mayor que 0 y hasta 999.999, con 2 decimales como máximo. |
-  | Unidad | Solo cuantitativo | Texto libre corto, de 10 caracteres como máximo: "L", "páginas", "min"… |
-  | Incremento | Solo cuantitativo | Número mayor que 0 y hasta 999.999, con 2 decimales como máximo. Por defecto, 1. |
+  | Tipo | Sí | Booleano, cuantitativo o de límite (RF-64). No se puede cambiar después de crearlo. |
+  | Cantidad | Solo cuantitativo o de límite | Número mayor que 0 y hasta 999.999, con 2 decimales como máximo. |
+  | Unidad | Solo cuantitativo o de límite | Texto libre corto, de 10 caracteres como máximo: "L", "páginas", "min"… |
+  | Incremento | Solo cuantitativo o de límite | Número mayor que 0 y hasta 999.999, con 2 decimales como máximo. Por defecto, 1. |
   | Días programados | Sí | Al menos un día. Por defecto, todos. |
-  | Recordatorios | No | Cero o más horas del día (ver 3.6). |
+  | Recordatorios | No | Cero o más horas del día (ver 3.6). Un hábito de límite no tiene (RF-22). |
   | Color | No | Uno de una paleta de 12 colores, o ninguno. Por defecto, ninguno. Tocar el color elegido lo quita. |
 
   El hábito empieza el día que se está viendo al crearlo si es un día futuro, para poder planificar hábitos que empiecen un día concreto; el formulario lo indica con una línea discreta: "Empieza el 20 de noviembre de 2026". Creado desde el día actual o desde un día pasado, empieza el día actual. Si se creó desde un día pasado, al guardarlo la pantalla pasa al día actual, para que se vea el hábito recién creado. No aparece en los días anteriores a su inicio.
@@ -164,6 +166,7 @@ Es la pantalla principal de la aplicación (ver 3.1).
     - En cualquier otro día, por la hora de su primer recordatorio.
     - Los que no tienen recordatorio van al final y, a igualdad, se mantiene el orden de creación.
     - El orden se calcula con la hora en que se muestra el día; con la aplicación abierta, la lista no se reordena sola al pasar las horas.
+  - Un hábito de límite está en los pendientes en el día actual, y nunca cambia de grupo en él (RF-64).
   - Un hábito que se cumple, o que deja de estar cumplido, se marca al momento y se queda en su sitio un instante (algo más de medio segundo), durante el cual se atenúa o recupera su brillo poco a poco. Pasado ese tiempo sin tocar ningún hábito, se desplaza con una breve animación hasta el otro grupo, de modo que se vea por qué cambia de sitio. Cada toque vuelve a empezar la espera: mientras se siguen tocando hábitos, la lista no se mueve bajo el dedo. En el grupo de llegada ocupa el lugar que le corresponde por sus recordatorios, y el resto de la lista no se reordena.
   - Los cambios que llegan de fuera mientras se ve el día (desde un recordatorio o desde otro dispositivo) no mueven la lista: los hábitos pasan a su grupo la próxima vez que se muestra el día o tras la siguiente pausa en los toques.
   - Si llega la medianoche con la aplicación abierta, la pantalla pasa sola al nuevo día actual. Si se estaba viendo otro día (RF-18), se queda en él.
@@ -171,14 +174,22 @@ Es la pantalla principal de la aplicación (ver 3.1).
 - **RF-13.** Cada hábito de la lista muestra su nombre y su estado:
   - Booleano: solo el nombre.
   - Cuantitativo: el nombre, lo acumulado y la cantidad (por ejemplo, "1,25 / 2 L").
-  - En los dos, un hábito cumplido se muestra atenuado.
-  - Un hábito con color lleva delante del nombre una circunferencia de ese color que se va rellenando, como las agujas de un reloj desde las 12, a medida que avanza el progreso del día. Un hábito booleano la tiene vacía o llena; uno cuantitativo, en proporción a lo acumulado sobre la cantidad, y llena al alcanzarla o superarla. Si algún hábito del día tiene color, los que no lo tienen dejan ese hueco vacío, para que los nombres queden alineados; si ninguno lo tiene, no hay circunferencias.
+  - De límite: el nombre, lo disponible y la cantidad (por ejemplo, "2 / 3 dulces"). Al superar la cantidad, lo que se ha pasado, con un signo más: "+1 / 3 dulces".
+  - En todos, un hábito cumplido se muestra atenuado.
+  - Un hábito con color lleva delante del nombre una circunferencia de ese color que se va rellenando, como las agujas de un reloj desde las 12, a medida que avanza el progreso del día. Un hábito booleano la tiene vacía o llena; uno cuantitativo, en proporción a lo acumulado sobre la cantidad, y llena al alcanzarla o superarla. Uno de límite va al revés: empieza llena y se vacía en proporción a lo disponible sobre la cantidad, hasta quedar vacía al llegar a la cantidad o superarla. Si algún hábito del día tiene color, los que no lo tienen dejan ese hueco vacío, para que los nombres queden alineados; si ninguno lo tiene, no hay circunferencias.
 - **RF-14.** Un hábito booleano se marca y desmarca con un toque.
-- **RF-15.** Un hábito cuantitativo suma su incremento con un toque. Desde sus opciones (RF-34) también se puede restar el incremento o escribir la cantidad exacta. Lo acumulado nunca baja de 0 y admite 2 decimales como máximo.
+- **RF-15.** Un hábito cuantitativo o de límite suma su incremento con un toque; en uno de límite, el toque apunta lo consumido y lo disponible baja. Desde sus opciones (RF-34) también se puede restar el incremento o escribir la cantidad exacta. Lo acumulado nunca baja de 0 y admite 2 decimales como máximo.
 - **RF-16.** Un hábito cuantitativo cuenta como cumplido cuando lo acumulado alcanza la cantidad. Se puede superar.
+- **RF-64.** Un **hábito de límite** sirve para hacer algo menos, no más: "Dulces: 3" son los dulces que se pueden comer como mucho en un día, idealmente ninguno.
+  - Cuenta como cumplido si, al terminar el día, lo acumulado no supera la cantidad. Llegar justo a ella también lo cumple (0 / 3).
+  - En el día actual y en los futuros está pendiente, aunque no quede nada disponible o se haya superado la cantidad: hay algo que hacer, aguantar las ganas hasta que acabe el día. Verlo arriba al abrir la aplicación sirve en sí mismo de recordatorio.
+  - En los días pasados está cumplido o no según lo consumido, y se muestra en su grupo (RF-12).
+  - Se puede superar la cantidad, para que lo apuntado sea fiel a lo que pasó (principio 4).
+  - La cantidad exacta (RF-34) es lo consumido, que es lo que el usuario sabe ("he comido 2"), no lo disponible.
 - **RF-39.** Los toques sobre la lista se notan en la mano, con las mismas vibraciones que usa el propio sistema del teléfono:
   - El toque que cumple un hábito (marcar uno booleano o alcanzar la cantidad de uno cuantitativo) da la vibración de tarea terminada.
-  - Cualquier otro toque que apunta algo (sumar sin llegar a la cantidad, superarla o desmarcar) da un toque sutil.
+  - El toque que supera la cantidad de un hábito de límite da la vibración de aviso del sistema, y los siguientes también: se nota en la mano que se ha pasado.
+  - Cualquier otro toque que apunta algo (sumar sin llegar a la cantidad, superarla en uno cuantitativo, apuntar en uno de límite sin superarla o desmarcar) da un toque sutil.
   - Mantener pulsado un hábito para abrir sus opciones (RF-34) da un golpe ligero, como los menús del sistema.
   - Nada más vibra: ni el menú, ni el calendario, ni lo que se hace desde las opciones. Si el usuario ha desactivado las vibraciones del sistema, la aplicación tampoco vibra.
 - **RF-17.** Un hábito aparece en los días programados a partir del día en que empieza (RF-06), nunca en días anteriores.
@@ -186,13 +197,13 @@ Es la pantalla principal de la aplicación (ver 3.1).
 
   | Opción | Hoy y días pasados | Días futuros | Hábito archivado |
   |--------|--------------------|--------------|------------------|
-  | Restar el incremento (solo cuantitativo) | Sí | No | Sí |
-  | Escribir la cantidad exacta (solo cuantitativo) | Sí | No | Sí |
+  | Restar el incremento (solo cuantitativo o de límite) | Sí | No | Sí |
+  | Escribir la cantidad exacta (solo cuantitativo o de límite) | Sí | No | Sí |
   | Editar (RF-08) | Sí | Sí | No |
   | Archivar (RF-10) | Sí | Sí | No |
   | Eliminar (RF-11) | Sí | Sí | Sí |
 
-  - Las opciones se despliegan desde abajo, como el menú (RF-32), y se cierran igual. Arriba muestran el nombre del hábito y, si es cuantitativo, lo que lleva.
+  - Las opciones se despliegan desde abajo, como el menú (RF-32), y se cierran igual. Arriba muestran el nombre del hábito y, si es cuantitativo o de límite, lo que lleva, como en la lista (RF-13).
   - Al restar el incremento, las opciones siguen abiertas para poder repetirlo; las demás las cierran.
   - La cantidad exacta se escribe en un diálogo del sistema, que parte de lo que lleva el hábito. Si lo escrito no es una cantidad válida, el diálogo vuelve a pedirla e indica el motivo.
 
@@ -213,6 +224,7 @@ Es la pantalla principal de la aplicación (ver 3.1).
 ### 3.6 Recordatorios
 
 - **RF-22.** Cada hábito puede tener cero, una o varias horas de recordatorio. Cada hora se fija con precisión de minuto y un hábito no puede repetir la misma hora. Si se guarda el hábito con el selector de hora abierto, la hora elegida se añade; para no añadirla está "Descartar".
+  - Un hábito de límite no tiene recordatorios, y su formulario no los ofrece: no hay nada que hacer a una hora concreta, sino aguantarse todo el día, y verlo entre los pendientes ya lo recuerda (RF-64).
 - **RF-23.** Un recordatorio solo se envía los días programados del hábito.
 - **RF-24.** Si el hábito ya está cumplido ese día, sus recordatorios pendientes de ese día no se envían, tampoco los pospuestos. Un hábito cuantitativo que ha avanzado sin llegar a la cantidad sí se recuerda, y el recordatorio indica lo que lleva y la cantidad (por ejemplo, "llevas 1 de 2 L").
 - **RF-25.** Desde el propio recordatorio, sin abrir la aplicación, el usuario puede:
@@ -224,7 +236,7 @@ Es la pantalla principal de la aplicación (ver 3.1).
 - **RF-26.** Al tocar el recordatorio (fuera de sus botones), se abre la aplicación en el día actual, en la página de Hábitos, aunque se hubiera dejado en otra.
 - **RF-27.** Los recordatorios funcionan sin conexión.
 - **RF-37.** Además de los recordatorios de cada hábito, la aplicación envía cada día un **aviso de pendientes**, por defecto a las 21:00. Así se le recuerda al usuario lo que aún no ha hecho, también los hábitos que no tienen recordatorios, y no se olvida de registrar lo que ya ha hecho. La hora por defecto es tardía a propósito: aún da tiempo a hacer algo y cubre casi todo lo que hay que apuntar.
-  - El aviso solo se envía si a esa hora quedan hábitos del día sin cumplir. Cuentan todos los pendientes, también los cuantitativos a medias y los que aún tienen un recordatorio más tarde.
+  - El aviso solo se envía si a esa hora quedan hábitos del día sin cumplir. Cuentan todos los pendientes, también los cuantitativos a medias y los que aún tienen un recordatorio más tarde, salvo los de límite: no hay nada que hacer ni que apuntar, y contarlos haría llegar el aviso todos los días, con lo que se acabaría ignorando.
   - El aviso dice cuántos hábitos quedan y los nombra en el orden de la vista del día (RF-12). Si son muchos o tienen nombres largos, la lista se recorta (por ejemplo, "Leer, Beber agua, Correr y 2 más").
   - Al tocarlo se abre la aplicación en el día actual, como un recordatorio (RF-26). No tiene botones, porque reúne varios hábitos.
   - En Ajustes, el usuario puede desactivar el aviso y cambiar su hora, con precisión de minuto, como un recordatorio (RF-22). El cambio se aplica en el momento: si la nueva hora de hoy aún no ha pasado, el aviso de hoy ya llega a esa hora.
@@ -360,7 +372,7 @@ Funcionalidades descartadas por ahora, en orden aproximado de interés:
 1. Estadísticas: rachas, porcentaje de cumplimiento, calendario de actividad. Cuando existan, tendrán su opción en el menú (RF-32); hasta entonces el menú no la muestra.
 2. Widget en la pantalla de inicio para marcar hábitos.
 3. Más tipos de frecuencia en los hábitos. "3 veces por semana" se cubre con un objetivo semanal (ver [3.8](#38-objetivos-semanales)).
-4. Más tipos de hábito.
+4. Más tipos de hábito, y límites en los objetivos semanales ("como mucho 2 cenas fuera a la semana"). Un hábito de límite de 0 ("no fumar") también queda fuera: es un booleano en negativo y merece su propio diseño (RF-64).
 5. Reordenar manualmente los hábitos.
 6. Automatizaciones (registrar hábitos sin intervención del usuario).
 7. Compartir o comparar hábitos con amigos.

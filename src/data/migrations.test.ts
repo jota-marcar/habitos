@@ -90,6 +90,82 @@ describe("migrate", () => {
     expect(await schemaVersion(db)).toBe(MIGRATIONS.length);
   });
 
+  test("the habits of the previous version keep everything when their table is rebuilt for the limit habits (ADR-0028)", async () => {
+    await migrate(db, MIGRATIONS.slice(0, 6));
+    await db.execute(`
+      INSERT INTO habits (id, name, type, created_on, archived_on, color, updated_at, pending_sync)
+        VALUES ('h1', 'Water', 'quantitative', '2026-11-01', NULL, 'blue', '2026-11-02T10:00:00Z', 0),
+               ('h2', 'Read', 'boolean', '2026-11-01', '2026-11-20', NULL, NULL, 1);
+      INSERT INTO habit_versions (id, habit_id, effective_from, scheduled_days, target, unit, increment)
+        VALUES ('v1', 'h1', '2026-11-01', 127, 2, 'L', 0.25),
+               ('v2', 'h2', '2026-11-01', 31, NULL, NULL, NULL);
+      INSERT INTO entries (id, habit_id, date, value)
+        VALUES ('e1', 'h1', '2026-11-02', 1.5), ('e2', 'h2', '2026-11-02', 1);
+      INSERT INTO reminders (id, habit_id, time) VALUES ('r1', 'h1', '08:00');
+    `);
+    const tablesOfHabits = ["habits", "habit_versions", "entries", "reminders"];
+    const contents = () =>
+      Promise.all(
+        tablesOfHabits.map((table) =>
+          db.all(`SELECT * FROM ${table} ORDER BY id`),
+        ),
+      );
+    const before = await contents();
+
+    await migrate(db);
+
+    expect(await contents()).toEqual(before);
+    expect(await schemaVersion(db)).toBe(MIGRATIONS.length);
+    await expect(
+      db.run(
+        "INSERT INTO habits (id, name, type, created_on) VALUES ('h3', 'Sweets', 'limit', '2026-11-30')",
+      ),
+    ).resolves.toEqual({ changes: 1 });
+    // The other tables still refer to the habits, and the foreign keys are on again.
+    expect(await db.all("PRAGMA foreign_keys")).toEqual([{ foreign_keys: 1 }]);
+    await expect(
+      db.run(
+        "INSERT INTO reminders (id, habit_id, time) VALUES ('r2', 'missing', '09:00')",
+      ),
+    ).rejects.toThrow();
+    await db.run("DELETE FROM habits WHERE id = 'h1'");
+    expect(await db.all("SELECT id FROM entries")).toEqual([{ id: "e2" }]);
+    expect(await db.all("SELECT id FROM reminders")).toEqual([]);
+  });
+
+  test("a rebuild runs with the foreign keys off, so dropping the old table deletes nothing in cascade", async () => {
+    const schema =
+      "CREATE TABLE p (id TEXT PRIMARY KEY); CREATE TABLE c (id TEXT, p_id TEXT REFERENCES p (id) ON DELETE CASCADE); INSERT INTO p VALUES ('a'); INSERT INTO c VALUES ('x', 'a');";
+    const rebuild = {
+      rebuild:
+        "CREATE TABLE p2 (id TEXT PRIMARY KEY, n INTEGER); INSERT INTO p2 (id) SELECT id FROM p; DROP TABLE p; ALTER TABLE p2 RENAME TO p;",
+    };
+
+    await migrate(db, [schema, rebuild]);
+
+    expect(await db.all("SELECT id, p_id FROM c")).toEqual([
+      { id: "x", p_id: "a" },
+    ]);
+  });
+
+  test("a rebuild that breaks a reference changes nothing and leaves the foreign keys as they were", async () => {
+    const schema =
+      "CREATE TABLE p (id TEXT PRIMARY KEY); CREATE TABLE c (id TEXT, p_id TEXT REFERENCES p (id)); INSERT INTO p VALUES ('a'); INSERT INTO c VALUES ('x', 'a');";
+    const losingRows = {
+      rebuild:
+        "CREATE TABLE p2 (id TEXT PRIMARY KEY); DROP TABLE p; ALTER TABLE p2 RENAME TO p;",
+    };
+    await migrate(db, [schema]);
+
+    await expect(migrate(db, [schema, losingRows])).rejects.toThrow(
+      "broke 1 references",
+    );
+
+    expect(await db.all("SELECT id FROM p")).toEqual([{ id: "a" }]);
+    expect(await schemaVersion(db)).toBe(1);
+    expect(await db.all("PRAGMA foreign_keys")).toEqual([{ foreign_keys: 1 }]);
+  });
+
   test.each([
     [
       "reading the entries of a day",
@@ -185,6 +261,17 @@ describe("schema", () => {
     await db.run(
       "INSERT INTO habits (id, name, type, created_on) VALUES ('h', 'Read', 'boolean', '2026-11-01')",
     );
+  });
+
+  test("admits the three types of habit (ADR-0028)", async () => {
+    for (const type of ["quantitative", "limit"]) {
+      await expect(
+        db.run(
+          "INSERT INTO habits (id, name, type, created_on) VALUES (?, 'X', ?, '2026-11-01')",
+          [type, type],
+        ),
+      ).resolves.toEqual({ changes: 1 });
+    }
   });
 
   test("a new row is pending synchronization, not deleted and without server date", async () => {
