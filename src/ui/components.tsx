@@ -1,5 +1,6 @@
 // Reusable pieces of the interface, styled with the tokens of the theme (ADR-0010).
 
+import { Stack } from "expo-router";
 import type { ReactNode } from "react";
 import {
   Pressable,
@@ -13,36 +14,39 @@ import {
 
 import { fontSize, radius, spacing, useColors } from "./theme";
 
-/** A text button for the header of a screen. */
-export function HeaderButton({
-  label,
-  accessibilityLabel,
-  onPress,
-  bold = false,
+/**
+ * The buttons of a form in the header: cancel on the left and save on the right. They are native
+ * buttons of the bar, so that iOS draws them with its own glass and keeps their color; a view of
+ * ours inside the header loses it.
+ */
+export function FormHeader({
+  onCancel,
+  onSave,
 }: {
-  label: string;
-  accessibilityLabel?: string;
-  onPress: () => void;
-  bold?: boolean;
+  onCancel: () => void;
+  onSave: () => void;
 }) {
   const colors = useColors();
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel ?? label}
-      hitSlop={spacing.sm}
-      onPress={onPress}
-    >
-      <Text
-        style={[
-          styles.headerButton,
-          { color: colors.primary },
-          bold && styles.bold,
-        ]}
-      >
-        {label}
-      </Text>
-    </Pressable>
+    <>
+      <Stack.Toolbar placement="left">
+        <Stack.Toolbar.Button
+          icon="xmark"
+          accessibilityLabel="Cancelar"
+          tintColor={colors.text}
+          onPress={onCancel}
+        />
+      </Stack.Toolbar>
+      <Stack.Toolbar placement="right">
+        <Stack.Toolbar.Button
+          icon="checkmark"
+          accessibilityLabel="Guardar"
+          variant="prominent"
+          tintColor={colors.primary}
+          onPress={onSave}
+        />
+      </Stack.Toolbar>
+    </>
   );
 }
 
@@ -281,9 +285,7 @@ const SWATCH_SIZE = 44;
 const SWATCH_COLOR_SIZE = 30;
 
 const styles = StyleSheet.create({
-  bold: { fontWeight: "600" },
   pressed: { opacity: 0.6 },
-  headerButton: { fontSize: fontSize.body },
   button: {
     alignItems: "center",
     borderRadius: radius.md,

@@ -1,7 +1,7 @@
 // The form of a weekly goal, shared by the screens that create one (RF-42) and edit one (RF-43).
 // It holds what the user types and shows the errors; each screen decides how to save it.
 
-import { Stack, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 import { useState } from "react";
 import { ScrollView, StyleSheet, Text } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -12,7 +12,7 @@ import { refreshReminders } from "@/notifications/reminders";
 import { syncSoon } from "@/sync/app-sync";
 
 import { today } from "@/shared/clock";
-import { HeaderButton, Section, SwitchRow } from "./components";
+import { FormHeader, Section, SwitchRow } from "./components";
 import { useDatabase } from "./database";
 import {
   AmountsSection,
@@ -83,16 +83,7 @@ export function WeeklyGoalFormScreen({
         { paddingBottom: insets.bottom + spacing.md },
       ]}
     >
-      <Stack.Screen
-        options={{
-          headerLeft: () => (
-            <HeaderButton label="Cancelar" onPress={() => router.back()} />
-          ),
-          headerRight: () => (
-            <HeaderButton label="Guardar" bold onPress={save} />
-          ),
-        }}
-      />
+      <FormHeader onCancel={() => router.back()} onSave={save} />
 
       {note ? (
         <Text style={[styles.note, { color: colors.textSecondary }]}>
