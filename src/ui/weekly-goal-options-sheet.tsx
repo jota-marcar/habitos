@@ -35,7 +35,7 @@ export function WeeklyGoalOptionsSheet({
           : {
               id: weekGoal.goal.id,
               name: weekGoal.goal.name,
-              quantitative: weekGoal.goal.type === "quantitative",
+              type: weekGoal.goal.type,
               amounts: weekGoal.version,
               value: weekGoal.value,
               options: weeklyGoalOptions(weekGoal.goal, week, today),

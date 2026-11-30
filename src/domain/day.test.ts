@@ -1,6 +1,9 @@
 import {
+  availableOf,
   habitsForDay,
   isDone,
+  isHabitDone,
+  isOverLimit,
   nextStartAfter,
   progressOf,
   scheduledHabitsForDay,
@@ -67,7 +70,7 @@ function idsFor(
   data: Parameters<typeof habitsForDay>[0],
   date: Parameters<typeof habitsForDay>[1],
 ) {
-  return habitsForDay(data, date).map((dayHabit) => dayHabit.habit.id);
+  return habitsForDay(data, date, date).map((dayHabit) => dayHabit.habit.id);
 }
 
 describe("isDone", () => {
@@ -112,6 +115,90 @@ describe("progressOf", () => {
 
   test("a quantitative habit with no target has no progress", () => {
     expect(progressOf("quantitative", booleanVersion, 5)).toBe(0);
+  });
+});
+
+describe("limit habits (RF-64)", () => {
+  const sweets = version("sweets", "2026-10-01", {
+    target: 3,
+    unit: "dulces",
+    increment: 1,
+  });
+
+  test("what is available is the target minus what was consumed, negative past it", () => {
+    expect(availableOf(sweets, 0)).toBe(3);
+    expect(availableOf(sweets, 2)).toBe(1);
+    expect(availableOf(sweets, 4)).toBe(-1);
+    expect(availableOf(version("x", "2026-10-01", { target: 0.3 }), 0.1)).toBe(
+      0.2,
+    );
+  });
+
+  test("without a target, anything consumed exceeds it", () => {
+    expect(availableOf(version("x", "2026-10-01"), 1)).toBe(-1);
+  });
+
+  test("only consuming more than the target exceeds it", () => {
+    expect(isOverLimit(sweets, 3)).toBe(false);
+    expect(isOverLimit(sweets, 3.5)).toBe(true);
+  });
+
+  test("is pending until its day is over, even with nothing available or exceeded", () => {
+    for (const value of [0, 3, 4]) {
+      expect(isHabitDone("limit", sweets, value, tuesday, tuesday)).toBe(false);
+      expect(isHabitDone("limit", sweets, value, wednesday, tuesday)).toBe(
+        false,
+      );
+    }
+  });
+
+  test("a past day is done if the target was not exceeded, also when reached exactly", () => {
+    expect(isHabitDone("limit", sweets, 0, monday, tuesday)).toBe(true);
+    expect(isHabitDone("limit", sweets, 3, monday, tuesday)).toBe(true);
+    expect(isHabitDone("limit", sweets, 4, monday, tuesday)).toBe(false);
+  });
+
+  test("the other types do not depend on the day", () => {
+    expect(isHabitDone("boolean", sweets, 1, tuesday, tuesday)).toBe(true);
+    expect(isHabitDone("quantitative", sweets, 2, monday, tuesday)).toBe(false);
+  });
+
+  test("its progress starts full and empties with what is consumed (RF-13)", () => {
+    expect(progressOf("limit", sweets, 0)).toBe(1);
+    expect(progressOf("limit", sweets, 1.5)).toBe(0.5);
+    expect(progressOf("limit", sweets, 3)).toBe(0);
+    expect(progressOf("limit", sweets, 5)).toBe(0);
+    expect(progressOf("limit", version("x", "2026-10-01"), 1)).toBe(0);
+  });
+
+  describe("in the day", () => {
+    const data = {
+      habits: [habit("sweets", { type: "limit" }), habit("meditate")],
+      versions: [sweets, version("meditate", "2026-10-01")],
+      entries: [
+        entry("sweets", "2026-10-26", 2),
+        entry("sweets", "2026-10-27", 1),
+      ],
+    };
+
+    test("is done on a past day within its target and pending today", () => {
+      expect(
+        habitsForDay(data, monday, tuesday).find(
+          (d) => d.habit.id === "sweets",
+        ),
+      ).toMatchObject({ value: 2, done: true });
+      expect(
+        habitsForDay(data, tuesday, tuesday).find(
+          (d) => d.habit.id === "sweets",
+        ),
+      ).toMatchObject({ value: 1, done: false });
+    });
+
+    test("reminders and digests leave it out (RF-22, RF-37)", () => {
+      expect(
+        scheduledHabitsForDay(data, tuesday).map((d) => d.habit.id),
+      ).toEqual(["meditate"]);
+    });
   });
 });
 
@@ -164,7 +251,7 @@ describe("habitsForDay", () => {
       ],
     };
 
-    expect(habitsForDay(data, wednesday)).toEqual([
+    expect(habitsForDay(data, wednesday, wednesday)).toEqual([
       { habit: meditate, version: meditateVersion, value: 1, done: true },
       { habit: water, version: waterVersion, value: 1.25, done: false },
     ]);
@@ -176,7 +263,7 @@ describe("habitsForDay", () => {
       versions: [version("meditate", "2026-10-01")],
       entries: [],
     };
-    expect(habitsForDay(data, wednesday)).toMatchObject([
+    expect(habitsForDay(data, wednesday, wednesday)).toMatchObject([
       { value: 0, done: false },
     ]);
   });
@@ -249,13 +336,13 @@ describe("habitsForDay", () => {
     };
 
     test("past days keep the target they had then", () => {
-      expect(habitsForDay(data, monday)).toMatchObject([
+      expect(habitsForDay(data, monday, monday)).toMatchObject([
         { value: 2, done: true, version: { target: 2 } },
       ]);
     });
 
     test("the new target applies from the day of the change", () => {
-      expect(habitsForDay(data, tuesday)).toMatchObject([
+      expect(habitsForDay(data, tuesday, tuesday)).toMatchObject([
         { value: 2, done: false, version: { target: 3 } },
       ]);
     });
@@ -272,7 +359,7 @@ describe("habitsForDay", () => {
         entries: [entry("water", "2026-10-28", 1)],
       };
 
-      expect(habitsForDay(withEntry, wednesday)).toMatchObject([
+      expect(habitsForDay(withEntry, wednesday, wednesday)).toMatchObject([
         { value: 1, done: false, version: { target: 3 } },
       ]);
     });
@@ -283,7 +370,7 @@ describe("habitsForDay", () => {
         entries: [entry("water", "2026-10-28", 0)],
       };
 
-      expect(habitsForDay(unmarked, wednesday)).toMatchObject([
+      expect(habitsForDay(unmarked, wednesday, wednesday)).toMatchObject([
         { value: 0, done: false },
       ]);
     });
@@ -324,7 +411,7 @@ describe("habitsForDay", () => {
     test("stays on the day it was archived after unmarking it, to mark it again", () => {
       const entries = [entry("meditate", "2026-10-27", 0)];
       const data = { habits: [archived], versions, entries };
-      expect(habitsForDay(data, tuesday)).toMatchObject([
+      expect(habitsForDay(data, tuesday, tuesday)).toMatchObject([
         { value: 0, done: false },
       ]);
     });
@@ -332,7 +419,7 @@ describe("habitsForDay", () => {
     test("appears on the day it was archived if something was recorded", () => {
       const entries = [entry("meditate", "2026-10-27", 1)];
       const data = { habits: [archived], versions, entries };
-      expect(habitsForDay(data, tuesday)).toMatchObject([
+      expect(habitsForDay(data, tuesday, tuesday)).toMatchObject([
         { value: 1, done: true },
       ]);
     });

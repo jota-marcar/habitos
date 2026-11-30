@@ -42,9 +42,11 @@ export async function answerReminder(
     listEntries(db, date, date),
   ]);
   // The habit may have been deleted or archived since the reminder was scheduled.
-  const dayHabit = habitsForDay({ habits, versions, entries }, date).find(
-    (d) => d.habit.id === notification.habitId,
-  );
+  const dayHabit = habitsForDay(
+    { habits, versions, entries },
+    date,
+    now.date,
+  ).find((d) => d.habit.id === notification.habitId);
   if (dayHabit === undefined) return false;
 
   const { habit, version, value } = dayHabit;

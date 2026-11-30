@@ -6,10 +6,10 @@ import { Alert } from "react-native";
 
 import { parseAmount } from "@/domain/amounts";
 import { exactAmount } from "@/domain/entries";
-import type { Amounts } from "@/domain/tracked";
+import type { Amounts, HabitType } from "@/domain/tracked";
 import type { HabitOption } from "@/domain/options";
 
-import { formatAmount, formatProgress } from "@/shared/format";
+import { formatAmount, formatTrackedProgress } from "@/shared/format";
 import { AMOUNT_ERROR_MESSAGES } from "./messages";
 import { Sheet, SheetOption, SheetTitle, type SheetState } from "./sheet";
 
@@ -27,7 +27,7 @@ const ICONS: Readonly<
 export interface OptionsItem {
   readonly id: string;
   readonly name: string;
-  readonly quantitative: boolean;
+  readonly type: HabitType;
   readonly amounts: Amounts;
   readonly value: number;
   readonly options: readonly HabitOption[];
@@ -67,8 +67,12 @@ function Options({
   item,
   actions,
 }: Omit<Props, "testID" | "item"> & { item: OptionsItem }) {
-  const { id, name, quantitative, amounts, value } = item;
+  const { id, name, type, amounts, value } = item;
   const unit = amounts.unit ?? "";
+  // What is typed or subtracted in a limit habit is what was consumed, which is what the user
+  // knows ("he comido 2"), not what is available, which is what the list shows (RF-64).
+  const limit = type === "limit";
+  const increment = `${formatAmount(amounts.increment ?? 0)} ${unit}`.trim();
 
   // The native prompt of iOS. A rejected amount opens it again with the reason, keeping
   // what was typed.
@@ -106,8 +110,10 @@ function Options({
     ]);
 
   const labels: Readonly<Record<HabitOption, string>> = {
-    decrement: `Restar ${formatAmount(amounts.increment ?? 0)} ${unit}`.trim(),
-    exact_amount: "Escribir la cantidad",
+    decrement: limit
+      ? `Restar ${increment} de lo consumido`
+      : `Restar ${increment}`,
+    exact_amount: limit ? "Escribir lo consumido" : "Escribir la cantidad",
     edit: "Editar",
     archive: "Archivar",
     delete: "Eliminar",
@@ -119,7 +125,10 @@ function Options({
     decrement: () => void actions.decrement(id),
     exact_amount: () => {
       sheet.close();
-      askAmount(`Cantidad en ${unit}`, formatAmount(value));
+      askAmount(
+        limit ? `Lo consumido, en ${unit}` : `Cantidad en ${unit}`,
+        formatAmount(value),
+      );
     },
     edit: () => {
       sheet.close();
@@ -148,7 +157,7 @@ function Options({
     <>
       <SheetTitle
         title={name}
-        detail={quantitative ? formatProgress(value, amounts) : null}
+        detail={formatTrackedProgress(type, value, amounts)}
       />
       {item.options.map((option) => (
         <SheetOption

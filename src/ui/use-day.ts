@@ -38,11 +38,11 @@ export interface Day {
   readonly habits: DayGroups<DayHabit> | null;
   /** Whether there is any habit at all, on this day or not. */
   readonly hasAnyHabit: boolean;
-  /** Marks or unmarks a boolean habit, or adds the increment to a quantitative one. */
+  /** Marks or unmarks a boolean habit, or adds the increment to a quantitative or limit one. */
   readonly record: (habitId: string) => Promise<void>;
-  /** Subtracts the increment from a quantitative habit (RF-15). */
+  /** Subtracts the increment from a quantitative or limit habit (RF-15). */
   readonly decrement: (habitId: string) => Promise<void>;
-  /** Replaces what a quantitative habit has accumulated with an exact amount (RF-15). */
+  /** Replaces what a quantitative or limit habit has accumulated with an exact amount (RF-15). */
   readonly setAmount: (habitId: string, amount: number) => Promise<void>;
   /** Archives a habit as of today (RF-10). */
   readonly archive: (habitId: string) => Promise<void>;
@@ -77,6 +77,7 @@ export function useDay(): Day {
         const dayHabits = habitsForDay(
           { habits: allHabits, versions, entries },
           day,
+          today(),
         );
         // The current day is sorted by what is overdue and what comes next; any other day, by
         // the first reminders (RF-12).

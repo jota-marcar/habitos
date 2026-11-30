@@ -5,13 +5,15 @@ import { parseAmount } from "@/domain/amounts";
 import {
   DEFAULT_INCREMENT,
   type Amounts,
+  type HabitType,
   type TrackedType,
 } from "@/domain/tracked";
 
 import { formatAmount } from "@/shared/format";
 
-export interface AmountValues {
-  readonly type: TrackedType;
+/** Goals are of sí o no or of cantidad; habits can also be limit habits (RF-64). */
+export interface AmountValues<Type extends HabitType = TrackedType> {
+  readonly type: Type;
   /** The amounts as typed, so that "1," can be shown while typing "1,5". */
   readonly target: string;
   readonly unit: string;
@@ -28,25 +30,25 @@ export const EMPTY_AMOUNTS: AmountValues = {
 /**
  * The amounts typed in the form, for an item of `type`. A boolean one has none, even if they
  * were typed before changing the type; text that is not a number is rejected like a missing
- * amount.
+ * amount. A limit habit has them like a quantitative one.
  */
 export function amountsOf(
-  type: TrackedType,
+  type: HabitType,
   values: Omit<AmountValues, "type">,
 ): Amounts {
-  const quantitative = type === "quantitative";
+  const withAmounts = type !== "boolean";
   return {
-    target: quantitative ? parseAmount(values.target) : null,
-    unit: quantitative ? values.unit : null,
-    increment: quantitative ? parseAmount(values.increment) : null,
+    target: withAmounts ? parseAmount(values.target) : null,
+    unit: withAmounts ? values.unit : null,
+    increment: withAmounts ? parseAmount(values.increment) : null,
   };
 }
 
 /** The form filled in with an item of `type` and its amounts. */
-export function amountValuesOf(
-  type: TrackedType,
+export function amountValuesOf<Type extends HabitType>(
+  type: Type,
   amounts: Amounts,
-): AmountValues {
+): AmountValues<Type> {
   const amount = (value: number | null, missing: string) =>
     value === null ? missing : formatAmount(value);
   return {

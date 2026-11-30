@@ -25,6 +25,7 @@ import { Button, FormHeader, Section, ToggleChip } from "./components";
 import { useDatabase } from "./database";
 import {
   AmountsSection,
+  HABIT_TYPE_OPTIONS,
   ColorSection,
   NameSection,
   messagesByField,
@@ -73,9 +74,12 @@ export function HabitFormScreen({
   const { scrollProps, revealEnd, onPickerLayout } = useRevealEnd();
 
   const messages = messagesByField(errors);
-  // An open picker counts: saving would add its time (RF-22).
+  // A limit habit has no reminders: the form does not offer them (RF-22).
+  const withReminders = values.type !== "limit";
+  // An open picker counts: saving would add its time (RF-22). Not once it is hidden.
+  const picking = withReminders && pickedTime !== null;
   const closeSaved = useDiscardGuard(
-    pickedTime !== null || hasFormChanges(values, initialValues),
+    picking || hasFormChanges(values, initialValues),
   );
 
   const update = (changes: Partial<HabitFormValues>) =>
@@ -111,7 +115,10 @@ export function HabitFormScreen({
     if (saving) return;
     setSaving(true);
     try {
-      const submitted = withPickedTime(values, pickedTime);
+      // Times added before choosing the limit type are not saved, nor warned about.
+      const submitted = withReminders
+        ? withPickedTime(values, pickedTime)
+        : { ...values, reminderTimes: [] };
       const rejected = await onSubmit(submitted);
       setErrors(rejected);
       if (rejected.length > 0) return;
@@ -160,6 +167,7 @@ export function HabitFormScreen({
 
       <AmountsSection
         editing={editing}
+        typeOptions={HABIT_TYPE_OPTIONS}
         values={values}
         error={messages.amounts}
         targetPlaceholder="2"
@@ -181,55 +189,59 @@ export function HabitFormScreen({
         </View>
       </Section>
 
-      <Section title="Recordatorios" error={reminderError}>
-        {values.reminderTimes.map((time) => (
-          <View key={time} style={styles.reminder}>
-            <Text style={[styles.reminderTime, { color: colors.text }]}>
-              {time}
-            </Text>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`Quitar el recordatorio de las ${time}`}
-              hitSlop={spacing.sm}
-              onPress={() => removeReminder(time)}
-            >
-              <Text style={[styles.remove, { color: colors.danger }]}>
-                Quitar
+      {withReminders ? (
+        <Section title="Recordatorios" error={reminderError}>
+          {values.reminderTimes.map((time) => (
+            <View key={time} style={styles.reminder}>
+              <Text style={[styles.reminderTime, { color: colors.text }]}>
+                {time}
               </Text>
-            </Pressable>
-          </View>
-        ))}
-        {pickedTime === null ? (
-          <Button
-            label="Añadir recordatorio"
-            variant="secondary"
-            onPress={openPicker}
-          />
-        ) : (
-          <>
-            <DateTimePicker
-              testID="reminder-picker"
-              mode="time"
-              display="spinner"
-              locale="es-ES"
-              value={dateAt(pickedTime)}
-              onLayout={onPickerLayout}
-              onValueChange={(_event, date) => setPickedTime(localTimeOf(date))}
-            />
-            <View style={styles.pickerActions}>
-              <Button
-                label="Descartar"
-                variant="secondary"
-                onPress={() => {
-                  setPickedTime(null);
-                  setReminderError(null);
-                }}
-              />
-              <Button label="Añadir" onPress={confirmReminder} />
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`Quitar el recordatorio de las ${time}`}
+                hitSlop={spacing.sm}
+                onPress={() => removeReminder(time)}
+              >
+                <Text style={[styles.remove, { color: colors.danger }]}>
+                  Quitar
+                </Text>
+              </Pressable>
             </View>
-          </>
-        )}
-      </Section>
+          ))}
+          {pickedTime === null ? (
+            <Button
+              label="Añadir recordatorio"
+              variant="secondary"
+              onPress={openPicker}
+            />
+          ) : (
+            <>
+              <DateTimePicker
+                testID="reminder-picker"
+                mode="time"
+                display="spinner"
+                locale="es-ES"
+                value={dateAt(pickedTime)}
+                onLayout={onPickerLayout}
+                onValueChange={(_event, date) =>
+                  setPickedTime(localTimeOf(date))
+                }
+              />
+              <View style={styles.pickerActions}>
+                <Button
+                  label="Descartar"
+                  variant="secondary"
+                  onPress={() => {
+                    setPickedTime(null);
+                    setReminderError(null);
+                  }}
+                />
+                <Button label="Añadir" onPress={confirmReminder} />
+              </View>
+            </>
+          )}
+        </Section>
+      ) : null}
     </ScrollView>
   );
 }

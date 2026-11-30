@@ -3,7 +3,7 @@
 
 import { localDate } from "@/domain/dates";
 import { type Habit, type HabitVersion } from "@/domain/habits";
-import { parseTrackedColor, type TrackedType } from "@/domain/tracked";
+import { parseTrackedColor, type HabitType } from "@/domain/tracked";
 import type { Reminder } from "@/domain/reminders";
 
 import type { Database } from "./database";
@@ -33,8 +33,8 @@ function toHabit(row: HabitRow): Habit {
   return {
     id: row.id,
     name: row.name,
-    // The table only admits the two types.
-    type: row.type as TrackedType,
+    // The table only admits the three types (ADR-0028).
+    type: row.type as HabitType,
     // A key this version does not know is read as no color (ADR-0014).
     color: parseTrackedColor(row.color),
     createdOn: localDate(row.created_on),

@@ -264,7 +264,7 @@ jest.mock("react-native-safe-area-context", () => {
 // The haptics played, in order.
 const mockHaptics: string[] = [];
 jest.mock("expo-haptics", () => ({
-  NotificationFeedbackType: { Success: "success" },
+  NotificationFeedbackType: { Success: "success", Warning: "warning" },
   ImpactFeedbackStyle: { Light: "light" },
   notificationAsync: async (type: string) => {
     mockHaptics.push(`notification:${type}`);
@@ -693,6 +693,35 @@ describe("day view", () => {
     ]);
   });
 
+  test("a limit habit counts down what is available, stays pending and warns once exceeded (RF-13, RF-39, RF-64)", async () => {
+    await addHabit(
+      db,
+      habit("sweets", { name: "Dulces", type: "limit" }),
+      version("sweets", { target: 2, unit: "dulces", increment: 1 }),
+    );
+    await renderApp();
+    expect(await screen.findByText("2 / 2 dulces")).toBeTruthy();
+    mockHaptics.length = 0;
+
+    await fireEvent.press(screen.getByTestId("habit-sweets"));
+    await screen.findByText("1 / 2 dulces");
+    await fireEvent.press(screen.getByTestId("habit-sweets"));
+    await screen.findByText("0 / 2 dulces");
+    // Reaching the limit does not do it: the day is not over.
+    expect(screen.getByTestId("fade-sweets")).toHaveStyle({ opacity: 1 });
+    await fireEvent.press(screen.getByTestId("habit-sweets"));
+    expect(await screen.findByText("+1 / 2 dulces")).toBeTruthy();
+
+    expect(mockHaptics).toEqual([
+      "selection",
+      "selection",
+      "notification:warning",
+    ]);
+    expect(await listEntries(db, TODAY, TODAY)).toEqual([
+      expect.objectContaining({ habitId: "sweets", value: 3 }),
+    ]);
+  });
+
   test("holding a habit is felt like a context menu of iOS", async () => {
     await addBoolean("walk", "Pasear");
     await renderApp();
@@ -1017,6 +1046,26 @@ describe("new habit", () => {
     expect(await listHabitVersions(db)).toEqual([
       expect.objectContaining({ target: 2, unit: "L", increment: 0.25 }),
     ]);
+  });
+
+  test("creates a limit habit, which offers no reminders (RF-22, RF-64)", async () => {
+    await renderApp("/habits/new");
+
+    await fireEvent.changeText(screen.getByLabelText("Nombre"), "Dulces");
+    expect(screen.getByText("Añadir recordatorio")).toBeTruthy();
+    await fireEvent.press(screen.getByText("Límite"));
+    expect(screen.queryByText("Añadir recordatorio")).toBeNull();
+    await fireEvent.changeText(screen.getByLabelText("Límite"), "3");
+    await fireEvent.changeText(screen.getByLabelText("Unidad"), "dulces");
+    await save();
+
+    expect(await listHabits(db)).toEqual([
+      expect.objectContaining({ name: "Dulces", type: "limit" }),
+    ]);
+    expect(await listHabitVersions(db)).toEqual([
+      expect.objectContaining({ target: 3, unit: "dulces", increment: 1 }),
+    ]);
+    expect(await listReminders(db)).toEqual([]);
   });
 
   test("the fields stop at their limits while typing (RF-06)", async () => {
@@ -1720,6 +1769,25 @@ describe("reminders (RF-22 to RF-24, RF-36)", () => {
 
     await waitFor(() => expect(screen).toHavePathname("/"));
     expect(alert).not.toHaveBeenCalled();
+  });
+
+  test("does not warn about the reminders of a limit habit, which keeps none (RF-22)", async () => {
+    mockNotificationsAllowed = false;
+    const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
+    await renderApp("/habits/new");
+
+    await fireEvent.changeText(screen.getByLabelText("Nombre"), "Dulces");
+    await fireEvent.press(screen.getByText("Añadir recordatorio"));
+    await fireEvent.press(screen.getByTestId("reminder-picker"));
+    await fireEvent.press(screen.getByText("Añadir"));
+    await fireEvent.press(screen.getByText("Límite"));
+    await fireEvent.changeText(screen.getByLabelText("Límite"), "3");
+    await fireEvent.changeText(screen.getByLabelText("Unidad"), "dulces");
+    await pressHeaderButton("Guardar");
+
+    await waitFor(() => expect(screen).toHavePathname("/"));
+    expect(alert).not.toHaveBeenCalled();
+    expect(await listReminders(db)).toEqual([]);
   });
 
   test("shows at once what a button of a reminder records (RF-25)", async () => {

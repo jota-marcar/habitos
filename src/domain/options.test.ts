@@ -39,6 +39,16 @@ describe("habitOptions (RF-34)", () => {
     ]);
   });
 
+  test("a limit habit has the options to correct what was consumed (RF-64)", () => {
+    expect(habitOptions(habit({ type: "limit" }), today, today)).toEqual([
+      "decrement",
+      "exact_amount",
+      "edit",
+      "archive",
+      "delete",
+    ]);
+  });
+
   test("a boolean habit has no options to correct the amount", () => {
     expect(habitOptions(habit({ type: "boolean" }), today, today)).toEqual([
       "edit",

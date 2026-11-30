@@ -1,11 +1,12 @@
 // The habits of a day: which habits are due on a date and how each one is going.
 // This is what the main screen shows (RF-12, RF-13).
 
+import { roundAmount } from "./amounts";
 import { weekdayOf, type LocalDate } from "./dates";
 import type { Entry } from "./entries";
 import { type Habit, type HabitVersion } from "./habits";
 import { versionOn } from "./versions";
-import { type Amounts, type TrackedType } from "./tracked";
+import { type Amounts, type HabitType, type TrackedType } from "./tracked";
 import { isScheduledOn } from "./schedule";
 
 export interface DayHabit {
@@ -31,14 +32,53 @@ export function isDone(
 }
 
 /**
- * How much of the day's goal is done, from 0 to 1 (RF-13). A boolean habit is either not done
- * or done; a quantitative one goes up with the amount and stays at 1 past the target.
+ * What can still be consumed of a limit habit: its target minus what is recorded, negative once
+ * the target is exceeded (RF-64).
  */
-export function progressOf(
-  type: TrackedType,
+export function availableOf(
   version: Pick<Amounts, "target">,
   value: number,
 ): number {
+  return roundAmount((version.target ?? 0) - value);
+}
+
+/** Whether a limit habit has more recorded than its target (RF-64). Reaching it is fine. */
+export function isOverLimit(
+  version: Pick<Amounts, "target">,
+  value: number,
+): boolean {
+  return availableOf(version, value) < 0;
+}
+
+/**
+ * Whether a habit is done on `date`. A limit habit is only done once its day is over, if it
+ * was not exceeded: until then there is still something to do, holding back (RF-64).
+ */
+export function isHabitDone(
+  type: HabitType,
+  version: Pick<Amounts, "target">,
+  value: number,
+  date: LocalDate,
+  today: LocalDate,
+): boolean {
+  if (type === "limit") return date < today && !isOverLimit(version, value);
+  return isDone(type, version, value);
+}
+
+/**
+ * How much of the day's goal is done, from 0 to 1 (RF-13). A boolean habit is either not done
+ * or done; a quantitative one goes up with the amount and stays at 1 past the target. A limit
+ * habit goes the other way: it starts full and empties with what is consumed (RF-64).
+ */
+export function progressOf(
+  type: HabitType,
+  version: Pick<Amounts, "target">,
+  value: number,
+): number {
+  if (type === "limit") {
+    if (version.target === null) return 0;
+    return Math.max(0, availableOf(version, value)) / version.target;
+  }
   if (isDone(type, version, value)) return 1;
   if (type === "boolean" || version.target === null) return 0;
   return value / version.target;
@@ -83,7 +123,8 @@ export function nextStartAfter(
  * The habits shown on `date`, in the order of `habits`: those created on or before that day,
  * not retired by archiving, and scheduled for that weekday in the version in force then or
  * with an entry that day, so that changing the scheduled days hides nothing already recorded
- * (RF-09, RF-12, RF-17). It works the same for past, present and future days.
+ * (RF-09, RF-12, RF-17). It works the same for past, present and future days; `today` only
+ * tells whether the day of a limit habit is over (RF-64).
  */
 export function habitsForDay(
   data: {
@@ -92,6 +133,7 @@ export function habitsForDay(
     readonly entries: readonly Entry[];
   },
   date: LocalDate,
+  today: LocalDate,
 ): DayHabit[] {
   const weekday = weekdayOf(date);
   const versionsByHabit = groupBy(data.versions, (v) => v.habitId);
@@ -117,22 +159,26 @@ export function habitsForDay(
       habit,
       version,
       value,
-      done: isDone(habit.type, version, value),
+      done: isHabitDone(habit.type, version, value, date, today),
     });
   }
   return dayHabits;
 }
 
 /**
- * The habits of `date` that are scheduled that day. A habit shown only because it has an entry
- * is left out: reminders and digests only warn on its scheduled days (RF-23, RF-37).
+ * The habits of `date` that reminders and digests warn about: those scheduled that day. A habit
+ * shown only because it has an entry is left out: they only warn on its scheduled days (RF-23,
+ * RF-37). Limit habits are left out too: there is nothing to do at a time, and the digest
+ * would come every day (RF-22, RF-37). Without them, `today` changes nothing, so the day
+ * itself stands for it: these days are never past.
  */
 export function scheduledHabitsForDay(
   data: Parameters<typeof habitsForDay>[0],
   date: LocalDate,
 ): DayHabit[] {
   const weekday = weekdayOf(date);
-  return habitsForDay(data, date).filter(({ version }) =>
-    isScheduledOn(version.scheduledDays, weekday),
+  return habitsForDay(data, date, date).filter(
+    ({ habit, version }) =>
+      habit.type !== "limit" && isScheduledOn(version.scheduledDays, weekday),
   );
 }

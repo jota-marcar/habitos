@@ -3,7 +3,8 @@
 import type { Month } from "@/domain/calendar";
 import { weekdayOf, type LocalDate, type Weekday } from "@/domain/dates";
 import type { Pace } from "@/domain/long-term-goals";
-import type { Amounts, TrackedColor } from "@/domain/tracked";
+import { availableOf } from "@/domain/day";
+import type { Amounts, HabitType, TrackedColor } from "@/domain/tracked";
 import type { Week } from "@/domain/weeks";
 
 /** Initials of the weekdays, from Monday to Sunday. */
@@ -144,6 +145,30 @@ export function formatAmount(value: number): string {
 export function formatProgress(value: number, amounts: Amounts): string {
   const target = formatAmount(amounts.target ?? 0);
   return `${formatAmount(value)} / ${target} ${amounts.unit ?? ""}`.trim();
+}
+
+/**
+ * How a limit habit is going (RF-13): what is still available, "2 / 3 dulces", or how much
+ * the target was exceeded by, "+1 / 3 dulces".
+ */
+export function formatLimitProgress(value: number, amounts: Amounts): string {
+  const available = availableOf(amounts, value);
+  const shown =
+    available < 0 ? `+${formatAmount(-available)}` : formatAmount(available);
+  const target = formatAmount(amounts.target ?? 0);
+  return `${shown} / ${target} ${amounts.unit ?? ""}`.trim();
+}
+
+/** How a habit or goal of `type` is going, or null if it is of sí o no (RF-13, RF-46). */
+export function formatTrackedProgress(
+  type: HabitType,
+  value: number,
+  amounts: Amounts,
+): string | null {
+  if (type === "boolean") return null;
+  return type === "limit"
+    ? formatLimitProgress(value, amounts)
+    : formatProgress(value, amounts);
 }
 
 /**
