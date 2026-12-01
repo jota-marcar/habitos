@@ -216,7 +216,13 @@ GitHub Actions comprueba cada cambio. Los flujos están en `.github/workflows/`.
 - **Database solo corre en la CI**: necesita Docker para levantar la base de Supabase, y en el PC no lo hay. Un fallo de los tests del esquema se ve en el PR, no con `npm run verify` ([ADR-0015](docs/adr/0015-pruebas-del-esquema-de-supabase-con-pgtap-en-la-ci.md)).
 - **La CLI de Supabase de la CI** se instala con `supabase/setup-cli` y una versión exacta (`version` en `ci.yml`). Para actualizarla se cambia esa versión en un PR, después de leer sus notas.
 
-## 9. Idioma
+## 9. Tamaño de los ficheros
+
+Un fichero largo cuesta mucho contexto al leerlo, a una persona y a Claude, y suele mezclar varias responsabilidades. ESLint (`max-lines`) lo impide: como mucho 500 líneas de código por fichero y 800 en los tests, sin contar las líneas en blanco ni los comentarios. Los tests tienen más margen porque repiten su preparación.
+
+Si un fichero llega al límite, se divide por responsabilidad, no se sube el límite: los tests de las pantallas, por ejemplo, van en `src/__tests__/screens/`, un fichero por funcionalidad que comparten el arnés `harness.tsx`.
+
+## 10. Idioma
 
 El código se escribe en inglés y la documentación en español ([ADR-0007](docs/adr/0007-codigo-en-ingles-y-documentacion-en-espanol.md)). La regla: lo que está dentro de un fichero de código o de configuración va en inglés; la prosa para personas va en español.
 

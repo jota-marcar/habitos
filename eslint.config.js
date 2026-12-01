@@ -70,4 +70,23 @@ module.exports = defineConfig([
     },
   },
   ...["data", "shared", "sync", "notifications", "auth", "ui"].map(layerRule),
+  {
+    // Short files: a long one costs a lot of context to read, to people and to Claude, and it
+    // usually does more than one thing. Tests repeat their setup, so they get more room.
+    rules: {
+      "max-lines": [
+        "error",
+        { max: 500, skipBlankLines: true, skipComments: true },
+      ],
+    },
+  },
+  {
+    files: ["**/*.test.{js,ts,tsx}", "**/__tests__/**"],
+    rules: {
+      "max-lines": [
+        "error",
+        { max: 800, skipBlankLines: true, skipComments: true },
+      ],
+    },
+  },
 ]);

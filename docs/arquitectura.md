@@ -108,7 +108,7 @@ Convenciones del dominio:
   - `ui/horizon-pages.tsx`: lo que muestra cada página en su recuadro, la lista o el texto de cuando no hay nada.
   - `ui/use-reveal-end.ts`: el desplazamiento del formulario que deja a la vista un selector nativo abierto al final, como el de la hora de un recordatorio o el calendario de la fecha límite.
 
-Las pantallas están en `src/app/` porque es la ubicación de la plantilla de Expo; dentro solo van rutas, y los tests van fuera (en `src/__tests__/` o junto al código que prueban, fuera de `src/app/`). Los imports usan el alias `@/` → `src/`.
+Las pantallas están en `src/app/` porque es la ubicación de la plantilla de Expo; dentro solo van rutas, y los tests van fuera (en `src/__tests__/` o junto al código que prueban, fuera de `src/app/`). Los de las pantallas están en `src/__tests__/screens/`, uno por funcionalidad, y comparten `harness.tsx`: los mocks de los módulos nativos, del reloj y de los servicios, y las utilidades. Cada test lo importa antes que nada, porque un módulo que se cargue antes que los mocks se queda con los reales. Los imports usan el alias `@/` → `src/`.
 
 ## 5. Modelo de datos
 
