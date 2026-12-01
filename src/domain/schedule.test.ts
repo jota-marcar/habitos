@@ -4,11 +4,11 @@ import {
   isScheduledOn,
   isValidScheduledDays,
 } from "./schedule";
-import { scheduledDaysFrom } from "./testing/schedule";
 
 describe("isScheduledOn", () => {
+  // The mask is shared with the backend: Monday is bit 0 and Sunday is bit 6.
   test("checks a single weekday", () => {
-    const weekdaysOnly = scheduledDaysFrom([0, 1, 2, 3, 4]);
+    const weekdaysOnly = 0b0011111;
     expect(isScheduledOn(weekdaysOnly, 0)).toBe(true);
     expect(isScheduledOn(weekdaysOnly, 4)).toBe(true);
     expect(isScheduledOn(weekdaysOnly, 5)).toBe(false);
