@@ -27,6 +27,7 @@ La `0.4.0` llegó a los probadores el 2026-11-30 como actualización del binario
 
 - Quitar la dependencia `expo-system-ui`. En iOS solo pone el color de fondo de la vista raíz, y la app no lo configura. Quitarla también de `ignoreDependencies` en `knip.jsonc`.
 - Pasar `npx knip` al script `verify` y quitar su paso propio de `ci.yml`.
+- Aplicar los 8 parches de la SDK que señala `expo-doctor` con `npx expo install --fix`: `expo` 58.1, `expo-crypto`, `expo-dev-client`, `expo-notifications`, `expo-router`, `expo-splash-screen`, `expo-updates` y `jest-expo`. Comprobado el 2026-12-01: cambian casi todos los módulos nativos.
 
 ## Decisiones pendientes
 
