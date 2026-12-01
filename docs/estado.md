@@ -21,7 +21,7 @@ La `0.4.0` llegó a los probadores el 2026-11-30 como actualización del binario
 2. **Cambios generales en la aplicación:** por definir y debatir con el usuario.
 3. **Estadísticas** ([IDEA-06](ideas.md#idea-06-estadísticas)): por debatir. Si no necesitan una librería nativa de gráficos, pueden salir por OTA; si la necesitan, hace falta un build.
 4. **Ideas por debatir:** las propuestas sin decidir están en [ideas.md](ideas.md), que se revisa a medida que avanza el desarrollo.
-5. **Al tocar los ficheros afectados:** TypeScript más estricto, dividir los ficheros más grandes, quitar lo que sobra y revisar la regla de separar los textos.
+5. **Pendiente de la auditoría del 2026-11-22:** TypeScript más estricto (C5: `noUncheckedIndexedAccess` y `no-floating-promises`), dividir los ficheros más grandes (C6: `screens.test.tsx` ya pasa de 3.900 líneas, `planner.ts` y `app/index.tsx`) y relajar la regla de separar los textos hasta que haya un segundo idioma (C8). Las otras 44 propuestas están resueltas.
 
 **Para el próximo build:** quitar la dependencia `expo-system-ui`. En iOS solo pone el color de fondo de la vista raíz, y la app no lo configura. Cambia la huella nativa, así que quitarla antes bloquearía las OTA a los binarios instalados.
 
