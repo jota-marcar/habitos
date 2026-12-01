@@ -8,7 +8,7 @@ import Storage from "expo-sqlite/kv-store";
 import { parseLocalDate, type LocalDate } from "@/domain/dates";
 import type { GestureHint } from "@/domain/reminders";
 
-import { NO_GESTURE_HINT } from "./planner";
+import { NO_GESTURE_HINT } from "./notification-content";
 
 const STARTED_ON_KEY = "gestureHint.startedOn";
 const LEARNED_KEY = "gestureHint.learned";

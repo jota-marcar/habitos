@@ -11,7 +11,8 @@ import { snoozedTime } from "@/domain/reminders";
 import type { LocalDateTime } from "@/domain/times";
 
 import type { Notifier, ReminderResponse } from "./notifier";
-import { BUTTONS, signatureOf, snoozedNotification } from "./planner";
+import { BUTTONS, snoozedNotification } from "./notification-content";
+import { signatureOf } from "./notification-sync";
 
 /**
  * Does what the user asked from a reminder at `now`. Returns whether something was recorded,

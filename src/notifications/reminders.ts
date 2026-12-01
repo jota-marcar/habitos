@@ -21,12 +21,8 @@ import {
   startGestureHint,
 } from "./gesture-hint-store";
 import { readPendingDigestSettings } from "./pending-digest-store";
-import {
-  localDateTimeOf,
-  planReminders,
-  serialized,
-  syncNotifications,
-} from "./planner";
+import { serialized, syncNotifications } from "./notification-sync";
+import { localDateTimeOf, planReminders } from "./planner";
 
 // Set by `refreshReminders`, the only way to reach `refresh`.
 let database!: Database;

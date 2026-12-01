@@ -11,7 +11,7 @@ import {
   onReminderRecorded,
 } from "./actions";
 import type { PlannedNotification, ReminderResponse } from "./notifier";
-import { signatureOf } from "./planner";
+import { signatureOf } from "./notification-sync";
 import { fakeNotifier } from "./testing/fake-notifier";
 
 let db: TestDatabase;

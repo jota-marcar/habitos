@@ -18,7 +18,7 @@ import {
   startGestureHint,
 } from "./gesture-hint-store";
 import { readPendingDigestSettings } from "./pending-digest-store";
-import { NO_GESTURE_HINT } from "./planner";
+import { NO_GESTURE_HINT } from "./notification-content";
 import { listenToReminders, refreshReminders } from "./reminders";
 import type { fakeNotifier } from "./testing/fake-notifier";
 
