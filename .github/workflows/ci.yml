@@ -31,6 +31,10 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run verify
+      # Unused files, exports and dependencies (knip.jsonc). It joins `verify` with the next
+      # native build: changing the scripts of package.json changes the fingerprint.
+      - name: Unused code
+        run: npx knip
       # Metro resolves imports that Jest mocks or never reaches: a broken one would only fail
       # when publishing. The bundle is left out of the repository.
       - name: Bundle the app

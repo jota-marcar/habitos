@@ -56,6 +56,7 @@ No dependen de que Claude se acuerde: se cumplen siempre.
 | Test de [`app.json`](../src/__tests__/app-json.test.ts) | Que se cuelen valores de desarrollo que escribe EAS ([ADR-0008](adr/0008-variantes-de-desarrollo-y-produccion.md)) |
 | [`build.mjs`](../scripts/build.mjs) y [`update.mjs`](../scripts/update.mjs) | Publicar con cambios sin commit, producción desde algo que no sea `main` al día, o una OTA sin `SENTRY_AUTH_TOKEN` para subir los source maps ([ADR-0026](adr/0026-informes-de-errores-anonimos-con-sentry.md)) |
 | Revisión `/code-review` dentro de `/pr` | Fallos que se escapan a quien escribió el código |
+| [`knip`](../knip.jsonc) en la CI | Ficheros, exports y dependencias que ya no se usan |
 | [CI](../.github/workflows/ci.yml) en cada Pull Request | Que llegue a `main` algo que no pasa `verify` o las pruebas de la base de datos |
 
 ## Dónde vive cada cosa
@@ -155,7 +156,8 @@ Los scripts comparten [gh-path.mjs](../.claude/lib/gh-path.mjs), que encuentra G
 <details>
 <summary>CI</summary>
 
-- [ci.yml](../.github/workflows/ci.yml), en cada Pull Request: **Verify** y **Database**, obligatorios para el merge, y **Audit** (`npm run audit-deps`), que solo informa.
+- [ci.yml](../.github/workflows/ci.yml), en cada Pull Request: **Verify** (con `npx knip`) y **Database**, obligatorios para el merge, y **Audit** (`npm run audit-deps`), que solo informa.
+- `knip` va en un paso propio y no dentro de `npm run verify` hasta el próximo build, porque cambiar los `scripts` de `package.json` cambia la huella nativa. Lo que ejecuta Node o Deno sin que nadie lo importe (hooks, scripts, Edge Functions) se declara como entrada en [knip.jsonc](../knip.jsonc).
 - [weekly-review.yml](../.github/workflows/weekly-review.yml), cada lunes: `npm run audit-deps` y `npx expo-doctor`. Si falla, GitHub avisa por correo.
 
 Más detalle en [CONTRIBUTING.md](../CONTRIBUTING.md#8-integración-continua).

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema-jsonc.json",
+  // Scripts run with node and Edge Functions run by Deno: nothing imports them.
+  "entry": [
+    ".claude/hooks/*.mjs",
+    ".claude/skills/*/*.mjs",
+    "scripts/*.mjs",
+    "supabase/functions/*/index.ts",
+  ],
+  // Removed with the next native build (docs/estado.md): removing it now changes the fingerprint.
+  "ignoreDependencies": [
+    "expo-system-ui",
+    // They come with jest, expo and @sentry/react-native, which pin compatible versions.
+    "@jest/globals",
+    "babel-jest",
+    "babel-preset-expo",
+    "@sentry/cli",
+  ],
+  // Only the CI runs those tests, and its machine has psql.
+  "ignoreBinaries": ["psql"],
+}
