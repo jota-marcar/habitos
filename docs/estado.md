@@ -21,7 +21,7 @@ La `0.4.0` llegó a los probadores el 2026-11-30 como actualización del binario
 2. **Cambios generales en la aplicación:** por definir y debatir con el usuario.
 3. **Estadísticas** ([IDEA-06](ideas.md#idea-06-estadísticas)): por debatir. Si no necesitan una librería nativa de gráficos, pueden salir por OTA; si la necesitan, hace falta un build.
 4. **Ideas por debatir:** las propuestas sin decidir están en [ideas.md](ideas.md), que se revisa a medida que avanza el desarrollo.
-5. **Pendiente de la auditoría del 2026-11-22:** TypeScript más estricto (C5: `noUncheckedIndexedAccess` y `no-floating-promises`) y relajar la regla de separar los textos hasta que haya un segundo idioma (C8). Las otras 45 propuestas están resueltas.
+5. **Pendiente de la auditoría del 2026-11-22:** TypeScript más estricto (C5: `noUncheckedIndexedAccess` y `no-floating-promises`). Las otras 46 propuestas están resueltas.
 
 **Para el próximo build:** cambian la huella nativa, así que hacerlos antes bloquearía las OTA a los binarios instalados.
 

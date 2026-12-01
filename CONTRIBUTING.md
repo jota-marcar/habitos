@@ -234,5 +234,5 @@ El código se escribe en inglés y la documentación en español ([ADR-0007](doc
 | Nombres de los tests y códigos de error | Textos que ve el usuario en la aplicación |
 | Scripts, hooks y flujos de CI: nombres, comentarios y mensajes | Instrucciones de las skills de Claude Code |
 
-- **Textos de la aplicación:** van en español aunque estén dentro del código, y separados de la lógica.
+- **Textos de la aplicación:** van en español, escritos en el código de la capa que los muestra (pantallas, `src/ui` y el contenido de las notificaciones). El dominio no tiene textos: devuelve códigos de error, y la interfaz los convierte en mensajes. No hay catálogo de textos: la app no tendrá otro idioma.
 - **Términos del dominio:** se traducen con la columna "En el código" del [glosario](docs/especificacion-funcional.md#2-glosario). Si falta un término, se añade al glosario en el mismo Pull Request, antes de usarlo.

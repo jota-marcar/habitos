@@ -41,6 +41,7 @@ Se elige **código en inglés y documentación en español**, con esta frontera:
 | Scripts, hooks y flujos de CI: nombres, comentarios y mensajes | Instrucciones de las skills de Claude Code |
 
 - **Los textos de la aplicación van en español** aunque estén dentro del código: son contenido para el usuario, no código. Se mantienen separados de la lógica para poder traducirlos más adelante.
+  - *Aclaración del 2026-12-01:* la app no tendrá otro idioma, así que no se separan en un catálogo. Lo que se mantiene es que el dominio no tiene textos: devuelve códigos de error, y la capa que muestra algo (pantallas, `src/ui` y el contenido de las notificaciones) escribe sus textos en el propio código.
 - **Los términos del dominio se traducen siempre igual.** La equivalencia de cada término está en la columna "En el código" del glosario de la [especificación funcional](../especificacion-funcional.md#2-glosario). Un término nuevo se añade al glosario antes de usarlo en el código.
 
 ## Consecuencias
