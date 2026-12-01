@@ -16,6 +16,6 @@
     "babel-preset-expo",
     "@sentry/cli",
   ],
-  // Installed by the Supabase setup of the CI, which is the only place that runs those tests.
+  // Only the CI runs those tests, and its machine has psql.
   "ignoreBinaries": ["psql"],
 }
