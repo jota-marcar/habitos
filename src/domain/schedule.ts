@@ -15,16 +15,6 @@ export function isValidScheduledDays(value: number): boolean {
   return Number.isInteger(value) && value >= NO_DAYS && value <= EVERY_DAY;
 }
 
-export function scheduledDaysFrom(weekdays: readonly Weekday[]): ScheduledDays {
-  return weekdays.reduce((mask, weekday) => mask | (1 << weekday), NO_DAYS);
-}
-
-/** The weekdays in the mask, from Monday to Sunday. */
-export function weekdaysIn(scheduledDays: ScheduledDays): Weekday[] {
-  const all: Weekday[] = [0, 1, 2, 3, 4, 5, 6];
-  return all.filter((weekday) => isScheduledOn(scheduledDays, weekday));
-}
-
 export function isScheduledOn(
   scheduledDays: ScheduledDays,
   weekday: Weekday,

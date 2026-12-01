@@ -7,14 +7,14 @@ import {
   SNOOZE_MINUTES,
   addReminder,
   finalNoticeMoment,
-  removeReminder,
   showsGestureHint,
   snoozedTime,
   upcomingReminders,
   type Reminder,
   type UpcomingReminder,
 } from "./reminders";
-import { EVERY_DAY, scheduledDaysFrom } from "./schedule";
+import { EVERY_DAY } from "./schedule";
+import { scheduledDaysFrom } from "./testing/schedule";
 import { localTime } from "./times";
 
 // 2026-11-09 is a Monday.
@@ -99,21 +99,6 @@ describe("addReminder", () => {
       ok: false,
       errors: ["time_duplicated"],
     });
-  });
-});
-
-describe("removeReminder", () => {
-  test("removes the reminder with that identifier", () => {
-    const first = reminder("meditate", "08:00");
-    const second = reminder("meditate", "21:00");
-
-    expect(removeReminder([first, second], first.id)).toEqual([second]);
-  });
-
-  test("changes nothing if the reminder is not there", () => {
-    const first = reminder("meditate", "08:00");
-
-    expect(removeReminder([first], "missing")).toEqual([first]);
   });
 });
 

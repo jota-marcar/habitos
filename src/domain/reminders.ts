@@ -36,7 +36,7 @@ export const MAX_UPCOMING_REMINDERS = 60;
 export const FINAL_NOTICE_TIME = localTime("12:00");
 
 /** For how many days, at most, reminders explain how to reach their buttons (RF-25). */
-export const GESTURE_HINT_DAYS = 7;
+const GESTURE_HINT_DAYS = 7;
 
 /** What the device knows about teaching the gesture that shows the buttons (RF-25). */
 export interface GestureHint {
@@ -72,14 +72,6 @@ export function addReminder(
     return fail(["time_duplicated"]);
   }
   return ok([...reminders, reminder]);
-}
-
-/** Removes a reminder. Removing one that is not there changes nothing. */
-export function removeReminder(
-  reminders: readonly Reminder[],
-  reminderId: string,
-): readonly Reminder[] {
-  return reminders.filter((r) => r.id !== reminderId);
 }
 
 /**

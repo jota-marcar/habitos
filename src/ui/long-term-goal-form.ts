@@ -36,7 +36,7 @@ export const EMPTY_LONG_TERM_GOAL_FORM: LongTermGoalFormValues = {
   deadline: null,
 };
 
-export type LongTermGoalFormResult =
+type LongTermGoalFormResult =
   | { readonly ok: true; readonly goal: LongTermGoal }
   | { readonly ok: false; readonly errors: readonly LongTermGoalError[] };
 

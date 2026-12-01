@@ -66,16 +66,16 @@ import type {
 export const REMINDER_PREFIX = "reminder.";
 
 /** Every pending digest of the window has an identifier that starts like this (RF-37). */
-export const DIGEST_PREFIX = "digest.";
+const DIGEST_PREFIX = "digest.";
 
 /** Every progress digest of the window has an identifier that starts like this (RF-49). */
-export const PROGRESS_PREFIX = "progress.";
+const PROGRESS_PREFIX = "progress.";
 
 /** Every long-term goal digest of the window has an identifier that starts like this (RF-63). */
-export const LONG_TERM_PREFIX = "long-term.";
+const LONG_TERM_PREFIX = "long-term.";
 
 /** Every snoozed notification has an identifier that starts like this. */
-export const SNOOZE_PREFIX = "snooze.";
+const SNOOZE_PREFIX = "snooze.";
 
 /**
  * The final notice (RF-51). There is only ever one, so a new one replaces it in place: if iOS
@@ -191,7 +191,7 @@ function categoryAt(category: string, time: LocalTime): string {
  * the last hour of the day, without it. Both are registered, because snoozing a reminder can
  * take it to that last hour while the app is closed.
  */
-export function categoriesOfDay({
+function categoriesOfDay({
   habit,
   version,
 }: DayHabit): readonly NotificationCategory[] {

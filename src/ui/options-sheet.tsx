@@ -24,7 +24,7 @@ const ICONS: Readonly<
 };
 
 /** The habit or goal that was held down, as it is now on screen. */
-export interface OptionsItem {
+interface OptionsItem {
   readonly id: string;
   readonly name: string;
   readonly type: HabitType;
@@ -36,7 +36,7 @@ export interface OptionsItem {
   readonly deleteMessage: string;
 }
 
-export interface OptionsActions {
+interface OptionsActions {
   readonly decrement: (id: string) => Promise<void>;
   readonly setAmount: (id: string, amount: number) => Promise<void>;
   /** Only for what can be archived: habits and weekly goals. */

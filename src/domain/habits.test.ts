@@ -22,7 +22,8 @@ import {
   parseTrackedColor,
 } from "./tracked";
 import { versionOn } from "./versions";
-import { EVERY_DAY, NO_DAYS, scheduledDaysFrom } from "./schedule";
+import { EVERY_DAY, NO_DAYS } from "./schedule";
+import { scheduledDaysFrom } from "./testing/schedule";
 
 const today = localDate("2026-10-28");
 const ids = { habitId: "habit-1", versionId: "version-1" };

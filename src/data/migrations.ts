@@ -195,11 +195,11 @@ const LIMIT_HABITS: Rebuild = {
  * A migration that drops a table other tables refer to and creates it again (see `migrate`).
  * Every other migration is just its SQL.
  */
-export interface Rebuild {
+interface Rebuild {
   readonly rebuild: string;
 }
 
-export type Migration = string | Rebuild;
+type Migration = string | Rebuild;
 
 /** Every migration, in order. The version of the schema is the position, starting at 1. */
 export const MIGRATIONS: readonly Migration[] = [

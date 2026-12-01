@@ -1,6 +1,6 @@
 # ADR-0028: Hábitos de límite como tercer tipo de hábito
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado
 - **Fecha:** 2026-11-30
 
 ## Contexto

@@ -28,7 +28,7 @@ import type { Remote } from "./remote";
 /** How many rows are downloaded or uploaded at once. */
 const PAGE_SIZE = 500;
 
-export interface SyncResult {
+interface SyncResult {
   /** Whether the data on the device changed: the screens and the reminders have to follow. */
   readonly changed: boolean;
 }

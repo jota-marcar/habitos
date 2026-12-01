@@ -7,7 +7,8 @@ import {
 import type { Entry } from "./entries";
 import type { Habit, HabitVersion } from "./habits";
 import type { Reminder } from "./reminders";
-import { EVERY_DAY, scheduledDaysFrom } from "./schedule";
+import { EVERY_DAY } from "./schedule";
+import { scheduledDaysFrom } from "./testing/schedule";
 import { localTime } from "./times";
 
 // 2026-11-09 is a Monday.

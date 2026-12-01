@@ -11,7 +11,8 @@ import {
 import { localDate } from "./dates";
 import type { Entry } from "./entries";
 import type { Habit, HabitConfig, HabitVersion } from "./habits";
-import { EVERY_DAY, scheduledDaysFrom } from "./schedule";
+import { EVERY_DAY } from "./schedule";
+import { scheduledDaysFrom } from "./testing/schedule";
 
 // 2026-10-26 is a Monday.
 const monday = localDate("2026-10-26");

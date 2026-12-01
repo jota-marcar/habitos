@@ -5,7 +5,7 @@
 
 import type { TrackedColor } from "@/domain/tracked";
 
-export interface Colors {
+interface Colors {
   readonly background: string;
   readonly surface: string;
   readonly text: string;

@@ -15,10 +15,9 @@ import type {
 import { APP_VERSION } from "./app-version";
 
 /** Where an error was caught, to group them in Sentry. */
-export type ErrorArea =
-  "error-screen" | "write" | "sync" | "reminders" | "background";
+type ErrorArea = "error-screen" | "write" | "sync" | "reminders" | "background";
 
-export interface ErrorReportingEnv {
+interface ErrorReportingEnv {
   /** EXPO_PUBLIC_SENTRY_DSN, from the EAS environment of the variant. */
   readonly dsn: string | undefined;
   /** The variant of app.config.ts: development or production. */

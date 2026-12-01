@@ -42,7 +42,7 @@ import {
 import { fontSize, radius, spacing, topGap, useColors } from "./theme";
 
 /** The edge of the screen a sheet comes out from. */
-export type SheetEdge = "top" | "bottom";
+type SheetEdge = "top" | "bottom";
 
 export interface SheetState {
   readonly edge: SheetEdge;

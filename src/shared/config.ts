@@ -2,7 +2,7 @@
 // come from the EAS environment of the build profile (or `.env.local` on the PC), so each
 // variant reaches its own project: they are never written in the repository.
 
-export interface AuthConfig {
+interface AuthConfig {
   readonly supabaseUrl: string;
   /** The public key of the project (`sb_publishable_…`): Row Level Security protects the data. */
   readonly supabaseKey: string;

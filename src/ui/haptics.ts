@@ -13,7 +13,7 @@ import { isDone, isOverLimit } from "@/domain/day";
 import type { Amounts, HabitType } from "@/domain/tracked";
 
 /** What a tap on a habit did to it. */
-export type RecordedFeedback = "done" | "exceeded" | "changed";
+type RecordedFeedback = "done" | "exceeded" | "changed";
 
 /**
  * What a tap that records `value` did to a habit or goal of `type` that was done or not

@@ -25,7 +25,7 @@ export const LONG_TERM_GOAL_DIGEST_MOMENT: {
  * How many of the next moments are scheduled: two weeks, like the progress digests. If the app
  * stops being opened, the digests stop too.
  */
-export const UPCOMING_LONG_TERM_GOAL_MOMENTS = 2;
+const UPCOMING_LONG_TERM_GOAL_MOMENTS = 2;
 
 /** A yes-or-no goal needs attention when this many days or fewer are left (RF-63). */
 export const COUNTDOWN_DAYS = 7;

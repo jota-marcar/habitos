@@ -22,7 +22,7 @@ export interface DeleteAccountServices {
 }
 
 /** The errors of the answer, which the app tells apart. */
-export type DeleteAccountError =
+type DeleteAccountError =
   | "method_not_allowed"
   | "unauthorized"
   | "invalid_request"

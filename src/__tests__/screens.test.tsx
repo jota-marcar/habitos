@@ -67,7 +67,7 @@ import {
   DEFAULT_PENDING_DIGEST,
   type PendingDigestSettings,
 } from "@/domain/digests";
-import { scheduledDaysFrom } from "@/domain/schedule";
+import { scheduledDaysFrom } from "@/domain/testing/schedule";
 import { localTime } from "@/domain/times";
 import type { LongTermGoal } from "@/domain/long-term-goals";
 import type { WeeklyGoal, WeeklyGoalVersion } from "@/domain/weekly-goals";

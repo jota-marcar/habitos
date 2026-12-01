@@ -32,7 +32,7 @@ export const SYNC_TABLES: readonly SyncTable[] = [
 ];
 
 /** The value of a column in the cloud. */
-export type CloudValue = string | number | boolean | null;
+type CloudValue = string | number | boolean | null;
 
 /** A row in the format of the cloud. The server assigns its user and its updated_at. */
 export interface CloudRow {

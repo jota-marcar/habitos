@@ -17,7 +17,7 @@ import {
 import { readAuthConfig } from "@/shared/config";
 import { supabase } from "@/shared/supabase";
 
-export type SignInProvider = "apple" | "google";
+type SignInProvider = "apple" | "google";
 
 /**
  * How a sign-in ended. "failed" covers every error, the lack of connection included: signing

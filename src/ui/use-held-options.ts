@@ -9,7 +9,7 @@ import type { DayGroups } from "@/domain/order";
 import { playOptionsOpened } from "./haptics";
 import { useSheet, type SheetState } from "./sheet";
 
-export interface HeldOptions<T> {
+interface HeldOptions<T> {
   readonly sheet: SheetState;
   /** The item held down, as it is now on the page, or null if none was. */
   readonly held: T | null;
