@@ -54,7 +54,7 @@ No dependen de que Claude se acuerde: se cumplen siempre.
 | Hook [`format`](../.claude/hooks/format.mjs) | Código sin formato o con errores de ESLint tras cada edición |
 | Regla de capas en [ESLint](../eslint.config.js) | Que una capa importe de otra que no le toca ([ADR-0025](adr/0025-capa-compartida-y-regla-de-dependencias-entre-capas-impuesta-con-eslint.md)) |
 | Test de [`app.json`](../src/__tests__/app-json.test.ts) | Que se cuelen valores de desarrollo que escribe EAS ([ADR-0008](adr/0008-variantes-de-desarrollo-y-produccion.md)) |
-| [`build.mjs`](../scripts/build.mjs) y [`update.mjs`](../scripts/update.mjs) | Publicar con cambios sin commit, o producción desde algo que no sea `main` al día |
+| [`build.mjs`](../scripts/build.mjs) y [`update.mjs`](../scripts/update.mjs) | Publicar con cambios sin commit, producción desde algo que no sea `main` al día, o una OTA sin `SENTRY_AUTH_TOKEN` para subir los source maps ([ADR-0026](adr/0026-informes-de-errores-anonimos-con-sentry.md)) |
 | Revisión `/code-review` dentro de `/pr` | Fallos que se escapan a quien escribió el código |
 | [CI](../.github/workflows/ci.yml) en cada Pull Request | Que llegue a `main` algo que no pasa `verify` o las pruebas de la base de datos |
 
