@@ -13,7 +13,13 @@ module.exports = {
   // the Edge Functions (supabase/functions) do not, and run here. These patterns are regular
   // expressions and Jest inserts <rootDir> unescaped: on Windows, the "\." of a folder like
   // .claude stops matching a separator, so they must not use <rootDir>.
-  testPathIgnorePatterns: ["/node_modules/", "/supabase/tests/"],
+  // The harness of the tests of the screens is in their folder, but it has no tests: Jest would
+  // take any file of a __tests__ folder for one.
+  testPathIgnorePatterns: [
+    "/node_modules/",
+    "/supabase/tests/",
+    "/__tests__/screens/harness",
+  ],
   // Coverage is only measured, and required in full, for the domain (pure rules where
   // every branch is a business rule), the data layer (where a wrong query loses data), the
   // synchronization (where a wrong step loses data too), the notifications (a reminder that

@@ -7,7 +7,7 @@ import {
   readGestureHint,
   startGestureHint,
 } from "./gesture-hint-store";
-import { NO_GESTURE_HINT } from "./planner";
+import { NO_GESTURE_HINT } from "./notification-content";
 
 jest.mock("expo-sqlite/kv-store", () => ({
   __esModule: true,

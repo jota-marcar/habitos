@@ -68,3 +68,10 @@ test("keeps the tests of the Edge Functions", () => {
 
   expect(listedTests.some((file) => file.startsWith(functions))).toBe(true);
 });
+
+test("leaves out the harness of the tests of the screens, but not their tests", () => {
+  const screens = path.join(ROOT, "src", "__tests__", "screens");
+
+  expect(listedTests).not.toContain(path.join(screens, "harness.tsx"));
+  expect(listedTests).toContain(path.join(screens, "day-view.test.tsx"));
+});

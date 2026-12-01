@@ -15,7 +15,7 @@ import {
   notificationOf,
   progressDigestNotification,
   reminderBody,
-} from "./planner";
+} from "./notification-content";
 
 const DATE = localDate("2026-11-12");
 const TIME = localTime("18:00");
