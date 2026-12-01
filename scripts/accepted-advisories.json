@@ -36,7 +36,7 @@
       "id": "GHSA-c859-jr93-m5j4",
       "package": "minimatch",
       "severity": "moderate",
-      "reason": "The flaw is only in minimatch.escape(), which no installed package calls (glob only re-exports it). minimatch is only used by tools on the development machine (Jest, @expo/fingerprint); it does not reach the app bundle. The fix only exists in minimatch 11.0.8 and there is no patch for versions 9 and 10, the ones Jest and Expo require.",
+      "reason": "The flaw is only in minimatch.escape(), which no installed package calls (glob only re-exports it). minimatch is only used by tools on the development machine and on EAS (Jest, @expo/fingerprint and the Sentry bundler plugin); it does not reach the app bundle. The fix only exists in minimatch 11.0.8 and there is no patch for versions 9 and 10, the ones Jest, Expo and @sentry/bundler-plugins require.",
       "acceptedOn": "2026-12-01",
       "reviewBy": "2027-03-01"
     }
