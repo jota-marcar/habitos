@@ -2,7 +2,7 @@
 // They have at most 2 decimals, so that adding increments such as 0.1 never accumulates
 // floating-point error.
 
-export const AMOUNT_DECIMALS = 2;
+const AMOUNT_DECIMALS = 2;
 
 /** The largest target or increment (RF-06, RF-42): beyond it, numbers stop being readable. */
 export const MAX_AMOUNT = 999_999;

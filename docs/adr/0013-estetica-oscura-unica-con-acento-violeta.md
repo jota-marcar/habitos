@@ -68,7 +68,7 @@ Se valoraron tres símbolos sobre el fondo de la app: un anillo de progreso con 
   | `onPrimary` | `#0F0F11` | Texto sobre el acento |
   | `danger` | `#F2555A` | Acciones destructivas y errores |
 
-- **Icono:** anillo de progreso violeta con un check blanco roto, sobre el fondo de la app. Para iOS 26 se define en Icon Composer (`assets/expo.icon`); los PNG del resto de plataformas se exportan de los SVG de `assets/brand/`.
+- **Icono:** anillo de progreso violeta con un check blanco roto, sobre el fondo de la app. Para iOS 26 se define en Icon Composer (`assets/expo.icon`); los PNG (`assets/images/`), que usan el icono general y la pantalla de inicio, son los ficheros definitivos: los SVG de los que se exportaron no se conservan.
 - **Pantalla de inicio:** el fondo de la app con el mismo símbolo, pequeño y centrado, para que no haya un destello al abrir la app.
 
 ## Consecuencias

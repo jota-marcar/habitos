@@ -3,37 +3,8 @@ import {
   NO_DAYS,
   isScheduledOn,
   isValidScheduledDays,
-  scheduledDaysFrom,
-  weekdaysIn,
 } from "./schedule";
-
-describe("scheduledDaysFrom", () => {
-  test("Monday is bit 0 and Sunday is bit 6", () => {
-    expect(scheduledDaysFrom([0])).toBe(0b0000001);
-    expect(scheduledDaysFrom([6])).toBe(0b1000000);
-  });
-
-  test("combines several days, ignoring order and repeats", () => {
-    expect(scheduledDaysFrom([4, 0, 2, 0])).toBe(0b0010101);
-  });
-
-  test("no days gives the empty mask and all days the full one", () => {
-    expect(scheduledDaysFrom([])).toBe(NO_DAYS);
-    expect(scheduledDaysFrom([0, 1, 2, 3, 4, 5, 6])).toBe(EVERY_DAY);
-  });
-});
-
-describe("weekdaysIn", () => {
-  test("lists the days from Monday to Sunday", () => {
-    expect(weekdaysIn(0b0010101)).toEqual([0, 2, 4]);
-    expect(weekdaysIn(NO_DAYS)).toEqual([]);
-    expect(weekdaysIn(EVERY_DAY)).toEqual([0, 1, 2, 3, 4, 5, 6]);
-  });
-
-  test("is the inverse of scheduledDaysFrom", () => {
-    expect(weekdaysIn(scheduledDaysFrom([1, 5, 6]))).toEqual([1, 5, 6]);
-  });
-});
+import { scheduledDaysFrom } from "./testing/schedule";
 
 describe("isScheduledOn", () => {
   test("checks a single weekday", () => {

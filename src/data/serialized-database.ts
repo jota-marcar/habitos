@@ -5,7 +5,7 @@
 import type { Database, SqlValue } from "./database";
 
 /** The operations of a connection, which by themselves keep no order between their callers. */
-export interface Connection extends Omit<Database, "transaction"> {
+interface Connection extends Omit<Database, "transaction"> {
   transaction(task: () => Promise<void>): Promise<void>;
 }
 

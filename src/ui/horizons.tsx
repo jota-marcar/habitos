@@ -34,7 +34,7 @@ import { fontSize, radius, spacing, useColors } from "./theme";
 
 const LAST_PAGE = HORIZONS.length - 1;
 
-export interface HorizonsState {
+interface HorizonsState {
   /** The page that takes up most of the screen. */
   readonly horizon: Horizon;
   /** Where the carousel is, in pages: 0.5 is halfway between the first and the second. */
@@ -93,7 +93,7 @@ export function useHorizons(): HorizonsState {
   };
 }
 
-export interface HorizonTitle {
+interface HorizonTitle {
   readonly title: string;
   /** Next to the title, in a smaller size. */
   readonly detail?: string;

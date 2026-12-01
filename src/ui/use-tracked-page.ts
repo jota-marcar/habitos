@@ -34,7 +34,7 @@ import { reportWriteFailure } from "./write-failure";
 export const SETTLE_DELAY_MS = 600;
 
 /** What a tap needs to know of an item to record it. */
-export interface Progress {
+interface Progress {
   readonly type: HabitType;
   /** The amounts in force in the period on screen. */
   readonly amounts: Amounts;
@@ -44,7 +44,7 @@ export interface Progress {
 }
 
 /** What a page reads of a period. */
-export interface PageRead<T> {
+interface PageRead<T> {
   readonly items: readonly T[];
   /** Whether the page has anything at all, in this period or not. */
   readonly hasAny: boolean;
@@ -64,7 +64,7 @@ export interface PageSource<T> {
   readonly read: (period: LocalDate) => Promise<PageRead<T>>;
 }
 
-export interface TrackedPage<T> {
+interface TrackedPage<T> {
   /** The items in the groups and order of the screen, or null while they are being read. */
   readonly items: DayGroups<T> | null;
   readonly hasAny: boolean;

@@ -1,5 +1,5 @@
 import { localDate } from "@/domain/dates";
-import { scheduledDaysFrom } from "@/domain/schedule";
+import { scheduledDaysFrom } from "@/domain/testing/schedule";
 import { localTime } from "@/domain/times";
 
 import {

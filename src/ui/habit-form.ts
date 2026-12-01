@@ -45,7 +45,7 @@ export const EMPTY_HABIT_FORM: HabitFormValues = {
   reminderTimes: [],
 };
 
-export type HabitFormResult =
+type HabitFormResult =
   | {
       readonly ok: true;
       readonly habit: Habit;
@@ -123,7 +123,7 @@ export function habitFormOf(
   };
 }
 
-export type HabitChangesResult =
+type HabitChangesResult =
   | { readonly ok: true; readonly changes: HabitChanges }
   | { readonly ok: false; readonly errors: readonly HabitError[] };
 

@@ -104,7 +104,7 @@ export function settleGroups(
 }
 
 /** What the pages of goals need to group them: weekly goals (RF-46) and long-term goals (RF-58). */
-export interface GroupedGoal {
+interface GroupedGoal {
   readonly goal: { readonly id: string };
   readonly done: boolean;
 }

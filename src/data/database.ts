@@ -5,7 +5,7 @@
 export type SqlValue = string | number | null;
 
 /** What a statement that returns no rows did. */
-export interface RunResult {
+interface RunResult {
   /** How many rows it inserted, updated or deleted. */
   readonly changes: number;
 }

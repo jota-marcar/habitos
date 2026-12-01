@@ -4,7 +4,7 @@
 
 import type { ConfigContext, ExpoConfig } from "expo/config";
 
-export type AppVariant = "development" | "production";
+type AppVariant = "development" | "production";
 
 interface VariantConfig {
   /** Internal name: it names the Xcode project, so it must be plain ASCII. */

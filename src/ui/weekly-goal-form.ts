@@ -37,7 +37,7 @@ export const EMPTY_WEEKLY_GOAL_FORM: WeeklyGoalFormValues = {
   recurring: true,
 };
 
-export type WeeklyGoalFormResult =
+type WeeklyGoalFormResult =
   | {
       readonly ok: true;
       readonly goal: WeeklyGoal;
@@ -79,7 +79,7 @@ export function weeklyGoalFormOf(
   };
 }
 
-export type WeeklyGoalChangesResult =
+type WeeklyGoalChangesResult =
   | {
       readonly ok: true;
       readonly goal: WeeklyGoal;
