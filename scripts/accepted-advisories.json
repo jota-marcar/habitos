@@ -1,14 +1,6 @@
 {
   "advisories": [
     {
-      "id": "GHSA-mrhx-c7xc-m3w5",
-      "package": "zod",
-      "severity": "high",
-      "reason": "Only used by tools on the development machine (@expo/cli and eslint-plugin-react-hooks) to validate our own configuration files; it does not reach the app bundle. The fix only exists in zod 4 and @expo/cli requires zod 3, in the canary version too.",
-      "acceptedOn": "2026-10-28",
-      "reviewBy": "2027-01-28"
-    },
-    {
       "id": "GHSA-g3hv-75wg-m249",
       "package": "minimatch",
       "severity": "moderate",
