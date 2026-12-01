@@ -23,6 +23,14 @@
       "reason": "Only used by tools on the development machine (@expo/cli, @expo/fingerprint and Jest) on folders of this project; it does not reach the app bundle. The fix only exists in glob 14; Expo requires version 13 and Jest version 10.",
       "acceptedOn": "2026-11-10",
       "reviewBy": "2027-01-28"
+    },
+    {
+      "id": "GHSA-qxr8-q827-836c",
+      "package": "glob",
+      "severity": "moderate",
+      "reason": "Only used by tools on the development machine and on EAS (the Sentry bundler plugin while bundling, and Jest coverage) with ignore patterns from this project; it does not reach the app bundle. The fix only exists in glob 14; @sentry/bundler-plugins requires version 13, also in the latest @sentry/react-native (8.37).",
+      "acceptedOn": "2026-12-01",
+      "reviewBy": "2027-03-01"
     }
   ]
 }
