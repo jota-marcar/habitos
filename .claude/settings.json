@@ -38,6 +38,7 @@
       "Bash(npx jest *)",
       "Bash(npx prettier *)",
       "Bash(npx eslint *)",
+      "Bash(npx knip *)",
       "Bash(git pull *)",
       "Bash(git merge *)",
       "Bash(git remote -v)",

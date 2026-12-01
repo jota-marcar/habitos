@@ -52,6 +52,7 @@ npm run test:schema          # alineación del esquema de Supabase con el local 
 npm run format               # Prettier sobre todo el código
 npx expo install <paquete>   # añadir dependencias (elige la versión compatible con el SDK); nunca npm install <paquete>
 npx expo-doctor              # diagnosticar dependencias y configuración
+npx knip                     # código, exports y dependencias sin uso (lo pasa la CI)
 npm run audit-deps           # avisos de seguridad frente a los aceptados (necesita red)
 npm run build:dev            # development build para el iPhone en EAS (gasta un build: solo si el usuario lo pide)
 npm run build:prod           # build de producción, enviado a TestFlight (desde main al día; gasta un build: solo si el usuario lo pide)
