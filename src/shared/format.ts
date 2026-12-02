@@ -4,7 +4,7 @@ import type { Month } from "@/domain/calendar";
 import { weekdayOf, type LocalDate, type Weekday } from "@/domain/dates";
 import type { Pace } from "@/domain/long-term-goals";
 import { availableOf } from "@/domain/day";
-import type { Amounts, HabitType, TrackedColor } from "@/domain/tracked";
+import type { Amounts, TrackedType, TrackedColor } from "@/domain/tracked";
 import type { Week } from "@/domain/weeks";
 
 /** Initials of the weekdays, from Monday to Sunday. */
@@ -148,8 +148,8 @@ export function formatProgress(value: number, amounts: Amounts): string {
 }
 
 /**
- * How a limit habit is going (RF-13): what is still available, "2 / 3 dulces", or how much
- * the target was exceeded by, "+1 / 3 dulces".
+ * How a limit habit or goal is going (RF-13): what is still available, "2 / 3 dulces", or how
+ * much the target was exceeded by, "+1 / 3 dulces".
  */
 export function formatLimitProgress(value: number, amounts: Amounts): string {
   const available = availableOf(amounts, value);
@@ -161,7 +161,7 @@ export function formatLimitProgress(value: number, amounts: Amounts): string {
 
 /** How a habit or goal of `type` is going, or null if it is of sí o no (RF-13, RF-46). */
 export function formatTrackedProgress(
-  type: HabitType,
+  type: TrackedType,
   value: number,
   amounts: Amounts,
 ): string | null {
@@ -172,11 +172,17 @@ export function formatTrackedProgress(
 }
 
 /**
- * How a long-term goal is going against its pace (RF-62): "al día", "2 libros por detrás" or
- * "3 libros por delante".
+ * How a long-term goal of `type` is going against its pace (RF-62): "al día", "2 libros por
+ * detrás" or "3 libros por delante"; a limit one, "40 € de más" or "60 € de margen".
  */
-export function formatPace(pace: Pace, unit: string | null): string {
+export function formatPace(
+  pace: Pace,
+  type: TrackedType,
+  unit: string | null,
+): string {
   if (pace.kind === "on_pace") return "al día";
   const amount = `${formatAmount(pace.amount)} ${unit ?? ""}`.trim();
-  return `${amount} ${pace.kind === "behind" ? "por detrás" : "por delante"}`;
+  const behind = pace.kind === "behind";
+  if (type === "limit") return `${amount} ${behind ? "de más" : "de margen"}`;
+  return `${amount} ${behind ? "por detrás" : "por delante"}`;
 }

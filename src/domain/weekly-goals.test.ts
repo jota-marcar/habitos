@@ -341,6 +341,7 @@ describe("goalsForWeek", () => {
         entries,
       },
       weekOf(monday),
+      THURSDAY,
     ).map((weekGoal) => weekGoal.goal.id);
 
   test("a recurring goal appears from its first week onwards", () => {
@@ -391,6 +392,7 @@ describe("goalsForWeek", () => {
       goalsForWeek(
         { goals: [goal()], versions: [], entries: [] },
         weekOf(MONDAY),
+        THURSDAY,
       ),
     ).toEqual([]);
   });
@@ -406,6 +408,7 @@ describe("goalsForWeek", () => {
           entries,
         },
         weekOf(THURSDAY),
+        THURSDAY,
       ),
     ).toEqual([
       {
@@ -425,6 +428,7 @@ describe("goalsForWeek", () => {
         entries: [entry(5)],
       },
       weekOf(NEXT_MONDAY),
+      THURSDAY,
     );
 
     expect(weekGoal).toMatchObject({ value: 0, done: false });
@@ -441,8 +445,10 @@ describe("goalsForWeek", () => {
       entries: [entry(3, { id: "past", week: LAST_MONDAY }), entry(3)],
     };
 
-    expect(goalsForWeek(data, weekOf(LAST_MONDAY))[0].done).toBe(false);
-    expect(goalsForWeek(data, weekOf(MONDAY))[0].done).toBe(true);
+    expect(goalsForWeek(data, weekOf(LAST_MONDAY), THURSDAY)[0].done).toBe(
+      false,
+    );
+    expect(goalsForWeek(data, weekOf(MONDAY), THURSDAY)[0].done).toBe(true);
   });
 
   test("a boolean goal is done when it is marked", () => {
@@ -453,8 +459,38 @@ describe("goalsForWeek", () => {
         entries: [entry(1)],
       },
       weekOf(MONDAY),
+      THURSDAY,
     );
 
     expect(weekGoal.done).toBe(true);
+  });
+
+  describe("a limit goal (RF-64)", () => {
+    const dinners = (
+      value: number,
+      monday: typeof MONDAY,
+      today: typeof MONDAY,
+    ) =>
+      goalsForWeek(
+        {
+          goals: [goal({ type: "limit", firstWeek: LAST_MONDAY })],
+          versions: [version({ effectiveFrom: LAST_MONDAY, target: 2 })],
+          entries: [entry(value, { week: monday })],
+        },
+        weekOf(monday),
+        today,
+      )[0].done;
+
+    test("is pending until its week is over, even exceeded", () => {
+      expect(dinners(0, MONDAY, THURSDAY)).toBe(false);
+      expect(dinners(3, MONDAY, THURSDAY)).toBe(false);
+      expect(dinners(0, NEXT_MONDAY, THURSDAY)).toBe(false);
+    });
+
+    test("once its week is over, it is done if the target was not exceeded", () => {
+      expect(dinners(2, LAST_MONDAY, THURSDAY)).toBe(true);
+      expect(dinners(3, LAST_MONDAY, THURSDAY)).toBe(false);
+      expect(dinners(1, MONDAY, NEXT_MONDAY)).toBe(true);
+    });
   });
 });

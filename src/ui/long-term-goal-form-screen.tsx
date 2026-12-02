@@ -28,12 +28,7 @@ import { today } from "@/shared/clock";
 import { formatDaysLeftLine, formatFullDate } from "@/shared/format";
 import { Button, FormHeader, Section } from "./components";
 import { useDatabase } from "./database";
-import {
-  AmountsSection,
-  GOAL_TYPE_OPTIONS,
-  NameSection,
-  messagesByField,
-} from "./form-sections";
+import { AmountsSection, NameSection, messagesByField } from "./form-sections";
 import {
   isDeadlineError,
   type LongTermGoalFormValues,
@@ -136,7 +131,6 @@ export function LongTermGoalFormScreen({
 
       <AmountsSection
         editing={editing}
-        typeOptions={GOAL_TYPE_OPTIONS}
         values={values}
         error={messages.amounts}
         targetPlaceholder="24"

@@ -1,7 +1,7 @@
 -- The rules of the long-term goals (ADR-0027): valid values, a single live total per goal, and
 -- each user only with their own rows.
 begin;
-select plan(11);
+select plan(12);
 
 -- Two users: Ana (aaaa…) and Bea (bbbb…), each with a goal and its total. Bea has another goal
 -- without a total, so that hanging one from it can only fail by its owner.
@@ -28,8 +28,15 @@ select throws_ok(
   $$ insert into public.long_term_goals (id, user_id, name, type, first_day, deadline)
      values (gen_random_uuid(), 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'Swim', 'monthly', '2026-11-25', '2026-12-31') $$,
   '23514', null,
-  'A goal is boolean or quantitative'
+  'A goal is boolean, quantitative or limit'
 );
+select lives_ok(
+  $$ insert into public.long_term_goals (id, user_id, name, type, target, unit, increment, first_day, deadline)
+     values ('aaaaaaaa-0000-4000-8000-000000000059', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'Clothes', 'limit', 500, '€', 10, '2026-12-01', '2027-12-31') $$,
+  'A goal can be a limit goal (ADR-0029)'
+);
+-- Gone again, so that the tests below see only the rows above.
+delete from public.long_term_goals where id = 'aaaaaaaa-0000-4000-8000-000000000059';
 select throws_ok(
   $$ insert into public.long_term_goal_entries (id, user_id, long_term_goal_id, value)
      values (gen_random_uuid(), 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'aaaaaaaa-0000-4000-8000-000000000051', -1) $$,

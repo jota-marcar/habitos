@@ -14,12 +14,7 @@ import { syncSoon } from "@/sync/app-sync";
 import { today } from "@/shared/clock";
 import { FormHeader, Section, SwitchRow } from "./components";
 import { useDatabase } from "./database";
-import {
-  AmountsSection,
-  GOAL_TYPE_OPTIONS,
-  NameSection,
-  messagesByField,
-} from "./form-sections";
+import { AmountsSection, NameSection, messagesByField } from "./form-sections";
 import { fontSize, spacing, useColors } from "./theme";
 import { hasFormChanges, useDiscardGuard } from "./use-discard-guard";
 import { repetitionNote, type WeeklyGoalFormValues } from "./weekly-goal-form";
@@ -103,7 +98,6 @@ export function WeeklyGoalFormScreen({
 
       <AmountsSection
         editing={editing}
-        typeOptions={GOAL_TYPE_OPTIONS}
         values={values}
         error={messages.amounts}
         targetPlaceholder="5"

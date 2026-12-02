@@ -14,7 +14,7 @@ import {
   type HabitError,
   type HabitVersion,
 } from "@/domain/habits";
-import type { HabitType, TrackedColor } from "@/domain/tracked";
+import type { TrackedColor } from "@/domain/tracked";
 import {
   addReminder,
   type Reminder,
@@ -30,7 +30,7 @@ import {
   type AmountValues,
 } from "./amounts-form";
 
-export interface HabitFormValues extends AmountValues<HabitType> {
+export interface HabitFormValues extends AmountValues {
   readonly name: string;
   readonly color: TrackedColor | null;
   readonly scheduledDays: number;

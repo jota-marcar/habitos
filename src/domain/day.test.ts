@@ -2,7 +2,7 @@ import {
   availableOf,
   habitsForDay,
   isDone,
-  isHabitDone,
+  isTrackedDone,
   isOverLimit,
   nextStartAfter,
   progressOf,
@@ -144,24 +144,21 @@ describe("limit habits (RF-64)", () => {
     expect(isOverLimit(sweets, 3.5)).toBe(true);
   });
 
-  test("is pending until its day is over, even with nothing available or exceeded", () => {
+  test("is pending until what it is measured by is over, even with nothing available or exceeded", () => {
     for (const value of [0, 3, 4]) {
-      expect(isHabitDone("limit", sweets, value, tuesday, tuesday)).toBe(false);
-      expect(isHabitDone("limit", sweets, value, wednesday, tuesday)).toBe(
-        false,
-      );
+      expect(isTrackedDone("limit", sweets, value, false)).toBe(false);
     }
   });
 
-  test("a past day is done if the target was not exceeded, also when reached exactly", () => {
-    expect(isHabitDone("limit", sweets, 0, monday, tuesday)).toBe(true);
-    expect(isHabitDone("limit", sweets, 3, monday, tuesday)).toBe(true);
-    expect(isHabitDone("limit", sweets, 4, monday, tuesday)).toBe(false);
+  test("once over, it is done if the target was not exceeded, also when reached exactly", () => {
+    expect(isTrackedDone("limit", sweets, 0, true)).toBe(true);
+    expect(isTrackedDone("limit", sweets, 3, true)).toBe(true);
+    expect(isTrackedDone("limit", sweets, 4, true)).toBe(false);
   });
 
-  test("the other types do not depend on the day", () => {
-    expect(isHabitDone("boolean", sweets, 1, tuesday, tuesday)).toBe(true);
-    expect(isHabitDone("quantitative", sweets, 2, monday, tuesday)).toBe(false);
+  test("the other types do not depend on whether it is over", () => {
+    expect(isTrackedDone("boolean", sweets, 1, false)).toBe(true);
+    expect(isTrackedDone("quantitative", sweets, 2, true)).toBe(false);
   });
 
   test("its progress starts full and empties with what is consumed (RF-13)", () => {

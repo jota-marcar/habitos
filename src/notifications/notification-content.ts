@@ -88,7 +88,7 @@ export function reminderBody({ dayHabit }: UpcomingReminder): string | null {
 
 // iOS only shows the buttons of a notification after pressing and holding it (RF-25). Limit
 // habits have no reminders (RF-22), so only these two types need a hint.
-const GESTURE_HINTS: Readonly<Record<TrackedType, string>> = {
+const GESTURE_HINTS: Readonly<Record<Exclude<TrackedType, "limit">, string>> = {
   boolean: "Mantén pulsado para marcarlo o posponerlo",
   quantitative: "Mantén pulsado para sumar o posponerlo",
 };
@@ -258,8 +258,9 @@ export function progressDigestNotification(
 
 /**
  * A goal in a long-term goal digest (RF-63): one with an amount says how far it has got and how
- * much it lacks to be on pace, "Leer 8 de 24 libros, 2 por detrás"; a yes-or-no one says what is
- * left, "Media maratón, quedan 5 días".
+ * far it is from its pace, "Leer 8 de 24 libros, 2 por detrás", or, if it is a limit one, what
+ * it has consumed and how much beyond its share, "Ropa 340 de 500 €, 40 de más"; a yes-or-no one
+ * says what is left, "Media maratón, quedan 5 días".
  */
 function goalAttention(attention: GoalNeedingAttention): string {
   const { goal, value } = attention;
@@ -270,7 +271,8 @@ function goalAttention(attention: GoalNeedingAttention): string {
   const target = formatAmount(attention.target);
   const progress =
     `${formatAmount(value)} de ${target} ${goal.unit ?? ""}`.trim();
-  return `${name} ${progress}, ${formatAmount(attention.amount)} por detrás`;
+  const behind = goal.type === "limit" ? "de más" : "por detrás";
+  return `${name} ${progress}, ${formatAmount(attention.amount)} ${behind}`;
 }
 
 /** The notification of a long-term goal digest: the goals that need attention (RF-63). */

@@ -14,7 +14,7 @@ import Animated, {
 } from "react-native-reanimated";
 
 import { progressOf } from "@/domain/day";
-import type { Amounts, HabitType, TrackedColor } from "@/domain/tracked";
+import type { Amounts, TrackedType, TrackedColor } from "@/domain/tracked";
 import type { DayGroups } from "@/domain/order";
 
 import { formatTrackedProgress } from "@/shared/format";
@@ -40,7 +40,7 @@ const GROUP_GAP = spacing.xl;
 export interface TrackedItem {
   readonly id: string;
   readonly name: string;
-  readonly type: HabitType;
+  readonly type: TrackedType;
   readonly color: TrackedColor | null;
   readonly amounts: Amounts;
   readonly value: number;

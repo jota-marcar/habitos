@@ -85,6 +85,26 @@ describe("upcomingLongTermGoalDigests (RF-63)", () => {
     expect(digests).toEqual([]);
   });
 
+  test("names a limit goal that has consumed more than its share, the day of the digest included", () => {
+    const spend = goal("spend", { type: "limit", unit: "€" });
+
+    // On the 16th, the share of 15 days can be consumed; on the 23rd, that of 22.
+    expect(
+      summary(
+        upcomingLongTermGoalDigests(
+          { goals: [spend], entries: [entry("spend", 20)] },
+          NOW,
+        ),
+      ),
+    ).toEqual(["2026-11-16 20:00 spend:behind:5"]);
+    expect(
+      upcomingLongTermGoalDigests(
+        { goals: [spend], entries: [entry("spend", 15)] },
+        NOW,
+      ),
+    ).toEqual([]);
+  });
+
   test("an achieved goal needs no warning", () => {
     const digests = upcomingLongTermGoalDigests(
       { goals: [goal("run")], entries: [entry("run", 100)] },

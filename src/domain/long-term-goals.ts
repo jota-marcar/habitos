@@ -6,7 +6,7 @@
 import { roundAmount } from "./amounts";
 import type { LocalDate } from "./dates";
 import { addDays, daysBetween, later } from "./dates";
-import { isDone } from "./day";
+import { isTrackedDone } from "./day";
 import { fail, ok, type Result } from "./result";
 import {
   normalizeAmounts,
@@ -216,9 +216,15 @@ export interface DayLongTermGoal {
   readonly done: boolean;
 }
 
+/** Whether a goal is done on `today`: a limit one, only once its deadline has passed (RF-64). */
+function isGoalDone(goal: LongTermGoal, value: number, today: LocalDate) {
+  return isTrackedDone(goal.type, goal, value, goal.deadline < today);
+}
+
 /**
  * The goals in progress on `day`, each with its total (RF-58): the nearest deadline first and,
  * on the same deadline, in the order of `goals`, which is expected to be the order of creation.
+ * `today` only tells whether the deadline of a limit goal has passed (RF-64).
  */
 export function longTermGoalsForDay(
   data: {
@@ -226,6 +232,7 @@ export function longTermGoalsForDay(
     readonly entries: readonly LongTermGoalEntry[];
   },
   day: LocalDate,
+  today: LocalDate,
 ): DayLongTermGoal[] {
   const valueByGoal = new Map(
     data.entries.map((entry) => [entry.longTermGoalId, entry.value]),
@@ -237,13 +244,15 @@ export function longTermGoalsForDay(
     )
     .map((goal) => {
       const value = valueByGoal.get(goal.id) ?? 0;
-      return { goal, value, done: isDone(goal.type, goal, value) };
+      return { goal, value, done: isGoalDone(goal, value, today) };
     });
 }
 
 /**
  * How a pending goal with an amount is going against its pace (RF-62). A difference under one
- * increment is on pace: a day without recording must not look like falling behind.
+ * increment is on pace: a day without recording must not look like falling behind. Behind is
+ * worse than the pace and ahead is better: a quantitative goal behind has less than it should,
+ * and a limit one behind has consumed more than its share.
  */
 export type Pace =
   | { readonly kind: "on_pace" }
@@ -254,9 +263,10 @@ const STEP_TOLERANCE = 1e-9;
 
 /**
  * The pace of a goal on `today` (RF-62): the amount split evenly over its days, from the first
- * to the deadline, both included, counting only the days already over. The difference is given
- * in whole increments, rounded down. Null when there is no pace to speak of: a yes-or-no goal, a
- * goal already achieved, or one not in progress today.
+ * to the deadline, both included. A quantitative goal counts only the days already over; a limit
+ * one counts the current day too, since its share can already be consumed. The difference is
+ * given in whole increments, rounded down. Null when there is no pace to speak of: a yes-or-no
+ * goal, a goal already achieved, or one not in progress today.
  */
 export function paceOf(
   goal: LongTermGoal,
@@ -264,14 +274,16 @@ export function paceOf(
   today: LocalDate,
 ): Pace | null {
   const { target, increment } = goal;
-  if (goal.type !== "quantitative" || target === null || increment === null) {
+  if (goal.type === "boolean" || target === null || increment === null) {
     return null;
   }
-  if (isDone(goal.type, goal, value) || !isInProgress(goal, today)) return null;
+  if (isGoalDone(goal, value, today) || !isInProgress(goal, today)) return null;
 
+  const limit = goal.type === "limit";
   const days = daysBetween(goal.firstDay, goal.deadline) + 1;
-  const expected = (target * daysBetween(goal.firstDay, today)) / days;
-  const difference = value - expected;
+  const counted = daysBetween(goal.firstDay, today) + (limit ? 1 : 0);
+  const expected = (target * counted) / days;
+  const difference = limit ? expected - value : value - expected;
   const steps = Math.floor(Math.abs(difference) / increment + STEP_TOLERANCE);
   if (steps < 1) return { kind: "on_pace" };
   return {

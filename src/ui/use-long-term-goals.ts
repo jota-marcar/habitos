@@ -61,11 +61,12 @@ export function useLongTermGoals(day: LocalDate): LongTermGoalsPage {
           listLongTermGoals(db),
           listLongTermGoalEntries(db),
         ]);
+        const currentDay = today();
         const dayGoals = longTermGoalsForDay(
           { goals: allGoals, entries },
           shownDay,
+          currentDay,
         );
-        const currentDay = today();
         return {
           items: dayGoals,
           // Like the habits and the weekly goals, a goal counts while it can be edited: until

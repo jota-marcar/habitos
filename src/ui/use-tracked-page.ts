@@ -19,7 +19,7 @@ import {
 } from "@/domain/entries";
 import { nextListOrder, type ListOrder } from "@/domain/list-order";
 import { keepGroups, type DayGroups } from "@/domain/order";
-import type { Amounts, HabitType } from "@/domain/tracked";
+import type { Amounts, TrackedType } from "@/domain/tracked";
 import { refreshReminders } from "@/notifications/reminders";
 import type { Horizon } from "@/shared/horizon-request";
 import { onSyncedChanges, syncSoon } from "@/sync/app-sync";
@@ -39,7 +39,7 @@ export const SETTLE_DELAY_MS = 600;
 
 /** What a tap needs to know of an item to record it. */
 interface Progress {
-  readonly type: HabitType;
+  readonly type: TrackedType;
   /** The amounts in force in the period on screen. */
   readonly amounts: Amounts;
   /** What is recorded in the period: 0 if there is nothing. */

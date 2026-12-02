@@ -18,7 +18,7 @@ import {
   type Amounts,
   type AmountsError,
   type NameError,
-  type HabitType,
+  type TrackedType,
   type TrackedColor,
 } from "./tracked";
 import { versionOn } from "./versions";
@@ -27,7 +27,7 @@ export interface Habit {
   readonly id: string;
   readonly name: string;
   /** Cannot change after the habit is created (RF-06). */
-  readonly type: HabitType;
+  readonly type: TrackedType;
   /** Not versioned, like the name: it changes in the whole history (ADR-0014). */
   readonly color: TrackedColor | null;
   /**
@@ -53,7 +53,7 @@ export type HabitError =
   NameError | AmountsError | "scheduled_days_invalid" | "scheduled_days_empty";
 
 export const DEFAULT_SCHEDULED_DAYS: ScheduledDays = EVERY_DAY;
-function validateConfig(type: HabitType, config: HabitConfig): HabitError[] {
+function validateConfig(type: TrackedType, config: HabitConfig): HabitError[] {
   const errors: HabitError[] = [];
 
   if (!isValidScheduledDays(config.scheduledDays)) {
@@ -81,7 +81,7 @@ function sameConfig(a: HabitConfig, b: HabitConfig): boolean {
 
 export interface NewHabit {
   readonly name: string;
-  readonly type: HabitType;
+  readonly type: TrackedType;
   readonly color: TrackedColor | null;
   readonly config: HabitConfig;
 }

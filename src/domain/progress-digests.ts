@@ -53,9 +53,12 @@ export function upcomingProgressDigests(
   },
   now: LocalDateTime,
 ): ProgressDigest[] {
+  // A limit goal has nothing to do, and it would be named every week (RF-49).
   const source = {
     ...data,
-    goals: data.goals.filter((goal) => goal.archivedWeek === null),
+    goals: data.goals.filter(
+      (goal) => goal.archivedWeek === null && goal.type !== "limit",
+    ),
   };
   const monday = weekOf(now.date).start;
 
@@ -72,7 +75,7 @@ export function upcomingProgressDigests(
     .slice(0, UPCOMING_PROGRESS_MOMENTS)
     .flatMap(({ date, time }) => {
       const { pending } = groupGoals(
-        goalsForWeek(source, weekOf(date)),
+        goalsForWeek(source, weekOf(date), date),
         "usual",
       );
       return pending.length === 0 ? [] : [{ date, time, goals: pending }];

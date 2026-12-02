@@ -339,6 +339,35 @@ describe("long-term goals (RF-55 to RF-61)", () => {
     ).toBeTruthy();
   });
 
+  test("a limit goal shows what is left and how much it has consumed beyond its share (RF-62, RF-64)", async () => {
+    // 610 € from 1 November to 31 December, 10 € a day: on the 12th, the share of 12 days.
+    await addGoal("clothes", {
+      name: "Ropa",
+      type: "limit",
+      target: 610,
+      unit: "€",
+      increment: 10,
+    });
+    await saveLongTermGoalEntry(db, {
+      id: "e1",
+      longTermGoalId: "clothes",
+      value: 150,
+    });
+    await renderGoals();
+
+    expect(await screen.findByText("460 / 610 €")).toBeTruthy();
+    expect(goalLabels()).toEqual(["Ropa, quedan 49 días · 30 € de más"]);
+
+    await fireEvent.press(screen.getByTestId("long-term-goal-clothes"));
+
+    expect(await screen.findByText("450 / 610 €")).toBeTruthy();
+    expect(
+      await screen.findByText("quedan 49 días · 40 € de más"),
+    ).toBeTruthy();
+    await waitForTheMove();
+    expect(achievedNames()).toEqual([]);
+  });
+
   test("another day shows its date next to the title, which goes back to today (RF-41, RF-62)", async () => {
     await addBooks();
     await renderGoals();

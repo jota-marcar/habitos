@@ -133,6 +133,69 @@ describe("migrate", () => {
     expect(await db.all("SELECT id FROM reminders")).toEqual([]);
   });
 
+  test("the weekly goals and long-term goals of the previous version keep everything when their tables are rebuilt for the limit ones (ADR-0029)", async () => {
+    await migrate(db, MIGRATIONS.slice(0, 7));
+    await db.execute(`
+      INSERT INTO weekly_goals (id, name, type, color, recurring, first_week, archived_week, updated_at, pending_sync)
+        VALUES ('w1', 'Projects', 'quantitative', 'blue', 1, '2026-11-02', '2026-11-16', '2026-11-03T10:00:00Z', 0),
+               ('w2', 'Call home', 'boolean', NULL, 0, '2026-11-09', NULL, NULL, 1);
+      INSERT INTO weekly_goal_versions (id, weekly_goal_id, effective_from, target, unit, increment)
+        VALUES ('wv1', 'w1', '2026-11-02', 5, 'h', 0.5),
+               ('wv2', 'w2', '2026-11-09', NULL, NULL, NULL);
+      INSERT INTO weekly_goal_entries (id, weekly_goal_id, week, value)
+        VALUES ('we1', 'w1', '2026-11-02', 2.5), ('we2', 'w2', '2026-11-09', 1);
+      INSERT INTO long_term_goals (id, name, type, color, target, unit, increment, first_day, deadline, updated_at, deleted, pending_sync)
+        VALUES ('l1', 'Books', 'quantitative', 'green', 24, 'libros', 1, '2026-11-01', '2026-12-31', '2026-11-02T10:00:00Z', 0, 0),
+               ('l2', '', 'boolean', NULL, NULL, NULL, NULL, '1970-01-05', '1970-01-06', NULL, 1, 1);
+      INSERT INTO long_term_goal_entries (id, long_term_goal_id, value) VALUES ('le1', 'l1', 8);
+    `);
+    const tablesOfGoals = [
+      "weekly_goals",
+      "weekly_goal_versions",
+      "weekly_goal_entries",
+      "long_term_goals",
+      "long_term_goal_entries",
+    ];
+    const contents = () =>
+      Promise.all(
+        tablesOfGoals.map((table) =>
+          db.all(`SELECT * FROM ${table} ORDER BY id`),
+        ),
+      );
+    const before = await contents();
+
+    await migrate(db);
+
+    expect(await contents()).toEqual(before);
+    expect(await schemaVersion(db)).toBe(MIGRATIONS.length);
+    await expect(
+      db.run(
+        "INSERT INTO weekly_goals (id, name, type, recurring, first_week) VALUES ('w3', 'Dinners out', 'limit', 1, '2026-11-30')",
+      ),
+    ).resolves.toEqual({ changes: 1 });
+    await expect(
+      db.run(
+        "INSERT INTO long_term_goals (id, name, type, first_day, deadline) VALUES ('l3', 'Clothes', 'limit', '2026-12-01', '2027-12-31')",
+      ),
+    ).resolves.toEqual({ changes: 1 });
+    // The other tables still refer to the goals, and the foreign keys are on again.
+    expect(await db.all("PRAGMA foreign_keys")).toEqual([{ foreign_keys: 1 }]);
+    await expect(
+      db.run(
+        "INSERT INTO weekly_goal_entries (id, weekly_goal_id, week, value) VALUES ('we3', 'missing', '2026-11-30', 1)",
+      ),
+    ).rejects.toThrow();
+    await db.run("DELETE FROM weekly_goals WHERE id = 'w1'");
+    await db.run("DELETE FROM long_term_goals WHERE id = 'l1'");
+    expect(await db.all("SELECT id FROM weekly_goal_versions")).toEqual([
+      { id: "wv2" },
+    ]);
+    expect(await db.all("SELECT id FROM weekly_goal_entries")).toEqual([
+      { id: "we2" },
+    ]);
+    expect(await db.all("SELECT id FROM long_term_goal_entries")).toEqual([]);
+  });
+
   test("a rebuild runs with the foreign keys off, so dropping the old table deletes nothing in cascade", async () => {
     const schema =
       "CREATE TABLE p (id TEXT PRIMARY KEY); CREATE TABLE c (id TEXT, p_id TEXT REFERENCES p (id) ON DELETE CASCADE); INSERT INTO p VALUES ('a'); INSERT INTO c VALUES ('x', 'a');";

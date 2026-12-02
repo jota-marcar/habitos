@@ -16,7 +16,6 @@ import {
   MAX_NAME_LENGTH,
   MAX_UNIT_LENGTH,
   limitedText,
-  type HabitType,
   type TrackedColor,
   type TrackedType,
 } from "@/domain/tracked";
@@ -35,20 +34,10 @@ import { fieldOf, type HabitFormField } from "./habit-form";
 import { HABIT_ERROR_MESSAGES } from "./messages";
 import { spacing, useColors } from "./theme";
 
-interface TypeOption<Type extends HabitType> {
-  readonly value: Type;
-  readonly label: string;
-}
-
-/** The types of a weekly goal or a long-term goal (RF-42, RF-55). */
-export const GOAL_TYPE_OPTIONS: readonly TypeOption<TrackedType>[] = [
+/** The types of a habit, a weekly goal or a long-term goal (RF-06, RF-42, RF-55). */
+const TYPE_OPTIONS: readonly { value: TrackedType; label: string }[] = [
   { value: "boolean", label: "Sí o no" },
   { value: "quantitative", label: "Cantidad" },
-];
-
-/** The types of a habit, which can also be a limit habit (RF-06, RF-64). */
-export const HABIT_TYPE_OPTIONS: readonly TypeOption<HabitType>[] = [
-  ...GOAL_TYPE_OPTIONS,
   { value: "limit", label: "Límite" },
 ];
 
@@ -207,9 +196,8 @@ function ColorPalette({
  * The type and the amounts. The type cannot change once created, so when `editing` only the
  * amounts are shown, if it has any.
  */
-export function AmountsSection<Type extends HabitType>({
+export function AmountsSection({
   editing,
-  typeOptions,
   values,
   error,
   targetPlaceholder,
@@ -217,15 +205,14 @@ export function AmountsSection<Type extends HabitType>({
   onChange,
 }: {
   editing: boolean;
-  typeOptions: readonly TypeOption<Type>[];
-  values: AmountValues<Type>;
+  values: AmountValues;
   error?: string;
   targetPlaceholder: string;
   unitPlaceholder: string;
-  onChange: (changes: Partial<AmountValues<Type>>) => void;
+  onChange: (changes: Partial<AmountValues>) => void;
 }) {
   const withAmounts = values.type !== "boolean";
-  // In a limit habit the target is what must not be exceeded (RF-64).
+  // In a limit one the target is what must not be exceeded (RF-64).
   const targetLabel = values.type === "limit" ? "Límite" : "Cantidad";
 
   // Touching an amount selects it, so that what is typed replaces it: a target of 2 becomes
@@ -281,7 +268,7 @@ export function AmountsSection<Type extends HabitType>({
   return (
     <Section title="Tipo" error={error}>
       <SegmentedControl
-        options={typeOptions}
+        options={TYPE_OPTIONS}
         value={values.type}
         onChange={(type) => onChange({ type })}
       />
