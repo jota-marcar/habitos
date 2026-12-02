@@ -87,7 +87,7 @@ export default function SignIn() {
         ) : null}
         <Animated.View
           layout={MOVE}
-          style={[styles.buttons, busy && styles.hidden, styles.dimming]}
+          style={[styles.buttons, busy && styles.hidden, DIMMING]}
           pointerEvents={busy ? "none" : "auto"}
         >
           <AppleAuthenticationButton
@@ -111,6 +111,12 @@ export default function SignIn() {
   );
 }
 
+// A CSS transition of Reanimated, which the types of StyleSheet do not know.
+const DIMMING = {
+  transitionDuration: DIM_DURATION,
+  transitionProperty: "opacity",
+} as const;
+
 const styles = StyleSheet.create({
   screen: { flex: 1, paddingHorizontal: spacing.lg },
   welcome: { flex: 1, justifyContent: "center", gap: spacing.sm },
@@ -119,7 +125,6 @@ const styles = StyleSheet.create({
   actions: { alignItems: "center", gap: spacing.md },
   buttons: { alignItems: "center", gap: spacing.md },
   hidden: { opacity: 0.4 },
-  dimming: { transitionDuration: DIM_DURATION, transitionProperty: "opacity" },
   button: { width: BUTTON_WIDTH, height: BUTTON_HEIGHT },
   error: { fontSize: fontSize.caption, textAlign: "center" },
 });
