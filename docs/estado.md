@@ -8,25 +8,19 @@ Qué hay publicado, qué viene ahora y qué falta por decidir. Una sesión nueva
 
 | Entorno | Binario | Actualización OTA | Nube |
 |---------|---------|-------------------|------|
-| **Producción** (Hábitos, TestFlight) | `0.3.0 (3)`, tag `v0.3.0`, del 2026-11-24, con Sentry. Caduca hacia el **2027-02-22** | `0.4.0`, tag `v0.4.0`, del 2026-11-30, con la migración local de las metas | `habitos`: al día hasta `20261125120000_long_term_goals`, aplicada el 2026-11-25 |
-| **Desarrollo** (Hábitos Dev) | `0.3.0 (1)`, del 2026-11-24 | `0.4.0`, del 2026-11-27, desde `main`, con la migración local de las metas | `habitos-dev`: al día hasta `20261125120000_long_term_goals`, aplicada el 2026-11-25 |
+| **Producción** (Hábitos, TestFlight) | `0.3.0 (3)`, tag `v0.3.0`, del 2026-11-24, con Sentry. Caduca hacia el **2027-02-22** | `0.5.0`, tag `v0.5.0`, del 2026-12-02, con la migración local de los hábitos de límite | `habitos`: al día hasta `20261130120000_limit_habits`, aplicada el 2026-12-02 |
+| **Desarrollo** (Hábitos Dev) | `0.3.0 (1)`, del 2026-11-24 | `0.5.0`, del 2026-12-02, desde la rama del PR 139 (el mismo código que salió en producción), con la migración local de los hábitos de límite | `habitos-dev`: al día hasta `20261130120000_limit_habits` |
 
 Las migraciones de la nube las aplica el usuario. Lo que dice esta tabla sobre ellas es lo último registrado: antes de publicar, compruébalo con `supabase migration list`.
 
-La `0.4.0` llegó a los probadores el 2026-11-30 como actualización del binario `0.3.0 (3)`, sin build. Trae las metas, el tercer horizonte, con su ritmo y su aviso de los lunes; el aviso de pendientes único, configurable en Ajustes, y el ejemplo "litros" en la unidad del hábito. Lleva la migración local de las metas, así que **no se puede deshacer**: cualquier fallo se corrige publicando otra hacia delante ([despliegue.md](despliegue.md#actualizaciones-con-una-migración-local)).
+La `0.5.0` llegó a los probadores el 2026-12-02 como actualización del binario `0.3.0 (3)`, sin build. Trae los hábitos de límite (RF-64, [ADR-0028](adr/0028-habitos-de-limite-como-tercer-tipo-de-habito.md)), los botones nativos en la cabecera de los formularios (INC-11) y las actualizaciones de dependencias por avisos de seguridad. Lleva la migración local de los hábitos de límite, que vuelve a crear la tabla `habits`, así que **no se puede deshacer**: cualquier fallo se corrige publicando otra hacia delante ([despliegue.md](despliegue.md#actualizaciones-con-una-migración-local)).
 
 ## Qué viene después
 
-1. **Versión `0.5.0`, por OTA, con los hábitos de límite** (RF-64, [ADR-0028](adr/0028-habitos-de-limite-como-tercer-tipo-de-habito.md), PR [#128](https://github.com/jota-marcar/habitos/pull/128) y [#129](https://github.com/jota-marcar/habitos/pull/129)), los botones nativos en la cabecera de los formularios (INC-11) y las actualizaciones de dependencias por avisos de seguridad. Comprobado el 2026-12-02: la huella de `main` coincide con la de los builds `0.3.0 (3)` de producción y `0.3.0 (1)` de desarrollo, así que no hace falta un build. `expo-status-bar` ya no es una dependencia directa, pero `expo-router` la sigue trayendo con la misma versión y el binario no cambia. Lleva la migración local de los hábitos de límite, que vuelve a crear la tabla `habits`, así que la actualización **no se podrá deshacer**: cualquier fallo se corrige publicando otra hacia delante ([despliegue.md](despliegue.md#actualizaciones-con-una-migración-local)). El cambio de `delete-account` es solo de tipos: no hace falta desplegarla.
-   1. **En curso:** preparar la versión (`node scripts/bump-version.mjs`).
-   2. Aplicar `20261130120000_limit_habits` en `habitos-dev` con `supabase db push` y comprobarlo con `supabase migration list`.
-   3. Con `main` al día, publicarla en Hábitos Dev con `npm run update:dev` y probarla sin prisa como actualización: la migración local sobre los datos de la `0.4.0` y los hábitos de límite, también su sincronización.
-   4. Aplicar la misma migración en `habitos`, la de producción.
-   5. Publicarla en producción con `npm run update:prod`, que lanza el usuario.
-2. **Cambios generales en la aplicación:** por definir y debatir con el usuario.
-3. **Estadísticas** ([IDEA-06](ideas.md#idea-06-estadísticas)): por debatir. Si no necesitan una librería nativa de gráficos, pueden salir por OTA; si la necesitan, hace falta un build.
-4. **Ideas por debatir:** las propuestas sin decidir están en [ideas.md](ideas.md), que se revisa a medida que avanza el desarrollo.
-5. **Pendiente de la auditoría del 2026-11-22:** TypeScript más estricto (C5: `noUncheckedIndexedAccess` y `no-floating-promises`). Las otras 46 propuestas están resueltas.
+1. **Cambios generales en la aplicación:** por definir y debatir con el usuario.
+2. **Estadísticas** ([IDEA-06](ideas.md#idea-06-estadísticas)): por debatir. Si no necesitan una librería nativa de gráficos, pueden salir por OTA; si la necesitan, hace falta un build.
+3. **Ideas por debatir:** las propuestas sin decidir están en [ideas.md](ideas.md), que se revisa a medida que avanza el desarrollo.
+4. **Pendiente de la auditoría del 2026-11-22:** TypeScript más estricto (C5: `noUncheckedIndexedAccess` y `no-floating-promises`). Las otras 46 propuestas están resueltas.
 
 **Para el próximo build:** cambian la huella nativa, así que hacerlos antes bloquearía las OTA a los binarios instalados.
 
