@@ -97,6 +97,11 @@ describe("new habit", () => {
     expect(colorButton).toBeCollapsed();
     expect(screen.queryByLabelText("Azul")).toBeNull();
     expect(colorButton).toHaveAccessibilityValue({ text: "Ninguno" });
+
+    // Going back to the name closes them, so that they do not stay under the keyboard.
+    await fireEvent.press(colorButton);
+    await fireEvent(screen.getByLabelText("Nombre"), "focus");
+    expect(colorButton).toBeCollapsed();
   });
 
   test("gives the habit the color chosen last (RF-06)", async () => {

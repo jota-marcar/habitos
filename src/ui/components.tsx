@@ -295,6 +295,7 @@ export function ColorButton({
   expanded: boolean;
   onPress: () => void;
 }) {
+  const colors = useColors();
   return (
     <Pressable
       accessibilityRole="button"
@@ -307,7 +308,8 @@ export function ColorButton({
       style={[
         styles.swatchColor,
         color === null
-          ? { backgroundImage: noColor }
+          ? // The plain background, in case the gradient is not drawn, so the button is not lost.
+            { backgroundColor: colors.border, backgroundImage: noColor }
           : { backgroundColor: color },
       ]}
     />

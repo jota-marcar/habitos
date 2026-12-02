@@ -109,6 +109,8 @@ export function NameSection({
                 onNameChange(limitedText(text, MAX_NAME_LENGTH))
               }
               autoFocus={autoFocus}
+              // Typing again, the colors would stay open under the keyboard.
+              onFocus={() => setPaletteOpen(false)}
               returnKeyType="done"
             />
           </View>

@@ -178,6 +178,22 @@ describe("weekly goals (RF-42 to RF-50)", () => {
     ]);
   });
 
+  test("gives the goal the color chosen with the button next to its name", async () => {
+    await renderWeek();
+    await screen.findByText("Todavía no tienes objetivos semanales.");
+
+    await openNewGoal("Leer");
+    const colorButton = screen.getByRole("button", { name: "Color" });
+    await fireEvent.press(colorButton);
+    await fireEvent.press(screen.getByLabelText("Violeta"));
+    expect(colorButton).toHaveAccessibilityValue({ text: "Violeta" });
+    await save();
+
+    expect(await listWeeklyGoals(db)).toEqual([
+      expect.objectContaining({ name: "Leer", color: "violet" }),
+    ]);
+  });
+
   test("a one-off goal says its week and does not appear in the next one", async () => {
     await renderWeek();
     await screen.findByText("Todavía no tienes objetivos semanales.");
