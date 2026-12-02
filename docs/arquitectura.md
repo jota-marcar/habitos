@@ -256,6 +256,12 @@ Decisiones del modelo:
 2. Restar el incremento y escribir la cantidad exacta siguen el flujo de "Marcar un hábito". La cantidad se pide con el diálogo nativo de iOS (`Alert.prompt`), y archivar y eliminar se confirman con una alerta nativa.
 3. Editar abre el formulario como modal, el mismo que el de crear. Al guardar, el nombre y el color cambian en el hábito y la configuración entra en vigor hoy: se añade una versión nueva o, si ya había una de hoy, se actualiza. Los recordatorios añadidos y quitados se guardan en la misma transacción. Un formulario con cambios pide confirmación antes de cerrarse (RF-52): `usePreventRemove` de Expo Router intercepta tanto "Cancelar" como el gesto nativo de deslizar el modal.
 
+### Estadísticas
+
+1. La pantalla es un modal, como Ajustes. Al abrirse lee de la base local los hábitos, sus versiones y sus registros, sin caché ([ADR-0031](adr/0031-estadisticas-calculadas-en-el-dispositivo-sin-libreria-de-graficos.md)).
+2. El dominio recorre los días terminados del periodo y decide, con las mismas reglas que la vista del día, qué hábitos tocaban y cuáles se cumplieron. Con eso calcula los porcentajes de todos, de cada color y de cada hábito, y los patrones de las últimas 12 semanas (RF-67 a RF-71).
+3. Las barras por día de la semana son vistas propias, sin librería de gráficos, así que las estadísticas salen por OTA.
+
 ### Recordatorios
 
 El planificador mantiene programados los próximos 60 avisos y responde a sus botones sin abrir la app. Detalle en [Arquitectura de los recordatorios](arquitectura-recordatorios.md).
