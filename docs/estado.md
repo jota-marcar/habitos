@@ -2,7 +2,7 @@
 
 Qué hay publicado, qué viene ahora y qué falta por decidir. Una sesión nueva puede empezar por aquí. Se actualiza en el mismo Pull Request que cambia algo de lo que cuenta, y al publicar.
 
-**Última actualización:** 2026-12-01.
+**Última actualización:** 2026-12-02.
 
 ## Qué hay publicado
 
@@ -17,7 +17,12 @@ La `0.4.0` llegó a los probadores el 2026-11-30 como actualización del binario
 
 ## Qué viene después
 
-1. **Hábitos de límite** (RF-64, [ADR-0028](adr/0028-habitos-de-limite-como-tercer-tipo-de-habito.md)): implementados en dos PR: [#128](https://github.com/jota-marcar/habitos/pull/128), con la especificación y el esquema, y el siguiente, apilado encima, con el dominio y la interfaz. Falta probarlos en el iPhone con una OTA de Hábitos Dev. Basta una OTA, sin build. Antes de publicarla en cada entorno hay que aplicar `20261130120000_limit_habits` con `supabase db push` en su proyecto. Lleva una migración local, así que en producción el esquema sale junto con la interfaz.
+1. **Versión `0.5.0`, por OTA, con los hábitos de límite** (RF-64, [ADR-0028](adr/0028-habitos-de-limite-como-tercer-tipo-de-habito.md), PR [#128](https://github.com/jota-marcar/habitos/pull/128) y [#129](https://github.com/jota-marcar/habitos/pull/129)), los botones nativos en la cabecera de los formularios (INC-11) y las actualizaciones de dependencias por avisos de seguridad. Comprobado el 2026-12-02: la huella de `main` coincide con la de los builds `0.3.0 (3)` de producción y `0.3.0 (1)` de desarrollo, así que no hace falta un build. `expo-status-bar` ya no es una dependencia directa, pero `expo-router` la sigue trayendo con la misma versión y el binario no cambia. Lleva la migración local de los hábitos de límite, que vuelve a crear la tabla `habits`, así que la actualización **no se podrá deshacer**: cualquier fallo se corrige publicando otra hacia delante ([despliegue.md](despliegue.md#actualizaciones-con-una-migración-local)). El cambio de `delete-account` es solo de tipos: no hace falta desplegarla.
+   1. **En curso:** preparar la versión (`node scripts/bump-version.mjs`).
+   2. Aplicar `20261130120000_limit_habits` en `habitos-dev` con `supabase db push` y comprobarlo con `supabase migration list`.
+   3. Con `main` al día, publicarla en Hábitos Dev con `npm run update:dev` y probarla sin prisa como actualización: la migración local sobre los datos de la `0.4.0` y los hábitos de límite, también su sincronización.
+   4. Aplicar la misma migración en `habitos`, la de producción.
+   5. Publicarla en producción con `npm run update:prod`, que lanza el usuario.
 2. **Cambios generales en la aplicación:** por definir y debatir con el usuario.
 3. **Estadísticas** ([IDEA-06](ideas.md#idea-06-estadísticas)): por debatir. Si no necesitan una librería nativa de gráficos, pueden salir por OTA; si la necesitan, hace falta un build.
 4. **Ideas por debatir:** las propuestas sin decidir están en [ideas.md](ideas.md), que se revisa a medida que avanza el desarrollo.
