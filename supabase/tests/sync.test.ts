@@ -150,6 +150,17 @@ afterEach(() => {
   tablet?.db.close();
 });
 
+test("a one-off habit reaches another device as one-off", async () => {
+  const habitId = id();
+  const shopping = habit(habitId, { name: "Shopping", recurring: false });
+  await addHabit(phone.db, shopping, version(habitId, { id: id() }));
+
+  await sync(phone);
+  await sync(tablet);
+
+  expect(await listHabits(tablet.db)).toEqual([shopping]);
+});
+
 test("a weekly goal and its total reach another device", async () => {
   const goalId = id();
   const week = localDate("2026-11-16");

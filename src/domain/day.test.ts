@@ -40,6 +40,7 @@ function habit(id: string, overrides: Partial<Habit> = {}): Habit {
     color: null,
     createdOn: localDate("2026-10-01"),
     archivedOn: null,
+    recurring: true,
     ...overrides,
   };
 }
@@ -208,6 +209,7 @@ describe("nextStartAfter", () => {
     color: null,
     createdOn: localDate(createdOn),
     archivedOn: null,
+    recurring: true,
   });
   const date = localDate("2026-11-10");
 
@@ -420,6 +422,45 @@ describe("habitsForDay", () => {
       expect(habitsForDay(data, tuesday, tuesday)).toMatchObject([
         { value: 1, done: true },
       ]);
+    });
+  });
+
+  describe("one-off habits (RF-06)", () => {
+    // Due on the Tuesday it was created, the only day it has.
+    const shopping = habit("shopping", {
+      createdOn: tuesday,
+      recurring: false,
+    });
+    const versions = [
+      version("shopping", "2026-10-27", {
+        scheduledDays: scheduledDaysFrom([1]),
+      }),
+    ];
+
+    test("appears on its day only", () => {
+      const data = { habits: [shopping], versions, entries: [] };
+      expect(idsFor(data, monday)).toEqual([]);
+      expect(idsFor(data, tuesday)).toEqual(["shopping"]);
+      expect(idsFor(data, localDate("2026-11-03"))).toEqual([]);
+    });
+
+    test("stays on its day as not done if it was not done", () => {
+      const data = { habits: [shopping], versions, entries: [] };
+      expect(habitsForDay(data, tuesday, wednesday)).toMatchObject([
+        { value: 0, done: false },
+      ]);
+    });
+
+    test("does not appear after its day, even with an entry", () => {
+      const entries = [entry("shopping", "2026-11-03", 1)];
+      const data = { habits: [shopping], versions, entries };
+      expect(idsFor(data, localDate("2026-11-03"))).toEqual([]);
+    });
+
+    test("only warns on its day", () => {
+      const data = { habits: [shopping], versions, entries: [] };
+      expect(scheduledHabitsForDay(data, tuesday)).toHaveLength(1);
+      expect(scheduledHabitsForDay(data, localDate("2026-11-03"))).toEqual([]);
     });
   });
 

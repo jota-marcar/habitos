@@ -245,6 +245,14 @@ const LIMIT_GOALS: Rebuild = {
   `,
 };
 
+// One-off habits (ADR-0030): a habit that is due on the day it starts only. Every habit that
+// already exists repeats every week. Nothing checks here that a one-off habit is not archived,
+// unlike weekly goals: a version of the app that does not know one-off habits could archive one.
+const ONE_OFF_HABITS = `
+  ALTER TABLE habits
+    ADD COLUMN recurring INTEGER NOT NULL DEFAULT 1 CHECK (recurring IN (0, 1));
+`;
+
 /**
  * A migration that drops a table other tables refer to and creates it again (see `migrate`).
  * Every other migration is just its SQL.
@@ -265,6 +273,7 @@ export const MIGRATIONS: readonly Migration[] = [
   LONG_TERM_GOALS,
   LIMIT_HABITS,
   LIMIT_GOALS,
+  ONE_OFF_HABITS,
 ];
 
 /** The version of the schema of `db`: 0 for a new database. */

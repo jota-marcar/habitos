@@ -22,6 +22,7 @@ function habit(id: string, overrides: Partial<Habit> = {}): Habit {
     color: null,
     createdOn: CREATED,
     archivedOn: null,
+    recurring: true,
     ...overrides,
   };
 }

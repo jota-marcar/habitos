@@ -178,6 +178,7 @@ erDiagram
         text color "nullable, clave de paleta"
         date created_on "primer día en que toca"
         date archived_on "nullable"
+        boolean recurring "no cambia"
     }
     HABIT_VERSION {
         uuid id
@@ -220,6 +221,7 @@ Decisiones del modelo:
 - **Orden de las listas:** el orden elegido con el icono de cada página (RF-65) también se guarda en el almacén clave-valor de `expo-sqlite`, una clave por página (`listOrder.<horizonte>`), fuera de la base y sin sincronizarse. Se lee de forma síncrona al montar la página, para que la lista nunca aparezca primero en otro orden. El dominio aplica el orden elegido sobre el orden habitual (`sortInListOrder`), que solo desempata.
 - **Avisos de progreso:** dos a la semana a horas fijas (jueves a las 20:00 y domingo a las 11:00), si quedan objetivos de esa semana sin conseguir, sin contar los de límite (RF-49). Tampoco se guardan en la base y van en la misma ventana.
 - **Avisos de metas:** uno a la semana, los lunes a las 20:00, si alguna meta de cantidad va por detrás de su ritmo, alguna de límite ha consumido más de su parte o a alguna de sí o no le quedan 7 días o menos (RF-62, RF-63). Se calculan con el total de ahora, porque lo acumulado de una meta no guarda el día, y van en la misma ventana.
+- **Hábitos puntuales:** un hábito con `recurring = false` solo toca el día `created_on`, y sus días programados son el día de la semana de ese día, que fija el dominio. No se archiva y, pasado su día, no se edita (RF-06). La regla está en `habitsForDay`, así que la lista del día, los recordatorios y el aviso de pendientes la siguen sin cambios ([ADR-0030](adr/0030-habitos-puntuales-como-habitos-con-una-columna-recurring.md)).
 - **Objetivos semanales:** tablas propias con la misma forma que los hábitos, y un único total por objetivo y semana (clave única `weekly_goal_id + week`). Las semanas se guardan por su lunes. Qué objetivos tocan una semana se calcula con `first_week`, `recurring` y `archived_week` (RF-44, RF-48) ([ADR-0022](adr/0022-objetivos-semanales-en-tablas-propias-con-un-total-por-semana.md)).
 - **Metas:** dos tablas propias, sin versiones ni archivado: la configuración en `long_term_goals` y un único total por meta en `long_term_goal_entries` (clave única `long_term_goal_id`). El total va en su propia fila para que editar la meta en un dispositivo y apuntar en otro no choquen, porque la sincronización resuelve los conflictos fila a fila. Una meta está en curso de `first_day` a `deadline`, ambos incluidos, y `deadline > first_day` en las dos bases (RF-55, RF-58) ([ADR-0027](adr/0027-metas-en-dos-tablas-propias-sin-versiones-con-un-total-por-meta.md)).
 - **Tipos:** hábitos, objetivos semanales y metas comparten los mismos tres tipos (`TrackedType`): sí o no, cantidad y límite. Uno de límite guarda lo consumido en `value` y solo se cumple cuando termina lo que lo mide (su día, su semana o su fecha límite) sin haber superado la cantidad (`isTrackedDone`) ([ADR-0028](adr/0028-habitos-de-limite-como-tercer-tipo-de-habito.md), [ADR-0029](adr/0029-limites-en-los-objetivos-semanales-y-las-metas-con-el-mismo-tipo-que-los-habitos.md)).

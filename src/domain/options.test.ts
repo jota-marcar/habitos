@@ -21,6 +21,7 @@ function habit(overrides: Partial<Habit> = {}): Habit {
     color: null,
     createdOn: localDate("2026-11-01"),
     archivedOn: null,
+    recurring: true,
     ...overrides,
   };
 }
@@ -78,6 +79,20 @@ describe("habitOptions (RF-34)", () => {
     ]);
     expect(
       habitOptions({ ...archived, type: "boolean" }, yesterday, today),
+    ).toEqual(["delete"]);
+  });
+
+  test("a one-off habit is not archived, and is edited until its day has passed (RF-06)", () => {
+    const oneOff = habit({ type: "boolean", recurring: false });
+
+    expect(habitOptions({ ...oneOff, createdOn: today }, today, today)).toEqual(
+      ["edit", "delete"],
+    );
+    expect(
+      habitOptions({ ...oneOff, createdOn: tomorrow }, tomorrow, today),
+    ).toEqual(["edit", "delete"]);
+    expect(
+      habitOptions({ ...oneOff, createdOn: yesterday }, yesterday, today),
     ).toEqual(["delete"]);
   });
 });

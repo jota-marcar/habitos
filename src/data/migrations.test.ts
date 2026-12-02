@@ -112,10 +112,10 @@ describe("migrate", () => {
       );
     const before = await contents();
 
-    await migrate(db);
+    await migrate(db, MIGRATIONS.slice(0, 7));
 
     expect(await contents()).toEqual(before);
-    expect(await schemaVersion(db)).toBe(MIGRATIONS.length);
+    expect(await schemaVersion(db)).toBe(7);
     await expect(
       db.run(
         "INSERT INTO habits (id, name, type, created_on) VALUES ('h3', 'Sweets', 'limit', '2026-11-30')",
@@ -297,6 +297,19 @@ describe("migrate", () => {
       { id: "h", color: null },
     ]);
     expect(await schemaVersion(db)).toBe(MIGRATIONS.length);
+  });
+
+  test("the habits of the previous version repeat every week (ADR-0030)", async () => {
+    await migrate(db, MIGRATIONS.slice(0, -1));
+    await db.run(
+      "INSERT INTO habits (id, name, type, created_on) VALUES ('h', 'Read', 'boolean', '2026-11-01')",
+    );
+
+    await migrate(db);
+
+    expect(await db.all("SELECT id, recurring FROM habits")).toEqual([
+      { id: "h", recurring: 1 },
+    ]);
   });
 
   test("a failed migration changes nothing and keeps the previous version", async () => {

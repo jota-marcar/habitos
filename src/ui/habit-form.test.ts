@@ -9,6 +9,8 @@ import {
   buildHabitChanges,
   fieldOf,
   habitFormOf,
+  oneOffNote,
+  startNote,
   withPickedTime,
   type HabitFormValues,
   type StoredHabit,
@@ -27,8 +29,26 @@ describe("buildHabit", () => {
       type: "boolean",
       color: null,
       scheduledDays: EVERY_DAY,
+      recurring: true,
       increment: "1",
       reminderTimes: [],
+    });
+  });
+
+  test("builds a one-off habit, due on the weekday of its day only (RF-06)", () => {
+    const values: HabitFormValues = {
+      ...EMPTY_HABIT_FORM,
+      name: "Hacer la compra",
+      recurring: false,
+    };
+
+    const result = buildHabit(values, sequentialIds(), today);
+
+    expect(result).toMatchObject({
+      ok: true,
+      habit: { recurring: false, createdOn: today },
+      // 2026-11-12 is a Thursday.
+      version: { scheduledDays: 0b0001000 },
     });
   });
 
@@ -54,6 +74,7 @@ describe("buildHabit", () => {
         color: "blue",
         createdOn: today,
         archivedOn: null,
+        recurring: true,
       },
       version: {
         id: "id-2",
@@ -185,6 +206,7 @@ describe("editing a habit (RF-08)", () => {
       color: "teal",
       createdOn: created,
       archivedOn: null,
+      recurring: true,
     },
     versions: [
       {
@@ -217,7 +239,22 @@ describe("editing a habit (RF-08)", () => {
       unit: "L",
       increment: "0,25",
       scheduledDays: EVERY_DAY,
+      recurring: true,
       reminderTimes: ["10:00", "18:00"],
+    });
+  });
+
+  test("the repetition stays as it was, whatever the form says (RF-06)", () => {
+    expect(
+      buildHabitChanges(
+        water,
+        { ...waterForm, recurring: false },
+        sequentialIds(),
+        today,
+      ),
+    ).toMatchObject({
+      ok: true,
+      changes: { habit: water.habit, version: null },
     });
   });
 
@@ -382,5 +419,30 @@ describe("editing a habit (RF-08)", () => {
 
     expect(build({ name: "" })).toEqual({ ok: false, errors: ["name_empty"] });
     expect(build({ unit: "" })).toEqual({ ok: false, errors: ["unit_empty"] });
+  });
+});
+
+describe("startNote (RF-06)", () => {
+  test("says the day a recurring habit starts if it is not today", () => {
+    expect(startNote(true, localDate("2026-11-20"), today)).toBe(
+      "Empieza el 20 de noviembre de 2026",
+    );
+    expect(startNote(true, today, today)).toBeNull();
+  });
+
+  test("says nothing of a one-off habit: its day is in the days", () => {
+    expect(startNote(false, localDate("2026-11-20"), today)).toBeNull();
+  });
+});
+
+describe("oneOffNote (RF-06)", () => {
+  test("says the day of a one-off habit", () => {
+    expect(oneOffNote(today, today)).toBe("Solo hoy");
+    expect(oneOffNote(localDate("2026-11-14"), today)).toBe(
+      "Solo el sábado, 14 nov",
+    );
+    expect(oneOffNote(localDate("2027-01-02"), today)).toBe(
+      "Solo el sábado, 2 ene 2027",
+    );
   });
 });

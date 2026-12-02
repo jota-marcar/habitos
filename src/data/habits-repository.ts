@@ -17,6 +17,7 @@ interface HabitRow {
   color: string | null;
   created_on: string;
   archived_on: string | null;
+  recurring: number;
 }
 
 interface HabitVersionRow {
@@ -39,6 +40,7 @@ function toHabit(row: HabitRow): Habit {
     color: parseTrackedColor(row.color),
     createdOn: localDate(row.created_on),
     archivedOn: row.archived_on === null ? null : localDate(row.archived_on),
+    recurring: row.recurring === 1,
   };
 }
 
@@ -57,7 +59,7 @@ function toHabitVersion(row: HabitVersionRow): HabitVersion {
 /** Every habit, archived ones included, from the oldest to the newest. */
 export async function listHabits(db: Database): Promise<Habit[]> {
   const rows = await db.all<HabitRow>(
-    `SELECT id, name, type, color, created_on, archived_on
+    `SELECT id, name, type, color, created_on, archived_on, recurring
        FROM habits
       WHERE deleted = 0
       ORDER BY created_on, rowid`,
@@ -79,8 +81,8 @@ export async function listHabitVersions(db: Database): Promise<HabitVersion[]> {
 /** Creates a habit or updates what can change in it: its name, color and archive date. */
 export async function saveHabit(db: Database, habit: Habit): Promise<void> {
   await db.run(
-    `INSERT INTO habits (id, name, type, color, created_on, archived_on)
-     VALUES (?, ?, ?, ?, ?, ?)
+    `INSERT INTO habits (id, name, type, color, created_on, archived_on, recurring)
+     VALUES (?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT (id) DO UPDATE SET
        name = excluded.name,
        color = excluded.color,
@@ -93,6 +95,7 @@ export async function saveHabit(db: Database, habit: Habit): Promise<void> {
       habit.color,
       habit.createdOn,
       habit.archivedOn,
+      habit.recurring ? 1 : 0,
     ],
   );
 }

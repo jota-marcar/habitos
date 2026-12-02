@@ -12,7 +12,7 @@ import {
   saveHabitChanges,
 } from "@/data/habits-repository";
 import { listReminders } from "@/data/reminders-repository";
-import { changesApplyFrom } from "@/domain/habits";
+import { canEditHabit, changesApplyFrom } from "@/domain/habits";
 import { versionOn } from "@/domain/versions";
 import { newId, today } from "@/shared/clock";
 import { useDatabase } from "@/ui/database";
@@ -51,8 +51,9 @@ export default function EditHabit() {
         habit === undefined
           ? null
           : versionOn(own, changesApplyFrom(habit, today()));
-      // There is nothing to edit if the habit is gone or archived (RF-10).
-      if (habit === undefined || habit.archivedOn !== null || !current) {
+      // There is nothing to edit if the habit is gone, archived (RF-10) or one-off and its day
+      // has passed (RF-08).
+      if (habit === undefined || !canEditHabit(habit, today()) || !current) {
         router.back();
         return;
       }
@@ -80,6 +81,7 @@ export default function EditHabit() {
   return (
     <HabitFormScreen
       initialValues={initialValues}
+      startsOn={stored.habit.createdOn}
       editing
       note={
         day === undefined || day === from

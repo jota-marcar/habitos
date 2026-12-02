@@ -37,6 +37,8 @@ La aplicación empezó por los hábitos diarios, que fueron su MVP. Se ha amplia
 | **Incremento** | `increment` | Cantidad que se suma con cada toque en un hábito, un objetivo o una meta de cantidad o de límite (por ejemplo, 250 ml). |
 | **Unidad** | `unit` | Texto corto que acompaña a las cantidades de un hábito, un objetivo o una meta de cantidad o de límite (por ejemplo, "L" o "páginas"). |
 | **Días programados** | `scheduledDays` | Días de la semana en los que toca un hábito. |
+| **Hábito recurrente** | `recurring` | Hábito que se repite cada semana en sus días programados. |
+| **Hábito puntual** | `recurring = false` | Hábito de un solo día, para una tarea que se hace una vez (por ejemplo, "Hacer la compra"). |
 | **Registro** | `Entry` | Lo que se ha apuntado de un hábito en un día concreto: cumplido o no, o lo acumulado. |
 | **Día** | `day` | Periodo de 00:00 a 23:59 en la hora local del dispositivo. |
 | **Recordatorio** | `Reminder` | Aviso a una hora concreta para que el usuario no olvide un hábito. |
@@ -152,20 +154,27 @@ La aplicación tiene una sola pantalla principal, con una página por horizonte:
   | Cantidad | Solo cuantitativo o de límite | Número mayor que 0 y hasta 999.999, con 2 decimales como máximo. |
   | Unidad | Solo cuantitativo o de límite | Texto libre corto, de 10 caracteres como máximo: "L", "páginas", "min"… |
   | Incremento | Solo cuantitativo o de límite | Número mayor que 0 y hasta 999.999, con 2 decimales como máximo. Por defecto, 1. |
-  | Días programados | Sí | Al menos un día. Por defecto, todos. |
+  | Repetir cada semana | Sí | Activado por defecto. No se puede cambiar después de crearlo. |
+  | Días programados | Solo recurrente | Al menos un día. Por defecto, todos. |
   | Recordatorios | No | Cero o más horas del día (ver 3.6). Un hábito de límite no tiene (RF-22). |
   | Color | No | Uno de una paleta de 12 colores, o ninguno. Por defecto, ninguno. Se elige con un botón redondo a la derecha del nombre, que muestra el color elegido (o un degradado de la paleta si no hay ninguno) y despliega la paleta debajo; al tocar un color, la paleta se pliega. Tocar el color elegido lo quita. |
 
   El hábito empieza el día que se está viendo al crearlo si es un día futuro, para poder planificar hábitos que empiecen un día concreto; el formulario lo indica con una línea discreta: "Empieza el 20 de noviembre de 2026". Creado desde el día actual o desde un día pasado, empieza el día actual. Si se creó desde un día pasado, al guardarlo la pantalla pasa al día actual, para que se vea el hábito recién creado. No aparece en los días anteriores a su inicio.
 
+  Con "Repetir cada semana" activado es **recurrente** y toca en sus días programados. Desactivado, es **puntual**: sirve para una tarea que se hace una vez, como hacer la compra, y solo toca el día en que empieza. El interruptor está en la sección de los días y va activado por defecto, como en los objetivos (RF-42): si el usuario lo pasa por alto, el hábito vuelve a aparecer en lugar de desaparecer sin avisar. Al desactivarlo, los días desaparecen y en su lugar una línea discreta indica el día: "Solo hoy" o "Solo el sábado, 5 dic". Esa línea sustituye a la de "Empieza el…".
+
+  Un hábito puntual funciona como uno recurrente en su día, con sus recordatorios y en el aviso de pendientes. Si no se cumple, se queda en su día como no cumplido y no pasa al siguiente.
+
 - **RF-07.** *Retirado.* Los hábitos se gestionan desde un día en que tocan (RF-08). El listado de todos los hábitos queda fuera del alcance (sección 4).
-- **RF-08.** El usuario puede editar cualquier dato de un hábito salvo el tipo. Se edita desde sus opciones (RF-34), en cualquier día en que aparezca: pasado, actual o futuro.
+- **RF-08.** El usuario puede editar cualquier dato de un hábito salvo el tipo y la repetición. Se edita desde sus opciones (RF-34), en cualquier día en que aparezca: pasado, actual o futuro.
+  - Un hábito puntual conserva su día: el formulario no muestra los días programados, sino la línea que lo indica (RF-06). Cuando su día ha pasado, ya no se edita.
 - **RF-52.** Un formulario de hábito, objetivo o meta con cambios sin guardar no se cierra por accidente: tanto el botón de cancelar (✕) como el gesto de deslizarlo hacia abajo piden confirmación ("Seguir editando" o "Descartar"). Sin cambios, se cierra directamente. Un selector de hora abierto cuenta como cambio, porque al guardar se añadiría su hora (RF-22).
 - **RF-09.** Los cambios en un hábito (nombre, cantidad, días programados, recordatorios…) se aplican desde el día actual en adelante, se edite desde el día que se edite. Los días pasados conservan lo que se registró. Si se edita desde un día distinto del actual, el formulario lo indica con una línea discreta: "Los cambios se aplican desde hoy". Un hábito que aún no ha empezado (RF-06) es la excepción: sus cambios se aplican desde el día en que empieza, y el formulario lo indica si se edita desde otro día ("Los cambios se aplican desde el 20 de noviembre de 2026"). El nombre y el color son la excepción: identifican al hábito, así que cambian también en los días pasados. Si se quita de los días programados un día que ya tiene un registro, aunque se haya vuelto a 0, el hábito sigue apareciendo ese día para no ocultar lo apuntado y poder corregirlo, pero ese día ya no envía recordatorios ni aparece en los avisos de pendientes.
 - **RF-10.** El usuario puede archivar un hábito. Archivar sirve para dejar de seguir un hábito sin perder lo que se hizo; por ejemplo, uno que ya forma parte de la rutina.
   - Deja de aparecer en los días siguientes y deja de recordarse, pero su historial se conserva y sigue visible en los días pasados. El día en que se archiva solo aparece si tiene un registro, aunque se haya vuelto a 0: así, desmarcarlo no lo oculta y se puede volver a marcar.
   - Archivar pide confirmación, porque no se puede deshacer: para retomar el hábito se crea uno nuevo.
   - En los días en que aparece, lo registrado se puede seguir corrigiendo, pero el hábito ya no se puede editar ni archivar (RF-34).
+  - Un hábito puntual no se archiva: termina con su día (RF-06).
 - **RF-11.** El usuario puede eliminar un hábito de forma permanente, tras una confirmación explícita. Eliminar sirve para borrarlo como si no hubiera existido: desaparece de todos los días, también de los pasados, junto con todo su historial. No se conserva nada de su contenido, ni en el dispositivo ni en la cuenta, y no vuelve aunque otro dispositivo tuviera cambios sin copiar.
 
 ### 3.4 Vista de un día
@@ -206,15 +215,15 @@ Es la pantalla principal de la aplicación (ver 3.1).
   - Cualquier otro toque que apunta algo (sumar sin llegar a la cantidad, superarla en uno cuantitativo, apuntar en uno de límite sin superarla o desmarcar) da un toque sutil.
   - Mantener pulsado un hábito para abrir sus opciones (RF-34) da un golpe ligero, como los menús del sistema.
   - Nada más vibra: ni el menú, ni el calendario, ni lo que se hace desde las opciones. Si el usuario ha desactivado las vibraciones del sistema, la aplicación tampoco vibra.
-- **RF-17.** Un hábito aparece en los días programados a partir del día en que empieza (RF-06), nunca en días anteriores.
+- **RF-17.** Un hábito aparece en los días programados a partir del día en que empieza (RF-06), nunca en días anteriores. Un hábito puntual solo aparece ese día.
 - **RF-34.** Al mantener pulsado un hábito se abren sus opciones. Las que aparecen dependen del día y del hábito:
 
   | Opción | Hoy y días pasados | Días futuros | Hábito archivado |
   |--------|--------------------|--------------|------------------|
   | Restar el incremento (solo cuantitativo o de límite) | Sí | No | Sí |
   | Escribir la cantidad exacta (solo cuantitativo o de límite) | Sí | No | Sí |
-  | Editar (RF-08) | Sí | Sí | No |
-  | Archivar (RF-10) | Sí | Sí | No |
+  | Editar (RF-08) | Sí, salvo un hábito puntual de un día pasado | Sí | No |
+  | Archivar (RF-10) | Sí, salvo un hábito puntual | Sí, salvo un hábito puntual | No |
   | Eliminar (RF-11) | Sí | Sí | Sí |
 
   - Las opciones se despliegan desde abajo, como el menú (RF-32), y se cierran igual. Arriba muestran el nombre del hábito y, si es cuantitativo o de límite, lo que lleva, como en la lista (RF-13).
@@ -390,20 +399,21 @@ Funcionalidades descartadas por ahora, en orden aproximado de interés:
 
 1. Estadísticas: rachas, porcentaje de cumplimiento, calendario de actividad. Cuando existan, tendrán su opción en el menú (RF-32); hasta entonces el menú no la muestra.
 2. Widget en la pantalla de inicio para marcar hábitos.
-3. Más tipos de frecuencia en los hábitos. "3 veces por semana" se cubre con un objetivo semanal (ver [3.8](#38-objetivos-semanales)).
-4. Más tipos de hábito, de objetivo semanal y de meta. Un límite de 0 ("no fumar") también queda fuera: es un sí o no en negativo y merece su propio diseño (RF-64).
-5. Reordenar manualmente los hábitos.
-6. Automatizaciones (registrar hábitos sin intervención del usuario).
-7. Compartir o comparar hábitos con amigos.
-8. Reloj inteligente.
-9. Reactivar un hábito archivado conservando su historial. Hoy se crea un hábito nuevo (RF-10).
-10. Un listado de todos los hábitos, independiente del día. Solo haría falta si aparecen acciones que no encajan en las opciones de un hábito (RF-34), como reactivar archivados o reordenar.
-11. Pasar al día anterior o al siguiente sin abrir el calendario.
-12. Accesibilidad con lector de pantalla (VoiceOver): acciones equivalentes a los gestos para quien no puede verlos.
-13. Carrusel circular: que al deslizar desde el último horizonte se vuelva al primero (RF-33).
-14. Un tutorial que explique los gestos de la aplicación, también el paso entre horizontes.
-15. Hitos intermedios en las metas: pasos que se van cumpliendo hasta conseguirla (RF-55).
-16. Vincular las metas con hábitos y objetivos semanales (ver [Vínculo entre horizontes](#vínculo-entre-horizontes)).
+3. Más tipos de frecuencia en los hábitos. "3 veces por semana" se cubre con un objetivo semanal (ver [3.8](#38-objetivos-semanales)), y una tarea de un día, con un hábito puntual (RF-06).
+4. Tareas que pasan al día siguiente hasta que se hacen. Un hábito puntual sin cumplir se queda en su día (RF-06): arrastrarlo sería una lista de tareas, otro concepto.
+5. Más tipos de hábito, de objetivo semanal y de meta. Un límite de 0 ("no fumar") también queda fuera: es un sí o no en negativo y merece su propio diseño (RF-64).
+6. Reordenar manualmente los hábitos.
+7. Automatizaciones (registrar hábitos sin intervención del usuario).
+8. Compartir o comparar hábitos con amigos.
+9. Reloj inteligente.
+10. Reactivar un hábito archivado conservando su historial. Hoy se crea un hábito nuevo (RF-10).
+11. Un listado de todos los hábitos, independiente del día. Solo haría falta si aparecen acciones que no encajan en las opciones de un hábito (RF-34), como reactivar archivados o reordenar.
+12. Pasar al día anterior o al siguiente sin abrir el calendario.
+13. Accesibilidad con lector de pantalla (VoiceOver): acciones equivalentes a los gestos para quien no puede verlos.
+14. Carrusel circular: que al deslizar desde el último horizonte se vuelva al primero (RF-33).
+15. Un tutorial que explique los gestos de la aplicación, también el paso entre horizontes.
+16. Hitos intermedios en las metas: pasos que se van cumpliendo hasta conseguirla (RF-55).
+17. Vincular las metas con hábitos y objetivos semanales (ver [Vínculo entre horizontes](#vínculo-entre-horizontes)).
 
 ## 5. Preguntas abiertas
 

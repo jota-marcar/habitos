@@ -14,19 +14,28 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import type { Weekday } from "@/domain/dates";
+import type { LocalDate, Weekday } from "@/domain/dates";
 import type { HabitError } from "@/domain/habits";
 import { isScheduledOn } from "@/domain/schedule";
 import { localTime, localTimeOf, type LocalTime } from "@/domain/times";
 import { refreshReminders } from "@/notifications/reminders";
+import { today } from "@/shared/clock";
 import { syncSoon } from "@/sync/app-sync";
 
-import { Button, FormHeader, Section, ToggleChip } from "./components";
+import {
+  Button,
+  FormHeader,
+  Section,
+  SwitchRow,
+  ToggleChip,
+} from "./components";
 import { useDatabase } from "./database";
 import { AmountsSection, NameSection, messagesByField } from "./form-sections";
 import { WEEKDAY_INITIALS, WEEKDAY_NAMES } from "@/shared/format";
 import {
   addReminderTime,
+  oneOffNote,
+  startNote,
   withPickedTime,
   type HabitFormValues,
 } from "./habit-form";
@@ -44,14 +53,19 @@ const DEFAULT_REMINDER_TIME = localTime("09:00");
 
 export function HabitFormScreen({
   initialValues,
+  startsOn,
   editing = false,
   note,
   onSubmit,
 }: {
   initialValues: HabitFormValues;
-  /** A discreet line above the form. */
+  /** The day the habit starts: the only day of a one-off habit (RF-06). */
+  startsOn: LocalDate;
+  /** A discreet line above the form of a habit being edited. */
   note?: string;
-  /** Editing a habit that already exists: its type cannot change (RF-06). */
+  /**
+   * Editing a habit that already exists: neither its type nor its repetition can change (RF-06).
+   */
   editing?: boolean;
   /** Saves the habit. Returns the errors that reject it: none if it was saved. */
   onSubmit: (values: HabitFormValues) => Promise<readonly HabitError[]>;
@@ -68,6 +82,9 @@ export function HabitFormScreen({
   const { scrollProps, revealEnd, onPickerLayout } = useRevealEnd();
 
   const messages = messagesByField(errors);
+  const topNote = editing
+    ? note
+    : startNote(values.recurring, startsOn, today());
   // A limit habit has no reminders: the form does not offer them (RF-22).
   const withReminders = values.type !== "limit";
   // An open picker counts: saving would add its time (RF-22). Not once it is hidden.
@@ -140,9 +157,9 @@ export function HabitFormScreen({
     >
       <FormHeader onCancel={() => router.back()} onSave={save} />
 
-      {note ? (
+      {topNote ? (
         <Text style={[styles.note, { color: colors.textSecondary }]}>
-          {note}
+          {topNote}
         </Text>
       ) : null}
 
@@ -165,18 +182,35 @@ export function HabitFormScreen({
         onChange={update}
       />
 
-      <Section title="Días" error={messages.scheduledDays}>
-        <View style={styles.days}>
-          {WEEKDAYS.map((weekday) => (
-            <ToggleChip
-              key={weekday}
-              label={WEEKDAY_INITIALS[weekday]}
-              accessibilityLabel={WEEKDAY_NAMES[weekday]}
-              selected={isScheduledOn(values.scheduledDays, weekday)}
-              onPress={() => toggleDay(weekday)}
-            />
-          ))}
-        </View>
+      <Section
+        title="Días"
+        // A one-off habit has no days to choose: their error no longer applies.
+        error={values.recurring ? messages.scheduledDays : undefined}
+      >
+        {editing ? null : (
+          <SwitchRow
+            label="Repetir cada semana"
+            value={values.recurring}
+            onValueChange={(recurring) => update({ recurring })}
+          />
+        )}
+        {values.recurring ? (
+          <View style={styles.days}>
+            {WEEKDAYS.map((weekday) => (
+              <ToggleChip
+                key={weekday}
+                label={WEEKDAY_INITIALS[weekday]}
+                accessibilityLabel={WEEKDAY_NAMES[weekday]}
+                selected={isScheduledOn(values.scheduledDays, weekday)}
+                onPress={() => toggleDay(weekday)}
+              />
+            ))}
+          </View>
+        ) : (
+          <Text style={[styles.oneOff, { color: colors.textSecondary }]}>
+            {oneOffNote(startsOn, today())}
+          </Text>
+        )}
       </Section>
 
       {withReminders ? (
@@ -240,6 +274,7 @@ const styles = StyleSheet.create({
   content: { gap: spacing.lg, padding: spacing.md },
   note: { fontSize: fontSize.caption, paddingHorizontal: spacing.md },
   days: { flexDirection: "row", justifyContent: "space-between" },
+  oneOff: { fontSize: fontSize.caption },
   reminder: {
     alignItems: "center",
     flexDirection: "row",

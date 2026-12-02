@@ -1,7 +1,7 @@
 -- The same rules as the local database (src/data/migrations.ts): valid values and one live
 -- row per natural key.
 begin;
-select plan(13);
+select plan(15);
 
 insert into auth.users (id, email) values ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'ana@example.com');
 insert into public.habits (id, user_id, name, type, created_on) values
@@ -18,6 +18,18 @@ select lives_ok(
   $$ insert into public.habits (id, user_id, name, type, created_on)
      values ('aaaaaaaa-0000-4000-8000-000000000009', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'Sweets', 'limit', '2026-11-30') $$,
   'A habit can be a limit habit'
+);
+
+select is(
+  (select recurring from public.habits where id = 'aaaaaaaa-0000-4000-8000-000000000001'),
+  true,
+  'A habit repeats every week unless it says otherwise (ADR-0030)'
+);
+
+select lives_ok(
+  $$ insert into public.habits (id, user_id, name, type, created_on, recurring)
+     values ('aaaaaaaa-0000-4000-8000-000000000010', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'Shopping', 'boolean', '2026-12-05', false) $$,
+  'A habit can be one-off'
 );
 
 select throws_ok(

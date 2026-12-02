@@ -18,6 +18,7 @@ import {
 } from "@/data/habits-repository";
 import { listReminders } from "@/data/reminders-repository";
 import { habit, version } from "@/data/testing/fixtures";
+import { localDate } from "@/domain/dates";
 import { scheduledDaysFrom } from "@/domain/testing/schedule";
 import { localTime } from "@/domain/times";
 
@@ -240,6 +241,31 @@ describe("edit habit (RF-08)", () => {
     expect(screen.getByText("10:00")).toBeTruthy();
     expect(screen.getByText("18:00")).toBeTruthy();
     expect(screen.queryByText("Sí o no")).toBeNull();
+  });
+
+  test("a one-off habit keeps its day: the form says which, without the days or the repetition (RF-06)", async () => {
+    await addHabit(
+      db,
+      habit("shopping", {
+        name: "Hacer la compra",
+        createdOn: localDate("2026-11-12"),
+        recurring: false,
+      }),
+      version("shopping", {
+        effectiveFrom: localDate("2026-11-12"),
+        scheduledDays: scheduledDaysFrom([3]),
+      }),
+    );
+    await renderApp();
+
+    await fireEvent(await screen.findByTestId("habit-shopping"), "longPress");
+    expect(screen.queryByLabelText("Archivar")).toBeNull();
+    await fireEvent.press(screen.getByLabelText("Editar"));
+
+    expect(await screen.findByDisplayValue("Hacer la compra")).toBeTruthy();
+    expect(screen.getByText("Solo hoy")).toBeTruthy();
+    expect(screen.queryByLabelText("Repetir cada semana")).toBeNull();
+    expect(screen.queryByLabelText("domingo")).toBeNull();
   });
 
   test("saves the changes from today onwards and goes back to the day (RF-09)", async () => {

@@ -319,6 +319,29 @@ describe("calendar (RF-18, RF-31)", () => {
     expect(screen.queryByText("Correr")).toBeNull();
   });
 
+  test("a one-off habit created from a future day is due that day only, and the form says so (RF-06)", async () => {
+    await renderApp();
+    await chooseDay("14 de noviembre de 2026");
+
+    await createFromMenu("Hacer la compra");
+    await fireEvent(
+      screen.getByLabelText("Repetir cada semana"),
+      "valueChange",
+      false,
+    );
+    expect(screen.getByText("Solo el sábado, 14 nov")).toBeTruthy();
+    expect(screen.queryByText(/^Empieza el/)).toBeNull();
+    await pressHeaderButton("Guardar");
+
+    await waitFor(() => expect(screen).toHavePathname("/"));
+    expect(await screen.findByText("Hacer la compra")).toBeTruthy();
+
+    // A week later, on the same weekday, it is no longer due.
+    await chooseDay("21 de noviembre de 2026");
+    expect(await screen.findByText("Sábado, 21 nov")).toBeTruthy();
+    expect(screen.queryByText("Hacer la compra")).toBeNull();
+  });
+
   test("a habit created from a past day starts today, and the screen goes there to show it (RF-06)", async () => {
     await renderApp();
     await chooseDay("10 de noviembre de 2026");

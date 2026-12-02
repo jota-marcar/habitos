@@ -3,7 +3,7 @@
 // configuration, which is versioned with an effective date so that changes only apply from
 // today onwards and past days keep what was due then (RF-09, ADR-0006).
 
-import { later, type LocalDate } from "./dates";
+import { later, weekdayOf, type LocalDate } from "./dates";
 import { fail, ok, type Result } from "./result";
 import {
   EVERY_DAY,
@@ -36,6 +36,11 @@ export interface Habit {
    */
   readonly createdOn: LocalDate;
   readonly archivedOn: LocalDate | null;
+  /**
+   * Whether the habit repeats every week on its scheduled days. A one-off habit only has the
+   * day it starts (RF-06). Cannot change after the habit is created.
+   */
+  readonly recurring: boolean;
 }
 
 /** The part of a habit that is versioned. */
@@ -83,7 +88,27 @@ export interface NewHabit {
   readonly name: string;
   readonly type: TrackedType;
   readonly color: TrackedColor | null;
+  readonly recurring: boolean;
+  /** The scheduled days of a one-off habit are not chosen: they are the weekday it is due. */
   readonly config: HabitConfig;
+}
+
+/** The scheduled days of a one-off habit that starts on `startsOn`: the weekday of that day. */
+function oneOffDays(startsOn: LocalDate): ScheduledDays {
+  return 1 << weekdayOf(startsOn);
+}
+
+/**
+ * The configuration as `habit` keeps it: a one-off habit keeps the weekday of its day, whatever
+ * the scheduled days it is given, so that it is always due on it (RF-06).
+ */
+function ownConfig(
+  habit: Pick<Habit, "recurring" | "createdOn">,
+  config: HabitConfig,
+): HabitConfig {
+  return habit.recurring
+    ? config
+    : { ...config, scheduledDays: oneOffDays(habit.createdOn) };
 }
 
 /**
@@ -97,19 +122,14 @@ export function startOfNewHabit(shown: LocalDate, today: LocalDate): LocalDate {
 
 /**
  * Creates a habit and its first version, effective from the day it starts (RF-06), which
- * `startOfNewHabit` gives. The identifiers are generated outside the domain.
+ * `startOfNewHabit` gives. A one-off habit is due that day only. The identifiers are generated
+ * outside the domain.
  */
 export function createHabit(
   input: NewHabit,
   ids: { readonly habitId: string; readonly versionId: string },
   startsOn: LocalDate,
 ): Result<{ habit: Habit; version: HabitVersion }, HabitError> {
-  const errors = [
-    ...validateName(input.name),
-    ...validateConfig(input.type, input.config),
-  ];
-  if (errors.length > 0) return fail(errors);
-
   const habit: Habit = {
     id: ids.habitId,
     name: input.name.trim(),
@@ -117,9 +137,17 @@ export function createHabit(
     color: input.color,
     createdOn: startsOn,
     archivedOn: null,
+    recurring: input.recurring,
   };
+  const config = ownConfig(habit, input.config);
+  const errors = [
+    ...validateName(input.name),
+    ...validateConfig(input.type, config),
+  ];
+  if (errors.length > 0) return fail(errors);
+
   const version: HabitVersion = {
-    ...normalizeConfig(input.config),
+    ...normalizeConfig(config),
     id: ids.versionId,
     habitId: habit.id,
     effectiveFrom: startsOn,
@@ -142,9 +170,26 @@ export function recolorHabit(habit: Habit, color: TrackedColor | null): Habit {
   return { ...habit, color };
 }
 
-/** Archives a habit as of today (RF-10). Archiving an archived habit changes nothing. */
+/**
+ * Archives a recurring habit as of today (RF-10). A one-off habit ends with its day, so it is not
+ * archived, and archiving an archived habit changes nothing.
+ */
 export function archiveHabit(habit: Habit, today: LocalDate): Habit {
-  return habit.archivedOn === null ? { ...habit, archivedOn: today } : habit;
+  return canArchiveHabit(habit) ? { ...habit, archivedOn: today } : habit;
+}
+
+/**
+ * Whether a habit can still be edited (RF-08): an archived habit cannot, and neither can a
+ * one-off habit whose day has passed.
+ */
+export function canEditHabit(habit: Habit, today: LocalDate): boolean {
+  if (habit.archivedOn !== null) return false;
+  return habit.recurring || habit.createdOn >= today;
+}
+
+/** Whether a habit can be archived (RF-10): only a recurring one that is not archived yet. */
+export function canArchiveHabit(habit: Habit): boolean {
+  return habit.recurring && habit.archivedOn === null;
 }
 
 /**
@@ -159,7 +204,8 @@ export function changesApplyFrom(habit: Habit, today: LocalDate): LocalDate {
  * Changes the configuration of a habit from today onwards, or from the day it starts if it has
  * not started yet (RF-09), and returns all its versions. If there is already a version
  * effective that day it is updated; otherwise a new one is added. Past days keep their
- * versions. `versions` belong to `habit`.
+ * versions. A one-off habit keeps its day whatever the scheduled days it is given (RF-06).
+ * `versions` belong to `habit`.
  */
 export function changeConfig(
   habit: Habit,
@@ -168,10 +214,11 @@ export function changeConfig(
   newVersionId: string,
   today: LocalDate,
 ): Result<readonly HabitVersion[], HabitError> {
-  const errors = validateConfig(habit.type, config);
+  const own = ownConfig(habit, config);
+  const errors = validateConfig(habit.type, own);
   if (errors.length > 0) return fail(errors);
 
-  const next = normalizeConfig(config);
+  const next = normalizeConfig(own);
   const from = changesApplyFrom(habit, today);
   const current = versionOn(versions, from);
   if (current !== null && sameConfig(current, next)) return ok(versions);

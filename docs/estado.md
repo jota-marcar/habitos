@@ -17,10 +17,11 @@ La `0.6.0` llegó a los probadores el 2026-12-02 como actualización del binario
 
 ## Qué viene después
 
-1. **Cambios generales en la aplicación:** por definir y debatir con el usuario.
-2. **Estadísticas** ([IDEA-06](ideas.md#idea-06-estadísticas)): por debatir. Si no necesitan una librería nativa de gráficos, pueden salir por OTA; si la necesitan, hace falta un build.
-3. **Ideas por debatir:** las propuestas sin decidir están en [ideas.md](ideas.md), que se revisa a medida que avanza el desarrollo.
-4. **Pendiente de la auditoría del 2026-11-22:** TypeScript más estricto (C5: `noUncheckedIndexedAccess` y `no-floating-promises`). Las otras 46 propuestas están resueltas.
+1. **Hábitos puntuales** ([ADR-0030](adr/0030-habitos-puntuales-como-habitos-con-una-columna-recurring.md)): en un Pull Request, sin publicar. Lleva la migración `20261202180000_one_off_habits`, que hay que aplicar en `habitos-dev` y en `habitos` antes de publicar la OTA, y una migración local, así que la OTA **no se puede deshacer**.
+2. **Cambios generales en la aplicación:** por definir y debatir con el usuario.
+3. **Estadísticas** ([IDEA-06](ideas.md#idea-06-estadísticas)): por debatir. Si no necesitan una librería nativa de gráficos, pueden salir por OTA; si la necesitan, hace falta un build.
+4. **Ideas por debatir:** las propuestas sin decidir están en [ideas.md](ideas.md), que se revisa a medida que avanza el desarrollo.
+5. **Pendiente de la auditoría del 2026-11-22:** TypeScript más estricto (C5: `noUncheckedIndexedAccess` y `no-floating-promises`). Las otras 46 propuestas están resueltas.
 
 **Para el próximo build:** cambian la huella nativa, así que hacerlos antes bloquearía las OTA a los binarios instalados.
 
