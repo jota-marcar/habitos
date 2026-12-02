@@ -4,7 +4,7 @@
 
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { useEffect, useRef, useState } from "react";
-import { Alert, StyleSheet, Text, View } from "react-native";
+import { Alert, StyleSheet, Text } from "react-native";
 
 import type { PendingDigestSettings } from "@/domain/digests";
 import { localTimeOf } from "@/domain/times";
@@ -16,6 +16,7 @@ import { refreshReminders } from "@/notifications/reminders";
 
 import { Section, SwitchRow } from "./components";
 import { useDatabase } from "./database";
+import { Fade } from "./motion";
 import { dateAt } from "./picker-time";
 import { fontSize, spacing, useColors } from "./theme";
 
@@ -45,6 +46,7 @@ export function PendingDigestSection() {
   }, []);
 
   if (settings === null) return null;
+  // It is read after the screen opens: it fades in, and what is below slides down (ADR-0032).
 
   const change = async (next: PendingDigestSettings) => {
     setSettings(next);
@@ -61,33 +63,37 @@ export function PendingDigestSection() {
   };
 
   return (
-    <Section title="Avisos">
-      <SwitchRow
-        label="Aviso de pendientes"
-        value={settings.enabled}
-        onValueChange={(enabled) => void change({ ...settings, enabled })}
-      />
-      {settings.enabled ? (
-        <View style={styles.row}>
-          <Text style={[styles.label, { color: colors.text }]}>Hora</Text>
-          <DateTimePicker
-            testID="pending-digest-time"
-            mode="time"
-            display="compact"
-            locale="es-ES"
-            value={dateAt(settings.time)}
-            onValueChange={(_event, date) => {
-              const time = localTimeOf(date);
-              if (time !== settings.time) void change({ ...settings, time });
-            }}
-          />
-        </View>
-      ) : (
-        <Text style={[styles.disabled, { color: colors.textSecondary }]}>
-          {DISABLED_LINE}
-        </Text>
-      )}
-    </Section>
+    <Fade>
+      <Section title="Avisos">
+        <SwitchRow
+          label="Aviso de pendientes"
+          value={settings.enabled}
+          onValueChange={(enabled) => void change({ ...settings, enabled })}
+        />
+        {settings.enabled ? (
+          <Fade style={styles.row}>
+            <Text style={[styles.label, { color: colors.text }]}>Hora</Text>
+            <DateTimePicker
+              testID="pending-digest-time"
+              mode="time"
+              display="compact"
+              locale="es-ES"
+              value={dateAt(settings.time)}
+              onValueChange={(_event, date) => {
+                const time = localTimeOf(date);
+                if (time !== settings.time) void change({ ...settings, time });
+              }}
+            />
+          </Fade>
+        ) : (
+          <Fade>
+            <Text style={[styles.disabled, { color: colors.textSecondary }]}>
+              {DISABLED_LINE}
+            </Text>
+          </Fade>
+        )}
+      </Section>
+    </Fade>
   );
 }
 

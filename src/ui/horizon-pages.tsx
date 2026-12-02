@@ -2,6 +2,8 @@
 // goals of a week (RF-46) or the long-term goals in progress (RF-58), or, while it has none, what
 // to do about it (RF-40, RF-58).
 
+import type { ReactNode } from "react";
+
 import type { LocalDate } from "@/domain/dates";
 import type { DayHabit } from "@/domain/day";
 import {
@@ -13,7 +15,10 @@ import type { DayGroups } from "@/domain/order";
 import type { WeekGoal } from "@/domain/weekly-goals";
 
 import { formatDaysLeft, formatPace } from "@/shared/format";
+import { StyleSheet } from "react-native";
+
 import { EmptyState } from "./components";
+import { Fade } from "./motion";
 import {
   TrackedList,
   type ListScrollProps,
@@ -82,6 +87,26 @@ const longTermGoalItem =
 const isEmpty = <T,>(groups: DayGroups<T>) =>
   groups.pending.length === 0 && groups.done.length === 0;
 
+/**
+ * What a page shows of a period: changing the day or the week, or emptying it, the old one
+ * fades out as the new one fades in (ADR-0032).
+ */
+function PeriodContent({
+  period,
+  empty,
+  children,
+}: {
+  period: LocalDate;
+  empty: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <Fade key={`${period}-${empty ? "empty" : "list"}`} style={styles.page}>
+      {children}
+    </Fade>
+  );
+}
+
 export function HabitsPage({
   day,
   isToday,
@@ -92,31 +117,35 @@ export function HabitsPage({
   if (groups === null) return null;
   if (isEmpty(groups)) {
     return (
-      <EmptyState
-        title={
-          !hasAny
-            ? "Todavía no tienes hábitos."
-            : isToday
-              ? "Hoy no toca ningún hábito."
-              : "Este día no toca ningún hábito."
-        }
-        hint={
-          hasAny
-            ? undefined
-            : "Desliza desde abajo para crear uno y desde arriba para abrir el calendario."
-        }
-      />
+      <PeriodContent period={day} empty>
+        <EmptyState
+          title={
+            !hasAny
+              ? "Todavía no tienes hábitos."
+              : isToday
+                ? "Hoy no toca ningún hábito."
+                : "Este día no toca ningún hábito."
+          }
+          hint={
+            hasAny
+              ? undefined
+              : "Desliza desde abajo para crear uno y desde arriba para abrir el calendario."
+          }
+        />
+      </PeriodContent>
     );
   }
   return (
-    <TrackedList
-      key={day}
-      testID="day-habits"
-      rowPrefix="habit"
-      groups={groups}
-      itemOf={habitItem}
-      {...list}
-    />
+    <PeriodContent period={day} empty={false}>
+      <TrackedList
+        key={day}
+        testID="day-habits"
+        rowPrefix="habit"
+        groups={groups}
+        itemOf={habitItem}
+        {...list}
+      />
+    </PeriodContent>
   );
 }
 
@@ -130,27 +159,31 @@ export function WeeklyPage({
   if (groups === null) return null;
   if (isEmpty(groups)) {
     return (
-      <EmptyState
-        title={
-          !hasAny
-            ? "Todavía no tienes objetivos semanales."
-            : isThisWeek
-              ? "Esta semana no hay objetivos."
-              : "Esa semana no hay objetivos."
-        }
-        hint={hasAny ? undefined : "Desliza desde abajo para crear uno."}
-      />
+      <PeriodContent period={monday} empty>
+        <EmptyState
+          title={
+            !hasAny
+              ? "Todavía no tienes objetivos semanales."
+              : isThisWeek
+                ? "Esta semana no hay objetivos."
+                : "Esa semana no hay objetivos."
+          }
+          hint={hasAny ? undefined : "Desliza desde abajo para crear uno."}
+        />
+      </PeriodContent>
     );
   }
   return (
-    <TrackedList
-      key={monday}
-      testID="week-goals"
-      rowPrefix="goal"
-      groups={groups}
-      itemOf={weekGoalItem}
-      {...list}
-    />
+    <PeriodContent period={monday} empty={false}>
+      <TrackedList
+        key={monday}
+        testID="week-goals"
+        rowPrefix="goal"
+        groups={groups}
+        itemOf={weekGoalItem}
+        {...list}
+      />
+    </PeriodContent>
   );
 }
 
@@ -164,26 +197,32 @@ export function LongTermPage({
   if (groups === null) return null;
   if (isEmpty(groups)) {
     return (
-      <EmptyState
-        title={
-          !hasAny
-            ? "Todavía no tienes metas."
-            : isToday
-              ? "Hoy no hay ninguna meta en curso."
-              : "Ese día no hay ninguna meta en curso."
-        }
-        hint={hasAny ? undefined : "Desliza desde abajo para crear una."}
-      />
+      <PeriodContent period={day} empty>
+        <EmptyState
+          title={
+            !hasAny
+              ? "Todavía no tienes metas."
+              : isToday
+                ? "Hoy no hay ninguna meta en curso."
+                : "Ese día no hay ninguna meta en curso."
+          }
+          hint={hasAny ? undefined : "Desliza desde abajo para crear una."}
+        />
+      </PeriodContent>
     );
   }
   return (
-    <TrackedList
-      key={day}
-      testID="long-term-goals"
-      rowPrefix="long-term-goal"
-      groups={groups}
-      itemOf={longTermGoalItem(day, isToday)}
-      {...list}
-    />
+    <PeriodContent period={day} empty={false}>
+      <TrackedList
+        key={day}
+        testID="long-term-goals"
+        rowPrefix="long-term-goal"
+        groups={groups}
+        itemOf={longTermGoalItem(day, isToday)}
+        {...list}
+      />
+    </PeriodContent>
   );
 }
+
+const styles = StyleSheet.create({ page: { flex: 1 } });

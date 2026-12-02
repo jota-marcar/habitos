@@ -5,6 +5,7 @@
 import type { User } from "@supabase/supabase-js";
 import { useState } from "react";
 import { Alert, ScrollView, StyleSheet, Text, View } from "react-native";
+import Animated from "react-native-reanimated";
 
 import {
   deleteAccount,
@@ -16,6 +17,7 @@ import { hasPendingChanges } from "@/data/account-data";
 import { syncNow } from "@/sync/app-sync";
 import { APP_VERSION } from "@/shared/app-version";
 import { Section } from "@/ui/components";
+import { MOVE, MotionScope } from "@/ui/motion";
 import { useDatabase } from "@/ui/database";
 import { PendingDigestSection } from "@/ui/pending-digest-section";
 import { useSession } from "@/ui/session";
@@ -142,46 +144,51 @@ export default function Settings() {
   };
 
   return (
-    <ScrollView
-      style={{ backgroundColor: colors.background }}
-      contentContainerStyle={styles.content}
-    >
-      <PendingDigestSection />
-      <Section title="Cuenta">
-        <View style={styles.account}>
-          <Text style={[styles.accountText, { color: colors.text }]}>
-            {providerName === null
-              ? "Sesión iniciada"
-              : `Sesión iniciada con ${providerName}`}
-          </Text>
-          {email === null ? null : (
-            <Text
-              style={[styles.accountDetail, { color: colors.textSecondary }]}
-            >
-              {email}
+    <MotionScope>
+      <ScrollView
+        style={{ backgroundColor: colors.background }}
+        contentContainerStyle={styles.content}
+      >
+        <PendingDigestSection />
+        <Section title="Cuenta">
+          <View style={styles.account}>
+            <Text style={[styles.accountText, { color: colors.text }]}>
+              {providerName === null
+                ? "Sesión iniciada"
+                : `Sesión iniciada con ${providerName}`}
             </Text>
-          )}
-          <SyncStatusLine />
-        </View>
-        <SheetOption
-          icon="rectangle.portrait.and.arrow.right"
-          fallbackIcon="⎋"
-          label="Cerrar sesión"
-          destructive
-          onPress={() => void confirmSignOut()}
-        />
-        <SheetOption
-          icon="trash"
-          fallbackIcon="×"
-          label="Eliminar cuenta"
-          destructive
-          onPress={confirmDeleteAccount}
-        />
-      </Section>
-      <Text style={[styles.version, { color: colors.textSecondary }]}>
-        Versión {APP_VERSION}
-      </Text>
-    </ScrollView>
+            {email === null ? null : (
+              <Text
+                style={[styles.accountDetail, { color: colors.textSecondary }]}
+              >
+                {email}
+              </Text>
+            )}
+            <SyncStatusLine />
+          </View>
+          <SheetOption
+            icon="rectangle.portrait.and.arrow.right"
+            fallbackIcon="⎋"
+            label="Cerrar sesión"
+            destructive
+            onPress={() => void confirmSignOut()}
+          />
+          <SheetOption
+            icon="trash"
+            fallbackIcon="×"
+            label="Eliminar cuenta"
+            destructive
+            onPress={confirmDeleteAccount}
+          />
+        </Section>
+        <Animated.Text
+          layout={MOVE}
+          style={[styles.version, { color: colors.textSecondary }]}
+        >
+          Versión {APP_VERSION}
+        </Animated.Text>
+      </ScrollView>
+    </MotionScope>
   );
 }
 

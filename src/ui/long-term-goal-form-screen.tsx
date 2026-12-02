@@ -10,7 +10,6 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -34,6 +33,7 @@ import {
   type LongTermGoalFormValues,
 } from "./long-term-goal-form";
 import { DEADLINE_ERROR_MESSAGES } from "./messages";
+import { Fade, MotionScope } from "./motion";
 import { fontSize, spacing, useColors } from "./theme";
 import { hasFormChanges, useDiscardGuard } from "./use-discard-guard";
 import { useRevealEnd } from "./use-reveal-end";
@@ -107,94 +107,103 @@ export function LongTermGoalFormScreen({
   const { deadline } = values;
 
   return (
-    <ScrollView
-      {...scrollProps}
-      testID="long-term-goal-form"
-      automaticallyAdjustKeyboardInsets
-      keyboardShouldPersistTaps="handled"
-      contentContainerStyle={[
-        styles.content,
-        { paddingBottom: insets.bottom + spacing.md },
-      ]}
-    >
-      <FormHeader onCancel={() => router.back()} onSave={save} />
-
-      <NameSection
-        title="Meta"
-        error={messages.name}
-        name={values.name}
-        color={values.color}
-        autoFocus={!editing}
-        onNameChange={(name) => update({ name })}
-        onColorChange={(color) => update({ color })}
-      />
-
-      <AmountsSection
-        editing={editing}
-        values={values}
-        error={messages.amounts}
-        targetPlaceholder="24"
-        unitPlaceholder="libros"
-        onChange={update}
-      />
-
-      <Section
-        title="Fecha límite"
-        error={
-          deadlineError === undefined
-            ? undefined
-            : DEADLINE_ERROR_MESSAGES[deadlineError]
-        }
+    <MotionScope>
+      <ScrollView
+        {...scrollProps}
+        testID="long-term-goal-form"
+        automaticallyAdjustKeyboardInsets
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={[
+          styles.content,
+          { paddingBottom: insets.bottom + spacing.md },
+        ]}
       >
-        {deadline === null ? (
-          <Button
-            label="Elegir fecha límite"
-            variant="secondary"
-            onPress={openCalendar}
-          />
-        ) : calendarOpen ? (
-          <DateTimePicker
-            testID="deadline-picker"
-            mode="date"
-            display="inline"
-            locale="es-ES"
-            value={instantOf(deadline)}
-            minimumDate={instantOf(earliest)}
-            onLayout={onPickerLayout}
-            onValueChange={(_event, date) =>
-              update({ deadline: localDateOf(date) })
-            }
-          />
-        ) : (
-          <View style={styles.deadline}>
-            <Text style={[styles.deadlineDate, { color: colors.text }]}>
-              {formatFullDate(deadline)}
-            </Text>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Cambiar la fecha límite"
-              hitSlop={spacing.sm}
-              onPress={openCalendar}
-            >
-              <Text style={[styles.change, { color: colors.primary }]}>
-                Cambiar
+        <FormHeader onCancel={() => router.back()} onSave={save} />
+
+        <NameSection
+          title="Meta"
+          error={messages.name}
+          name={values.name}
+          color={values.color}
+          autoFocus={!editing}
+          onNameChange={(name) => update({ name })}
+          onColorChange={(color) => update({ color })}
+        />
+
+        <AmountsSection
+          editing={editing}
+          values={values}
+          error={messages.amounts}
+          targetPlaceholder="24"
+          unitPlaceholder="libros"
+          onChange={update}
+        />
+
+        <Section
+          title="Fecha límite"
+          error={
+            deadlineError === undefined
+              ? undefined
+              : DEADLINE_ERROR_MESSAGES[deadlineError]
+          }
+        >
+          {/* The button, the calendar and the date chosen fade into each other (ADR-0032). */}
+          {deadline === null ? (
+            <Fade key="choose">
+              <Button
+                label="Elegir fecha límite"
+                variant="secondary"
+                onPress={openCalendar}
+              />
+            </Fade>
+          ) : calendarOpen ? (
+            <Fade key="calendar">
+              <DateTimePicker
+                testID="deadline-picker"
+                mode="date"
+                display="inline"
+                locale="es-ES"
+                value={instantOf(deadline)}
+                minimumDate={instantOf(earliest)}
+                onLayout={onPickerLayout}
+                onValueChange={(_event, date) =>
+                  update({ deadline: localDateOf(date) })
+                }
+              />
+            </Fade>
+          ) : (
+            <Fade key="date" style={styles.deadline}>
+              <Text style={[styles.deadlineDate, { color: colors.text }]}>
+                {formatFullDate(deadline)}
               </Text>
-            </Pressable>
-          </View>
-        )}
-        {/* How much time the date gives, so that a wrong day or year shows at once (RF-55). */}
-        {deadline === null ? null : (
-          <Text
-            testID="days-left"
-            style={[styles.daysLeft, { color: colors.textSecondary }]}
-          >
-            {formatDaysLeftLine(
-              daysLeft(deadline, countdownStart(firstDay, today())),
-            )}
-          </Text>
-        )}
-      </Section>
-    </ScrollView>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Cambiar la fecha límite"
+                hitSlop={spacing.sm}
+                onPress={openCalendar}
+              >
+                <Text style={[styles.change, { color: colors.primary }]}>
+                  Cambiar
+                </Text>
+              </Pressable>
+            </Fade>
+          )}
+          {/* How much time the date gives, so that a wrong day or year shows at once (RF-55). */}
+          {deadline === null ? null : (
+            <Fade>
+              <Text
+                testID="days-left"
+                style={[styles.daysLeft, { color: colors.textSecondary }]}
+              >
+                {formatDaysLeftLine(
+                  daysLeft(deadline, countdownStart(firstDay, today())),
+                )}
+              </Text>
+            </Fade>
+          )}
+        </Section>
+      </ScrollView>
+    </MotionScope>
   );
 }
 

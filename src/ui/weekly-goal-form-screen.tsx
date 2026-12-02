@@ -15,6 +15,7 @@ import { today } from "@/shared/clock";
 import { FormHeader, Section, SwitchRow } from "./components";
 import { useDatabase } from "./database";
 import { AmountsSection, NameSection, messagesByField } from "./form-sections";
+import { MotionScope } from "./motion";
 import { fontSize, spacing, useColors } from "./theme";
 import { hasFormChanges, useDiscardGuard } from "./use-discard-guard";
 import { repetitionNote, type WeeklyGoalFormValues } from "./weekly-goal-form";
@@ -69,55 +70,57 @@ export function WeeklyGoalFormScreen({
   };
 
   return (
-    <ScrollView
-      testID="weekly-goal-form"
-      automaticallyAdjustKeyboardInsets
-      keyboardShouldPersistTaps="handled"
-      contentContainerStyle={[
-        styles.content,
-        { paddingBottom: insets.bottom + spacing.md },
-      ]}
-    >
-      <FormHeader onCancel={() => router.back()} onSave={save} />
+    <MotionScope>
+      <ScrollView
+        testID="weekly-goal-form"
+        automaticallyAdjustKeyboardInsets
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={[
+          styles.content,
+          { paddingBottom: insets.bottom + spacing.md },
+        ]}
+      >
+        <FormHeader onCancel={() => router.back()} onSave={save} />
 
-      {note ? (
-        <Text style={[styles.note, { color: colors.textSecondary }]}>
-          {note}
-        </Text>
-      ) : null}
-
-      <NameSection
-        title="Objetivo"
-        error={messages.name}
-        name={values.name}
-        color={values.color}
-        autoFocus={!editing}
-        onNameChange={(name) => update({ name })}
-        onColorChange={(color) => update({ color })}
-      />
-
-      <AmountsSection
-        editing={editing}
-        values={values}
-        error={messages.amounts}
-        targetPlaceholder="5"
-        unitPlaceholder="h"
-        onChange={update}
-      />
-
-      {firstWeek === undefined ? null : (
-        <Section title="Repetición">
-          <SwitchRow
-            label="Repetir cada semana"
-            value={values.recurring}
-            onValueChange={(recurring) => update({ recurring })}
-          />
-          <Text style={[styles.repetition, { color: colors.textSecondary }]}>
-            {repetitionNote(values.recurring, firstWeek, today())}
+        {note ? (
+          <Text style={[styles.note, { color: colors.textSecondary }]}>
+            {note}
           </Text>
-        </Section>
-      )}
-    </ScrollView>
+        ) : null}
+
+        <NameSection
+          title="Objetivo"
+          error={messages.name}
+          name={values.name}
+          color={values.color}
+          autoFocus={!editing}
+          onNameChange={(name) => update({ name })}
+          onColorChange={(color) => update({ color })}
+        />
+
+        <AmountsSection
+          editing={editing}
+          values={values}
+          error={messages.amounts}
+          targetPlaceholder="5"
+          unitPlaceholder="h"
+          onChange={update}
+        />
+
+        {firstWeek === undefined ? null : (
+          <Section title="Repetición">
+            <SwitchRow
+              label="Repetir cada semana"
+              value={values.recurring}
+              onValueChange={(recurring) => update({ recurring })}
+            />
+            <Text style={[styles.repetition, { color: colors.textSecondary }]}>
+              {repetitionNote(values.recurring, firstWeek, today())}
+            </Text>
+          </Section>
+        )}
+      </ScrollView>
+    </MotionScope>
   );
 }
 

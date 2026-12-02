@@ -9,6 +9,7 @@ import {
 } from "expo-apple-authentication";
 import { useState } from "react";
 import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
+import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import {
@@ -17,6 +18,7 @@ import {
   type SignInOutcome,
 } from "@/auth/sign-in";
 import { SIGN_IN_FAILED_MESSAGE } from "@/ui/messages";
+import { DIM_DURATION, Fade, MOVE } from "@/ui/motion";
 import { fontSize, radius, spacing, useColors } from "@/ui/theme";
 
 // The size Google recommends for its wide button; Apple's takes the same, so they line up.
@@ -46,31 +48,46 @@ export default function SignIn() {
         { paddingTop: insets.top, paddingBottom: insets.bottom + spacing.xl },
       ]}
     >
+      {/* The error and the wait make room for themselves smoothly: everything slides to its
+          new place as they fade in or out (ADR-0032). */}
       <View style={styles.welcome}>
-        <Text style={[styles.title, { color: colors.text }]}>Hábitos</Text>
-        <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
+        <Animated.Text
+          layout={MOVE}
+          style={[styles.title, { color: colors.text }]}
+        >
+          Hábitos
+        </Animated.Text>
+        <Animated.Text
+          layout={MOVE}
+          style={[styles.subtitle, { color: colors.textSecondary }]}
+        >
           Inicia sesión para guardar tus hábitos en tu cuenta.
-        </Text>
+        </Animated.Text>
       </View>
 
-      <View style={styles.actions}>
+      <Animated.View style={styles.actions} layout={MOVE}>
         {failed ? (
-          <Text
-            accessibilityRole="alert"
-            style={[styles.error, { color: colors.danger }]}
-          >
-            {SIGN_IN_FAILED_MESSAGE}
-          </Text>
+          <Fade>
+            <Text
+              accessibilityRole="alert"
+              style={[styles.error, { color: colors.danger }]}
+            >
+              {SIGN_IN_FAILED_MESSAGE}
+            </Text>
+          </Fade>
         ) : null}
         {busy ? (
-          <ActivityIndicator
-            testID="signing-in"
-            color={colors.primary}
-            style={styles.button}
-          />
+          <Fade>
+            <ActivityIndicator
+              testID="signing-in"
+              color={colors.primary}
+              style={styles.button}
+            />
+          </Fade>
         ) : null}
-        <View
-          style={[styles.buttons, busy && styles.hidden]}
+        <Animated.View
+          layout={MOVE}
+          style={[styles.buttons, busy && styles.hidden, DIMMING]}
           pointerEvents={busy ? "none" : "auto"}
         >
           <AppleAuthenticationButton
@@ -88,11 +105,17 @@ export default function SignIn() {
             style={styles.button}
             onPress={() => void signIn(signInWithGoogle)}
           />
-        </View>
-      </View>
+        </Animated.View>
+      </Animated.View>
     </View>
   );
 }
+
+// A CSS transition of Reanimated, which the types of StyleSheet do not know.
+const DIMMING = {
+  transitionDuration: DIM_DURATION,
+  transitionProperty: "opacity",
+} as const;
 
 const styles = StyleSheet.create({
   screen: { flex: 1, paddingHorizontal: spacing.lg },

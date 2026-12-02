@@ -40,6 +40,7 @@ import {
   type HabitFormValues,
 } from "./habit-form";
 import { REMINDER_ERROR_MESSAGES } from "./messages";
+import { Fade, MotionScope } from "./motion";
 import { dateAt } from "./picker-time";
 import { warnIfRemindersNotAllowed } from "./reminders";
 import { fontSize, spacing, useColors } from "./theme";
@@ -143,130 +144,142 @@ export function HabitFormScreen({
   };
 
   return (
-    <ScrollView
-      {...scrollProps}
-      testID="habit-form"
-      automaticallyAdjustKeyboardInsets
-      keyboardShouldPersistTaps="handled"
-      // The end of the form clears the home indicator, so that the last buttons, which the
-      // form scrolls to, are not against the edge of the screen.
-      contentContainerStyle={[
-        styles.content,
-        { paddingBottom: insets.bottom + spacing.md },
-      ]}
-    >
-      <FormHeader onCancel={() => router.back()} onSave={save} />
-
-      {topNote ? (
-        <Text style={[styles.note, { color: colors.textSecondary }]}>
-          {topNote}
-        </Text>
-      ) : null}
-
-      <NameSection
-        title="Hábito"
-        error={messages.name}
-        name={values.name}
-        color={values.color}
-        autoFocus={!editing}
-        onNameChange={(name) => update({ name })}
-        onColorChange={(color) => update({ color })}
-      />
-
-      <AmountsSection
-        editing={editing}
-        values={values}
-        error={messages.amounts}
-        targetPlaceholder="2"
-        unitPlaceholder="litros"
-        onChange={update}
-      />
-
-      <Section
-        title="Días"
-        // A one-off habit has no days to choose: their error no longer applies.
-        error={values.recurring ? messages.scheduledDays : undefined}
+    <MotionScope>
+      <ScrollView
+        {...scrollProps}
+        testID="habit-form"
+        automaticallyAdjustKeyboardInsets
+        keyboardShouldPersistTaps="handled"
+        // The end of the form clears the home indicator, so that the last buttons, which the
+        // form scrolls to, are not against the edge of the screen.
+        contentContainerStyle={[
+          styles.content,
+          { paddingBottom: insets.bottom + spacing.md },
+        ]}
       >
-        {editing ? null : (
-          <SwitchRow
-            label="Repetir cada semana"
-            value={values.recurring}
-            onValueChange={(recurring) => update({ recurring })}
-          />
-        )}
-        {values.recurring ? (
-          <View style={styles.days}>
-            {WEEKDAYS.map((weekday) => (
-              <ToggleChip
-                key={weekday}
-                label={WEEKDAY_INITIALS[weekday]}
-                accessibilityLabel={WEEKDAY_NAMES[weekday]}
-                selected={isScheduledOn(values.scheduledDays, weekday)}
-                onPress={() => toggleDay(weekday)}
-              />
-            ))}
-          </View>
-        ) : (
-          <Text style={[styles.oneOff, { color: colors.textSecondary }]}>
-            {oneOffNote(startsOn, today())}
-          </Text>
-        )}
-      </Section>
+        <FormHeader onCancel={() => router.back()} onSave={save} />
 
-      {withReminders ? (
-        <Section title="Recordatorios" error={reminderError}>
-          {values.reminderTimes.map((time) => (
-            <View key={time} style={styles.reminder}>
-              <Text style={[styles.reminderTime, { color: colors.text }]}>
-                {time}
-              </Text>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`Quitar el recordatorio de las ${time}`}
-                hitSlop={spacing.sm}
-                onPress={() => removeReminder(time)}
-              >
-                <Text style={[styles.remove, { color: colors.danger }]}>
-                  Quitar
-                </Text>
-              </Pressable>
-            </View>
-          ))}
-          {pickedTime === null ? (
-            <Button
-              label="Añadir recordatorio"
-              variant="secondary"
-              onPress={openPicker}
+        {topNote ? (
+          <Fade>
+            <Text style={[styles.note, { color: colors.textSecondary }]}>
+              {topNote}
+            </Text>
+          </Fade>
+        ) : null}
+
+        <NameSection
+          title="Hábito"
+          error={messages.name}
+          name={values.name}
+          color={values.color}
+          autoFocus={!editing}
+          onNameChange={(name) => update({ name })}
+          onColorChange={(color) => update({ color })}
+        />
+
+        <AmountsSection
+          editing={editing}
+          values={values}
+          error={messages.amounts}
+          targetPlaceholder="2"
+          unitPlaceholder="litros"
+          onChange={update}
+        />
+
+        <Section
+          title="Días"
+          // A one-off habit has no days to choose: their error no longer applies.
+          error={values.recurring ? messages.scheduledDays : undefined}
+        >
+          {editing ? null : (
+            <SwitchRow
+              label="Repetir cada semana"
+              value={values.recurring}
+              onValueChange={(recurring) => update({ recurring })}
             />
-          ) : (
-            <>
-              <DateTimePicker
-                testID="reminder-picker"
-                mode="time"
-                display="spinner"
-                locale="es-ES"
-                value={dateAt(pickedTime)}
-                onLayout={onPickerLayout}
-                onValueChange={(_event, date) =>
-                  setPickedTime(localTimeOf(date))
-                }
-              />
-              <View style={styles.pickerActions}>
-                <Button
-                  label="Descartar"
-                  variant="secondary"
-                  onPress={() => {
-                    setPickedTime(null);
-                    setReminderError(null);
-                  }}
+          )}
+          {/* The days and the note of a one-off habit fade into each other (ADR-0032). */}
+          {values.recurring ? (
+            <Fade style={styles.days}>
+              {WEEKDAYS.map((weekday) => (
+                <ToggleChip
+                  key={weekday}
+                  label={WEEKDAY_INITIALS[weekday]}
+                  accessibilityLabel={WEEKDAY_NAMES[weekday]}
+                  selected={isScheduledOn(values.scheduledDays, weekday)}
+                  onPress={() => toggleDay(weekday)}
                 />
-                <Button label="Añadir" onPress={confirmReminder} />
-              </View>
-            </>
+              ))}
+            </Fade>
+          ) : (
+            <Fade>
+              <Text style={[styles.oneOff, { color: colors.textSecondary }]}>
+                {oneOffNote(startsOn, today())}
+              </Text>
+            </Fade>
           )}
         </Section>
-      ) : null}
-    </ScrollView>
+
+        {/* Choosing the limit type, or leaving it, fades them out or in (ADR-0032). */}
+        {withReminders ? (
+          <Fade>
+            <Section title="Recordatorios" error={reminderError}>
+              {values.reminderTimes.map((time) => (
+                <Fade key={time} style={styles.reminder}>
+                  <Text style={[styles.reminderTime, { color: colors.text }]}>
+                    {time}
+                  </Text>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`Quitar el recordatorio de las ${time}`}
+                    hitSlop={spacing.sm}
+                    onPress={() => removeReminder(time)}
+                  >
+                    <Text style={[styles.remove, { color: colors.danger }]}>
+                      Quitar
+                    </Text>
+                  </Pressable>
+                </Fade>
+              ))}
+              {pickedTime === null ? (
+                <Fade>
+                  <Button
+                    label="Añadir recordatorio"
+                    variant="secondary"
+                    onPress={openPicker}
+                  />
+                </Fade>
+              ) : (
+                <Fade style={styles.picker}>
+                  <DateTimePicker
+                    testID="reminder-picker"
+                    mode="time"
+                    display="spinner"
+                    locale="es-ES"
+                    value={dateAt(pickedTime)}
+                    onLayout={onPickerLayout}
+                    onValueChange={(_event, date) =>
+                      setPickedTime(localTimeOf(date))
+                    }
+                  />
+                  <View style={styles.pickerActions}>
+                    <Button
+                      label="Descartar"
+                      variant="secondary"
+                      onPress={() => {
+                        setPickedTime(null);
+                        setReminderError(null);
+                      }}
+                    />
+                    <Button label="Añadir" onPress={confirmReminder} />
+                  </View>
+                </Fade>
+              )}
+            </Section>
+          </Fade>
+        ) : null}
+      </ScrollView>
+    </MotionScope>
   );
 }
 
@@ -280,6 +293,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
   },
+  // The same space as between the rows of a section.
+  picker: { gap: spacing.md },
   reminderTime: { fontSize: fontSize.body, fontVariant: ["tabular-nums"] },
   remove: { fontSize: fontSize.body },
   pickerActions: {
