@@ -71,7 +71,10 @@ export function upcomingProgressDigests(
     )
     .slice(0, UPCOMING_PROGRESS_MOMENTS)
     .flatMap(({ date, time }) => {
-      const { pending } = groupGoals(goalsForWeek(source, weekOf(date)));
+      const { pending } = groupGoals(
+        goalsForWeek(source, weekOf(date)),
+        "usual",
+      );
       return pending.length === 0 ? [] : [{ date, time, goals: pending }];
     });
 }

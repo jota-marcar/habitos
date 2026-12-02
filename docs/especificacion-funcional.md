@@ -12,7 +12,7 @@ La aplicación empezó por los hábitos diarios, que fueron su MVP. Se ha amplia
 
 ### Principios
 
-1. **Minimalismo.** Solo lo imprescindible. Cada funcionalidad nueva debe justificar su presencia. La pantalla principal no tiene botones fijos ni textos de ayuda: se maneja tocando el contenido y deslizando (ver [3.1](#31-estructura-de-la-interfaz)). La estética es oscura, sobria y moderna, con un único color de acento; el único otro color es el que el usuario da a sus hábitos para distinguirlos (RF-06).
+1. **Minimalismo.** Solo lo imprescindible. Cada funcionalidad nueva debe justificar su presencia. La pantalla principal no tiene botones fijos ni textos de ayuda: se maneja tocando el contenido y deslizando (ver [3.1](#31-estructura-de-la-interfaz)). La única excepción es el pequeño icono que ordena la lista (RF-65), que además dice en qué orden está. La estética es oscura, sobria y moderna, con un único color de acento; el único otro color es el que el usuario da a sus hábitos para distinguirlos (RF-06).
 2. **Usabilidad directa.** Las acciones frecuentes (marcar un hábito, atender un recordatorio) se hacen con un solo toque.
 3. **El seguimiento es el centro y el recordatorio, su punto fuerte.** Lo esencial es seguir los hábitos: crearlos, apuntar el progreso y consultar cualquier día. Los recordatorios son lo que distingue a la aplicación: si no avisan bien, lo que se quiere hacer se vuelve a olvidar.
 4. **El registro es fiable.** Lo que se apunta no se pierde y está disponible siempre, también sin conexión.
@@ -56,6 +56,10 @@ La aplicación empezó por los hábitos diarios, que fueron su MVP. Se ha amplia
 | **Ajustes** | `settings` | Pantalla con las opciones de la cuenta y del aviso de pendientes, que se abre desde el menú. |
 | **Versión de la aplicación** | `appVersion` | Número que identifica cada publicación de la aplicación (por ejemplo, 0.2.0). |
 | **Opciones** | `options` | Acciones sobre un hábito, un objetivo o una meta que se abren al mantenerlo pulsado: corregir lo acumulado, editar, archivar y eliminar. |
+| **Orden de la lista** | `ListOrder` | Cómo se ordena la lista de una página dentro de cada grupo: el orden habitual, por color o alfabético. Se cambia con el icono junto al título. |
+| **Orden habitual** | `usual` | El orden propio de cada página: por los recordatorios en Hábitos, el de creación en Objetivos semanales y por la fecha límite en Metas. |
+| **Orden por color** | `color` | El de la paleta de colores, con los elementos sin color al final. |
+| **Orden alfabético** | `name` | Por el nombre, sin distinguir mayúsculas ni acentos. |
 | **Horizonte** | `horizon` | Cada página de la pantalla principal, según el plazo que abarca: los hábitos del día, los objetivos de la semana y las metas a largo plazo. |
 | **Semana** | `week` | Periodo de lunes a domingo en la hora local del dispositivo. |
 | **Objetivo semanal** | `WeeklyGoal` | Algo que el usuario quiere conseguir en el conjunto de una semana, sin importar qué día lo haga. |
@@ -87,7 +91,7 @@ Cada requisito conserva su número aunque cambie de sección, y el número de un
 La aplicación tiene una sola pantalla principal, con una página por horizonte: la vista de un día (3.4), la de los objetivos de la semana (RF-40) y la de las metas (RF-58). Todo lo demás se despliega desde ella con gestos.
 
 ```
-  Hoy                          ← fecha
+  Hoy                      ⏱  ← fecha e icono del orden
 ┌──────────────────────────┐
 │ Meditar                  │
 │ Beber agua    1,25 / 2 L │   ← recuadro con la lista de hábitos
@@ -99,7 +103,7 @@ La aplicación tiene una sola pantalla principal, con una página por horizonte:
 ```
 
 - **RF-30.** La pantalla principal tiene tres zonas, de arriba abajo:
-  - **La fecha** del día que se está viendo, pequeña y discreta: "Hoy" si es el día actual o, si no, el día de la semana y la fecha (por ejemplo, "Martes, 10 nov"). Si el día es de otro año, también lo indica ("Domingo, 3 ene 2027").
+  - **La fecha** del día que se está viendo, pequeña y discreta: "Hoy" si es el día actual o, si no, el día de la semana y la fecha (por ejemplo, "Martes, 10 nov"). Si el día es de otro año, también lo indica ("Domingo, 3 ene 2027"). A su derecha, en el otro extremo, el icono que ordena la lista (RF-65).
   - **Un recuadro con la lista de hábitos** de ese día, que ocupa casi toda la pantalla.
   - **Una franja fina** justo debajo del recuadro, que indica que desde ahí se despliega el menú. Queda bien separada del borde inferior de la pantalla, para no confundirse con los gestos del propio teléfono.
 - **RF-31.** Al deslizar hacia abajo desde la fecha, o desde la lista cuando ya está arriba del todo, se despliega el **calendario** desde arriba (RF-18). Se cierra deslizándolo hacia arriba o tocando fuera de él.
@@ -110,6 +114,15 @@ La aplicación tiene una sola pantalla principal, con una página por horizonte:
   - Solo se desplaza el recuadro. El título no se mueve: el anterior desaparece y aparece el nuevo a medida que avanza el desplazamiento.
   - La franja del menú no cambia, y no hay ningún indicador de página.
   - Un deslizamiento que empieza sobre un elemento de la lista no lo registra.
+- **RF-65.** A la altura del título, en el extremo derecho, un icono pequeño y discreto ordena la lista de la página. Cada toque pasa al orden siguiente, en este ciclo:
+  1. **El orden habitual** de la página: en Hábitos, por los recordatorios (RF-12); en Objetivos semanales, el orden de creación (RF-46), y en Metas, por la fecha límite (RF-58).
+  2. **Por color**, en el orden de la paleta (RF-06). Los que no tienen color van al final y, a igualdad de color, se sigue el orden habitual.
+  3. **Alfabético**, por el nombre, sin distinguir mayúsculas ni acentos y con la ñ después de la n. A igualdad de nombre, se sigue el orden habitual.
+  - El icono muestra el orden en el que está la lista, no el siguiente, para que siempre se sepa por qué está así: un reloj en Hábitos, una lista en Objetivos semanales y una bandera en Metas para el orden habitual, una paleta para el orden por color y unas letras para el alfabético. Al cambiar de horizonte, desaparece y aparece con el título (RF-33).
+  - Los dos grupos se mantienen: el orden se aplica dentro de los pendientes y dentro de los cumplidos, y un elemento que cambia de grupo ocupa en el de llegada el lugar que le corresponde según el orden elegido.
+  - Al tocar el icono, la lista se reordena al momento, sin la espera ni la atenuación de un elemento que se cumple: cada elemento se desplaza con la misma breve animación hasta su nuevo sitio (RF-12). Si algún elemento esperaba para cambiar de grupo, lo hace a la vez. El orden habitual de Hábitos se vuelve a calcular con la hora del momento.
+  - Cada página recuerda su orden en el dispositivo, también al cerrar la aplicación. No se copia en la cuenta: es una preferencia de cómo se ve la lista, y cada dispositivo puede tener la suya.
+  - Los avisos (RF-37, RF-49, RF-63) nombran siempre los elementos en el orden habitual, sea cual sea el de la pantalla.
 - **RF-40.** La página de **Objetivos semanales** tiene la misma estructura que la de Hábitos. Su título es "Esta semana" y las fechas de la semana (por ejemplo, "16–22 nov"); en otra semana, solo sus fechas. Mientras no haya objetivos, el recuadro indica que todavía no hay ninguno y cómo crear uno. Si los hay, pero ninguno en esa semana, lo dice.
 - **RF-41.** Todos los horizontes comparten la fecha que se está viendo: la página semanal muestra la semana de ese día, y la de metas, las metas en curso ese día.
   - En la página semanal, el calendario (RF-18) resalta la semana entera, y al tocar un día se pasa a su semana.
@@ -237,7 +250,7 @@ Es la pantalla principal de la aplicación (ver 3.1).
 - **RF-27.** Los recordatorios funcionan sin conexión.
 - **RF-37.** Además de los recordatorios de cada hábito, la aplicación envía cada día un **aviso de pendientes**, por defecto a las 21:00. Así se le recuerda al usuario lo que aún no ha hecho, también los hábitos que no tienen recordatorios, y no se olvida de registrar lo que ya ha hecho. La hora por defecto es tardía a propósito: aún da tiempo a hacer algo y cubre casi todo lo que hay que apuntar.
   - El aviso solo se envía si a esa hora quedan hábitos del día sin cumplir. Cuentan todos los pendientes, también los cuantitativos a medias y los que aún tienen un recordatorio más tarde, salvo los de límite: no hay nada que hacer ni que apuntar, y contarlos haría llegar el aviso todos los días, con lo que se acabaría ignorando.
-  - El aviso dice cuántos hábitos quedan y los nombra en el orden de la vista del día (RF-12). Si son muchos o tienen nombres largos, la lista se recorta (por ejemplo, "Leer, Beber agua, Correr y 2 más").
+  - El aviso dice cuántos hábitos quedan y los nombra en el orden habitual de la vista del día (RF-12), aunque la lista se haya ordenado de otra forma (RF-65). Si son muchos o tienen nombres largos, la lista se recorta (por ejemplo, "Leer, Beber agua, Correr y 2 más").
   - Al tocarlo se abre la aplicación en el día actual, como un recordatorio (RF-26). No tiene botones, porque reúne varios hábitos.
   - En Ajustes, el usuario puede desactivar el aviso y cambiar su hora, con precisión de minuto, como un recordatorio (RF-22). El cambio se aplica en el momento: si la nueva hora de hoy aún no ha pasado, el aviso de hoy ya llega a esa hora.
   - Mientras está desactivado, Ajustes lo dice con una línea discreta ("No recibirás el aviso de lo que te queda por hacer o apuntar") y no muestra la hora. Al volver a activarlo, recupera la última hora elegida.
@@ -305,7 +318,7 @@ Un objetivo semanal se mide por la semana completa, de lunes a domingo: cuenta l
 - **RF-48.** Al terminar la semana, un objetivo recurrente empieza la siguiente de cero. Un objetivo puntual sin conseguir se queda en su semana como no conseguido y no pasa a la siguiente.
 - **RF-49.** La aplicación envía un **aviso de progreso** los jueves a las 20:00 y los domingos a las 11:00.
   - Solo se envía si a esa hora quedan objetivos de la semana sin conseguir. Un objetivo archivado no cuenta, aunque siga a la vista esa semana por tener algo apuntado (RF-44).
-  - El título dice cuántos quedan ("Te quedan 3 objetivos") y el texto los nombra en el orden de la página semanal, los de cantidad con lo que llevan y los de sí o no solo con su nombre (por ejemplo, "Proyectos 2 de 5 h · Correr 1 de 3 · Llamar a casa"). Si son muchos, la lista se recorta como en RF-37 ("… y 2 más").
+  - El título dice cuántos quedan ("Te quedan 3 objetivos") y el texto los nombra en el orden habitual de la página semanal (RF-65), los de cantidad con lo que llevan y los de sí o no solo con su nombre (por ejemplo, "Proyectos 2 de 5 h · Correr 1 de 3 · Llamar a casa"). Si son muchos, la lista se recorta como en RF-37 ("… y 2 más").
   - Al tocarlo se abre la aplicación en la página semanal de la semana actual, aunque se toque más tarde y la semana del aviso ya haya terminado. No tiene botones, porque reúne varios objetivos.
   - Las horas son fijas.
 
@@ -361,7 +374,7 @@ Una meta es algo que el usuario quiere conseguir antes de una fecha límite, a l
   - una meta de cantidad pendiente que va por detrás de su ritmo (RF-62), o
   - una meta de sí o no pendiente a la que le quedan 7 días o menos, incluido el último.
 
-  El título es "Cómo van tus metas" y el texto nombra esas metas en el orden de la página de Metas: las de cantidad con lo que llevan y cuánto les falta para ir al día, y las de sí o no con lo que queda (por ejemplo, "Leer 8 de 24 libros, 2 por detrás · Media maratón, quedan 5 días"). Si son muchas, la lista se recorta como en RF-37 ("… y 2 más"). El aviso informa sin culpabilizar: no se avisa de ir por delante, que ya se ve en la página.
+  El título es "Cómo van tus metas" y el texto nombra esas metas en el orden habitual de la página de Metas (RF-65): las de cantidad con lo que llevan y cuánto les falta para ir al día, y las de sí o no con lo que queda (por ejemplo, "Leer 8 de 24 libros, 2 por detrás · Media maratón, quedan 5 días"). Si son muchas, la lista se recorta como en RF-37 ("… y 2 más"). El aviso informa sin culpabilizar: no se avisa de ir por delante, que ya se ve en la página.
 
   Al tocarlo se abre la aplicación en la página de Metas, en el día actual. No tiene botones, porque reúne varias metas. La hora es fija.
 

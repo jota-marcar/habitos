@@ -17,6 +17,7 @@ import {
 import { listReminders } from "@/data/reminders-repository";
 import type { LocalDate } from "@/domain/dates";
 import { habitsForDay, type DayHabit } from "@/domain/day";
+import type { ListOrder } from "@/domain/list-order";
 import { archiveHabit } from "@/domain/habits";
 import { localTimeOf } from "@/domain/times";
 import { settleGroups, sortDayHabits, type DayGroups } from "@/domain/order";
@@ -38,6 +39,10 @@ export interface Day {
   readonly habits: DayGroups<DayHabit> | null;
   /** Whether there is any habit at all, on this day or not. */
   readonly hasAnyHabit: boolean;
+  /** How the habits are sorted within each group (RF-65). */
+  readonly listOrder: ListOrder;
+  /** Goes to the next order and sorts the habits in it at once (RF-65). */
+  readonly cycleListOrder: () => void;
   /** Marks or unmarks a boolean habit, or adds the increment to a quantitative or limit one. */
   readonly record: (habitId: string) => Promise<void>;
   /** Subtracts the increment from a quantitative or limit habit (RF-15). */
@@ -85,8 +90,10 @@ export function useDay(): Day {
         return {
           items: dayHabits,
           hasAny: allHabits.some((h) => h.archivedOn === null),
-          group: () => sortDayHabits(dayHabits, reminders, time),
-          settle: (order) => settleGroups(dayHabits, order, reminders, time),
+          group: (listOrder) =>
+            sortDayHabits(dayHabits, reminders, time, listOrder),
+          settle: (order, listOrder) =>
+            settleGroups(dayHabits, order, reminders, time, listOrder),
           save: async ({ habit }, value) => {
             const existing = entries.find((e) => e.habitId === habit.id);
             await saveEntry(db, {
@@ -101,7 +108,7 @@ export function useDay(): Day {
     }),
     [db],
   );
-  const page = useTrackedPage(source, date);
+  const page = useTrackedPage("habits", source, date);
   const { show: showPage, reload, change } = page;
 
   const checkToday = useCallback(() => {
@@ -187,6 +194,8 @@ export function useDay(): Day {
     select: show,
     habits: page.items,
     hasAnyHabit: page.hasAny,
+    listOrder: page.listOrder,
+    cycleListOrder: page.cycleListOrder,
     record: page.record,
     decrement: page.decrement,
     setAmount: page.setAmount,

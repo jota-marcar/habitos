@@ -223,6 +223,16 @@ jest.mock("@/notifications/gesture-hint-store", () => ({
   markGestureLearned: async () => undefined,
 }));
 
+// What the device remembers of the order of each list (RF-65), in memory: every test starts with
+// the lists in their usual order.
+export const mockListOrders = new Map<string, string>();
+jest.mock("@/ui/list-order-store", () => ({
+  readListOrder: (horizon: string) => mockListOrders.get(horizon) ?? "usual",
+  saveListOrder: async (horizon: string, order: string) => {
+    mockListOrders.set(horizon, order);
+  },
+}));
+
 // The height of the home indicator, which the tests have none of unless they set it.
 jest.mock("react-native-safe-area-context", () => {
   const actual = jest.requireActual("react-native-safe-area-context");
@@ -294,6 +304,7 @@ beforeEach(async () => {
   mockState.pendingDigestSaveFails = false;
   mockState.notificationsAllowed = true;
   mockScheduled.clear();
+  mockListOrders.clear();
   mockState.session = session("apple", "persona@example.com");
   for (const mock of [
     ...Object.values(mockAuth),

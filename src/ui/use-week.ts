@@ -14,6 +14,7 @@ import {
   saveWeeklyGoalEntry,
 } from "@/data/weekly-goals-repository";
 import type { LocalDate } from "@/domain/dates";
+import type { ListOrder } from "@/domain/list-order";
 import { groupGoals, settleGoals, type DayGroups } from "@/domain/order";
 import {
   archiveWeeklyGoal,
@@ -32,6 +33,10 @@ export interface WeekPage {
   readonly goals: DayGroups<WeekGoal> | null;
   /** Whether any goal is still in force, in this week or not: like the habits, not archived. */
   readonly hasAnyGoal: boolean;
+  /** How the goals are sorted within each group (RF-65). */
+  readonly listOrder: ListOrder;
+  /** Goes to the next order and sorts the goals in it at once (RF-65). */
+  readonly cycleListOrder: () => void;
   /** Marks or unmarks a yes-or-no goal, or adds the increment to one with an amount (RF-47). */
   readonly record: (goalId: string) => Promise<void>;
   /** Subtracts the increment from a goal with an amount (RF-50). */
@@ -72,8 +77,9 @@ export function useWeek(monday: LocalDate): WeekPage {
           items: weekGoals,
           // Like the habits, a goal still counts while it can be edited: not archived.
           hasAny: allGoals.some((g) => canEditWeeklyGoal(g, currentDay)),
-          group: () => groupGoals(weekGoals),
-          settle: (order) => settleGoals(weekGoals, order),
+          group: (listOrder) => groupGoals(weekGoals, listOrder),
+          settle: (order, listOrder) =>
+            settleGoals(weekGoals, order, listOrder),
           save: async ({ goal }, value) => {
             const existing = entries.find((e) => e.weeklyGoalId === goal.id);
             await saveWeeklyGoalEntry(db, {
@@ -88,7 +94,7 @@ export function useWeek(monday: LocalDate): WeekPage {
     }),
     [db],
   );
-  const page = useTrackedPage(source, monday);
+  const page = useTrackedPage("weekly", source, monday);
   const { show, change } = page;
 
   // Showing a week groups its goals: when it changes and when the screen gains focus, which
@@ -114,6 +120,8 @@ export function useWeek(monday: LocalDate): WeekPage {
   return {
     goals: page.items,
     hasAnyGoal: page.hasAny,
+    listOrder: page.listOrder,
+    cycleListOrder: page.cycleListOrder,
     record: page.record,
     decrement: page.decrement,
     setAmount: page.setAmount,

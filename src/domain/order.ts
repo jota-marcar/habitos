@@ -5,8 +5,11 @@
 // While a day is on screen the order and the groups are kept, so the list does not move under
 // the finger: the interface computes them when it shows the day and then keeps them, except that
 // after a pause in the taps the habits that were done or undone move to their group.
+// Every page can also be sorted by color or by name within each group (RF-65): the usual order
+// then only breaks the ties.
 
 import type { DayHabit } from "./day";
+import { sortInListOrder, type Labeled, type ListOrder } from "./list-order";
 import type { Reminder } from "./reminders";
 import type { LocalTime } from "./times";
 
@@ -62,16 +65,32 @@ export interface DayGroups<T> {
   readonly done: readonly T[];
 }
 
+// The habits of a day in `listOrder`, with their reminders as the usual order (RF-12, RF-65).
+function sortHabits(
+  dayHabits: readonly DayHabit[],
+  reminders: readonly Reminder[],
+  now: LocalTime | null,
+  listOrder: ListOrder,
+): DayHabit[] {
+  return sortInListOrder(
+    sortByReminders(dayHabits, (d) => d.habit.id, reminders, now),
+    (d) => d.habit,
+    listOrder,
+  );
+}
+
 /**
  * The groups of the day view when it is shown (RF-12): pending habits and done ones, each
- * sorted by its reminders. `now` is the time if the day is the current one, or null.
+ * sorted in `listOrder` (RF-65), whose usual order is by the reminders. `now` is the time if the
+ * day is the current one, or null.
  */
 export function sortDayHabits(
   dayHabits: readonly DayHabit[],
   reminders: readonly Reminder[],
   now: LocalTime | null,
+  listOrder: ListOrder,
 ): DayGroups<DayHabit> {
-  const sorted = sortByReminders(dayHabits, (d) => d.habit.id, reminders, now);
+  const sorted = sortHabits(dayHabits, reminders, now, listOrder);
   return {
     pending: sorted.filter((d) => !d.done),
     done: sorted.filter((d) => d.done),
@@ -82,21 +101,19 @@ export function sortDayHabits(
  * Moves to the other group the habits of `groups` that are in the wrong one: done habits in the
  * pending group and pending habits in the done group (RF-12). Each goes where the sorting of the
  * day would put it among the habits already there; the others keep their places, so the list
- * only changes where a habit leaves and where it arrives. `now` is as in `sortDayHabits`. Habits
- * that are not in `dayHabits` are left as they are.
+ * only changes where a habit leaves and where it arrives. `now` and `listOrder` are as in
+ * `sortDayHabits`. Habits that are not in `dayHabits` are left as they are.
  */
 export function settleGroups(
   dayHabits: readonly DayHabit[],
   groups: DayGroups<string>,
   reminders: readonly Reminder[],
   now: LocalTime | null,
+  listOrder: ListOrder,
 ): DayGroups<string> {
-  const sorted = sortByReminders(
-    dayHabits,
+  const sorted = sortHabits(dayHabits, reminders, now, listOrder).map(
     (d) => d.habit.id,
-    reminders,
-    now,
-  ).map((d) => d.habit.id);
+  );
   const doneIds = new Set(
     dayHabits.filter((d) => d.done).map((d) => d.habit.id),
   );
@@ -105,34 +122,38 @@ export function settleGroups(
 
 /** What the pages of goals need to group them: weekly goals (RF-46) and long-term goals (RF-58). */
 interface GroupedGoal {
-  readonly goal: { readonly id: string };
+  readonly goal: Labeled & { readonly id: string };
   readonly done: boolean;
 }
 
 /**
  * The groups of a page of goals when it is shown (RF-46, RF-58): pending goals and achieved
- * ones, each in the order of `goals`.
+ * ones, each sorted in `listOrder` (RF-65), whose usual order is the order of `goals`.
  */
 export function groupGoals<T extends GroupedGoal>(
   goals: readonly T[],
+  listOrder: ListOrder,
 ): DayGroups<T> {
+  const sorted = sortInListOrder(goals, (g) => g.goal, listOrder);
   return {
-    pending: goals.filter((g) => !g.done),
-    done: goals.filter((g) => g.done),
+    pending: sorted.filter((g) => !g.done),
+    done: sorted.filter((g) => g.done),
   };
 }
 
 /**
  * Moves to the other group the goals of `groups` that are in the wrong one, like `settleGroups`
- * with the habits of a day (RF-46, RF-58). Goals that are not in `goals` are left as they are.
+ * with the habits of a day (RF-46, RF-58). `listOrder` is as in `groupGoals`. Goals that are not
+ * in `goals` are left as they are.
  */
 export function settleGoals(
   goals: readonly GroupedGoal[],
   groups: DayGroups<string>,
+  listOrder: ListOrder,
 ): DayGroups<string> {
   const doneIds = new Set(goals.filter((g) => g.done).map((g) => g.goal.id));
   return moveToTheirGroup(
-    goals.map((g) => g.goal.id),
+    sortInListOrder(goals, (g) => g.goal, listOrder).map((g) => g.goal.id),
     doneIds,
     groups,
   );

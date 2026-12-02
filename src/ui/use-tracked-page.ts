@@ -5,7 +5,8 @@
 // The groups (pending and done) and their order are computed when the period is shown, and then
 // kept while it stays on screen, so the list does not move under the finger (RF-12). Only after a
 // pause in the taps do the items that were done or undone move to their group, where the screen
-// animates them.
+// animates them. Each page has an order of its own, which the device remembers (RF-65):
+// changing it sorts the list again at once.
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -16,14 +17,17 @@ import {
   incremented,
   toggled,
 } from "@/domain/entries";
+import { nextListOrder, type ListOrder } from "@/domain/list-order";
 import { keepGroups, type DayGroups } from "@/domain/order";
 import type { Amounts, HabitType } from "@/domain/tracked";
 import { refreshReminders } from "@/notifications/reminders";
+import type { Horizon } from "@/shared/horizon-request";
 import { onSyncedChanges, syncSoon } from "@/sync/app-sync";
 
 import { today } from "@/shared/clock";
 import { useDatabase } from "./database";
 import { playRecorded, recordedFeedback } from "./haptics";
+import { readListOrder, saveListOrder } from "./list-order-store";
 import { reportWriteFailure } from "./write-failure";
 
 /**
@@ -48,10 +52,13 @@ interface PageRead<T> {
   readonly items: readonly T[];
   /** Whether the page has anything at all, in this period or not. */
   readonly hasAny: boolean;
-  /** The items in their groups and order, as they are when the period is shown. */
-  readonly group: () => DayGroups<T>;
+  /** The items in their groups, sorted in `listOrder`, as they are when the period is shown. */
+  readonly group: (listOrder: ListOrder) => DayGroups<T>;
   /** The groups after a pause in the taps: the items that changed move to theirs. */
-  readonly settle: (order: DayGroups<string>) => DayGroups<string>;
+  readonly settle: (
+    order: DayGroups<string>,
+    listOrder: ListOrder,
+  ) => DayGroups<string>;
   /** Saves what is recorded of `item` in the period. */
   readonly save: (item: T, value: number) => Promise<void>;
 }
@@ -68,6 +75,10 @@ interface TrackedPage<T> {
   /** The items in the groups and order of the screen, or null while they are being read. */
   readonly items: DayGroups<T> | null;
   readonly hasAny: boolean;
+  /** How the list is sorted within each group (RF-65). */
+  readonly listOrder: ListOrder;
+  /** Goes to the next order and sorts the list in it at once (RF-65). */
+  readonly cycleListOrder: () => void;
   /** Shows a period, which groups and sorts its items again. */
   readonly show: (period: LocalDate) => void;
   /** Reads the period on screen again without sorting it, after a change made elsewhere. */
@@ -82,13 +93,19 @@ interface TrackedPage<T> {
   readonly setAmount: (id: string, amount: number) => Promise<void>;
 }
 
+/** The page of `horizon`, showing the period that starts on `period`. */
 export function useTrackedPage<T>(
+  horizon: Horizon,
   source: PageSource<T>,
   period: LocalDate,
 ): TrackedPage<T> {
   const db = useDatabase();
   const [items, setItems] = useState<DayGroups<T> | null>(null);
   const [hasAny, setHasAny] = useState(false);
+  // The order is read before the first render, so that the list never shows another one first.
+  const [listOrder, setListOrder] = useState(() => readListOrder(horizon));
+  // The same order, for the reads that finish outside a render.
+  const shownOrder = useRef(listOrder);
   // The period on screen, for what happens outside a render.
   const shown = useRef(period);
   // The groups computed when the period was shown, as ids.
@@ -118,7 +135,7 @@ export function useTrackedPage<T>(
 
       if (sortDue.current || order.current === null) {
         sortDue.current = false;
-        const grouped = page.group();
+        const grouped = page.group(shownOrder.current);
         order.current = {
           pending: grouped.pending.map(source.idOf),
           done: grouped.done.map(source.idOf),
@@ -126,7 +143,7 @@ export function useTrackedPage<T>(
         setItems(grouped);
       } else {
         if (settleDue.current) {
-          order.current = page.settle(order.current);
+          order.current = page.settle(order.current, shownOrder.current);
           settleDue.current = false;
         }
         setItems(keepGroups(page.items, source.idOf, order.current));
@@ -146,6 +163,17 @@ export function useTrackedPage<T>(
   );
 
   const reload = useCallback(() => void load(shown.current, false), [load]);
+
+  // The list is sorted again as soon as the order changes, without the pause after a tap: the
+  // items that were waiting to change group move at the same time (RF-65).
+  const cycleListOrder = useCallback(() => {
+    const next = nextListOrder(shownOrder.current);
+    shownOrder.current = next;
+    setListOrder(next);
+    void saveListOrder(horizon, next);
+    holdSettling();
+    void load(shown.current, true);
+  }, [horizon, holdSettling, load]);
 
   // A pending pause does not outlive the screen.
   useEffect(() => holdSettling, [holdSettling]);
@@ -241,6 +269,8 @@ export function useTrackedPage<T>(
   return {
     items,
     hasAny,
+    listOrder,
+    cycleListOrder,
     show,
     reload,
     change,

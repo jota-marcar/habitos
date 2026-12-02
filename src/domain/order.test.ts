@@ -1,5 +1,6 @@
 import { localDate } from "./dates";
 import type { DayHabit } from "./day";
+import type { Labeled } from "./list-order";
 import {
   groupGoals,
   keepGroups,
@@ -130,13 +131,18 @@ describe("sortByReminders at the current time (today)", () => {
   });
 });
 
-function dayHabit(id: string, done: boolean): DayHabit {
+function dayHabit(
+  id: string,
+  done: boolean,
+  label: Partial<Labeled> = {},
+): DayHabit {
   return {
     habit: {
       id,
       name: id,
       type: "boolean",
       color: null,
+      ...label,
       createdOn: localDate("2026-11-01"),
       archivedOn: null,
     },
@@ -171,7 +177,7 @@ describe("sortDayHabits", () => {
       dayHabit("meditate", false),
     ];
 
-    expect(groupIds(sortDayHabits(dayHabits, [], null))).toEqual({
+    expect(groupIds(sortDayHabits(dayHabits, [], null, "usual"))).toEqual({
       pending: ["walk", "meditate"],
       done: ["read", "water"],
     });
@@ -193,9 +199,47 @@ describe("sortDayHabits", () => {
       reminder("done-early", "06:00"),
     ];
 
-    expect(groupIds(sortDayHabits(dayHabits, reminders, null))).toEqual({
+    expect(
+      groupIds(sortDayHabits(dayHabits, reminders, null, "usual")),
+    ).toEqual({
       pending: ["early", "late", "none"],
       done: ["done-early", "done-late", "done-none"],
+    });
+  });
+
+  test("sorts each group by color, with the reminders for the ties (RF-65)", () => {
+    const dayHabits = [
+      dayHabit("late-red", false, { color: "red" }),
+      dayHabit("blue", false, { color: "blue" }),
+      dayHabit("early-red", false, { color: "red" }),
+      dayHabit("none", true),
+      dayHabit("done-teal", true, { color: "teal" }),
+    ];
+    const reminders = [
+      reminder("late-red", "21:00"),
+      reminder("early-red", "07:00"),
+      reminder("blue", "06:00"),
+    ];
+
+    expect(
+      groupIds(sortDayHabits(dayHabits, reminders, null, "color")),
+    ).toEqual({
+      pending: ["early-red", "late-red", "blue"],
+      done: ["done-teal", "none"],
+    });
+  });
+
+  test("sorts each group by name (RF-65)", () => {
+    const dayHabits = [
+      dayHabit("c", false, { name: "Correr" }),
+      dayHabit("a", false, { name: "Agua" }),
+      dayHabit("l", true, { name: "Leer" }),
+      dayHabit("b", true, { name: "Bici" }),
+    ];
+
+    expect(groupIds(sortDayHabits(dayHabits, [], null, "name"))).toEqual({
+      pending: ["a", "c"],
+      done: ["b", "l"],
     });
   });
 
@@ -214,7 +258,9 @@ describe("sortDayHabits", () => {
     ];
 
     expect(
-      groupIds(sortDayHabits(dayHabits, reminders, localTime("10:00"))),
+      groupIds(
+        sortDayHabits(dayHabits, reminders, localTime("10:00"), "usual"),
+      ),
     ).toEqual({
       pending: ["overdue", "next"],
       done: ["done-overdue", "done-next"],
@@ -284,13 +330,18 @@ describe("keepGroups", () => {
 describe("the goals of a week (RF-46)", () => {
   const monday = localDate("2026-11-09");
 
-  function weekGoal(id: string, done: boolean): WeekGoal {
+  function weekGoal(
+    id: string,
+    done: boolean,
+    label: Partial<Labeled> = {},
+  ): WeekGoal {
     return {
       goal: {
         id,
         name: id,
         type: "boolean",
         color: null,
+        ...label,
         recurring: true,
         firstWeek: monday,
         archivedWeek: null,
@@ -309,12 +360,15 @@ describe("the goals of a week (RF-46)", () => {
   }
 
   test("groups them into pending and achieved, keeping their order", () => {
-    const groups = groupGoals([
-      weekGoal("a", true),
-      weekGoal("b", false),
-      weekGoal("c", true),
-      weekGoal("d", false),
-    ]);
+    const groups = groupGoals(
+      [
+        weekGoal("a", true),
+        weekGoal("b", false),
+        weekGoal("c", true),
+        weekGoal("d", false),
+      ],
+      "usual",
+    );
 
     expect(groups.pending.map((g) => g.goal.id)).toEqual(["b", "d"]);
     expect(groups.done.map((g) => g.goal.id)).toEqual(["a", "c"]);
@@ -329,17 +383,56 @@ describe("the goals of a week (RF-46)", () => {
         weekGoal("d", false),
       ],
       { pending: ["a", "b"], done: ["c", "d"] },
+      "usual",
     );
 
     expect(settled).toEqual({ pending: ["b", "d"], done: ["a", "c"] });
   });
 
+  test("sorts each group by color or by name (RF-65)", () => {
+    const goals = [
+      weekGoal("a", false, { name: "Correr", color: "blue" }),
+      weekGoal("b", true, { name: "Agua" }),
+      weekGoal("c", false, { name: "Leer", color: "red" }),
+      weekGoal("d", true, { name: "Bici", color: "teal" }),
+    ];
+    const idsOf = (groups: ReturnType<typeof groupGoals<WeekGoal>>) => ({
+      pending: groups.pending.map((g) => g.goal.id),
+      done: groups.done.map((g) => g.goal.id),
+    });
+
+    expect(idsOf(groupGoals(goals, "color"))).toEqual({
+      pending: ["c", "a"],
+      done: ["d", "b"],
+    });
+    expect(idsOf(groupGoals(goals, "name"))).toEqual({
+      pending: ["a", "c"],
+      done: ["b", "d"],
+    });
+  });
+
+  test("settling puts the goal where the chosen order puts it (RF-65)", () => {
+    const goals = [
+      weekGoal("a", true, { name: "Correr" }),
+      weekGoal("b", true, { name: "Agua" }),
+      weekGoal("c", true, { name: "Leer" }),
+    ];
+
+    expect(
+      settleGoals(goals, { pending: ["c"], done: ["b", "a"] }, "name"),
+    ).toEqual({ pending: [], done: ["b", "a", "c"] });
+  });
+
   test("settling leaves alone a goal that is no longer in the week", () => {
     expect(
-      settleGoals([weekGoal("a", false)], {
-        pending: ["a"],
-        done: ["gone"],
-      }),
+      settleGoals(
+        [weekGoal("a", false)],
+        {
+          pending: ["a"],
+          done: ["gone"],
+        },
+        "usual",
+      ),
     ).toEqual({ pending: ["a"], done: ["gone"] });
   });
 });
@@ -349,7 +442,13 @@ describe("settleGroups", () => {
     const dayHabits = [dayHabit("a", true), dayHabit("b", false)];
 
     expect(
-      settleGroups(dayHabits, { pending: ["a"], done: ["b"] }, [], null),
+      settleGroups(
+        dayHabits,
+        { pending: ["a"], done: ["b"] },
+        [],
+        null,
+        "usual",
+      ),
     ).toEqual({ pending: ["b"], done: ["a"] });
   });
 
@@ -362,7 +461,7 @@ describe("settleGroups", () => {
       dayHabit("d", true),
     ];
 
-    expect(settleGroups(dayHabits, groups, [], null)).toEqual(groups);
+    expect(settleGroups(dayHabits, groups, [], null, "usual")).toEqual(groups);
   });
 
   test("puts the habit where the sorting of the day puts it among the ones already there", () => {
@@ -380,7 +479,7 @@ describe("settleGroups", () => {
     ];
     const groups = { pending: ["moved"], done: ["early", "noon", "late"] };
 
-    expect(settleGroups(dayHabits, groups, reminders, null)).toEqual({
+    expect(settleGroups(dayHabits, groups, reminders, null, "usual")).toEqual({
       pending: [],
       done: ["early", "moved", "noon", "late"],
     });
@@ -391,7 +490,13 @@ describe("settleGroups", () => {
     const reminders = [reminder("a", "07:00")];
 
     expect(
-      settleGroups(dayHabits, { pending: ["a"], done: ["b"] }, reminders, null),
+      settleGroups(
+        dayHabits,
+        { pending: ["a"], done: ["b"] },
+        reminders,
+        null,
+        "usual",
+      ),
     ).toEqual({ pending: ["a", "b"], done: [] });
   });
 
@@ -405,6 +510,7 @@ describe("settleGroups", () => {
         { pending: ["next"], done: ["overdue"] },
         reminders,
         localTime("10:00"),
+        "usual",
       ),
     ).toEqual({ pending: ["overdue", "next"], done: [] });
   });
@@ -417,8 +523,33 @@ describe("settleGroups", () => {
     ];
 
     expect(
-      settleGroups(dayHabits, { pending: ["a", "b", "c"], done: [] }, [], null),
+      settleGroups(
+        dayHabits,
+        { pending: ["a", "b", "c"], done: [] },
+        [],
+        null,
+        "usual",
+      ),
     ).toEqual({ pending: ["a", "b"], done: ["c"] });
+  });
+
+  test("puts the habit where the chosen order puts it (RF-65)", () => {
+    const dayHabits = [
+      dayHabit("c", false, { name: "Correr" }),
+      dayHabit("a", false, { name: "Agua" }),
+      dayHabit("l", false, { name: "Leer" }),
+    ];
+    const reminders = [reminder("l", "06:00")];
+
+    expect(
+      settleGroups(
+        dayHabits,
+        { pending: ["a", "c"], done: ["l"] },
+        reminders,
+        null,
+        "name",
+      ),
+    ).toEqual({ pending: ["a", "c", "l"], done: [] });
   });
 
   test("leaves the habits that are no longer there as they are", () => {
@@ -430,6 +561,7 @@ describe("settleGroups", () => {
         { pending: ["gone", "a"], done: ["also-gone"] },
         [],
         null,
+        "usual",
       ),
     ).toEqual({ pending: ["gone"], done: ["also-gone", "a"] });
   });

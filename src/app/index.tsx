@@ -6,6 +6,7 @@
 // tap records a habit or a goal (RF-14, RF-15, RF-47, RF-59) and holding it down opens its
 // options (RF-34, RF-50, RF-60).
 // The calendar that changes the day is pulled down from the date or from the list (RF-31).
+// At the right of the title, the one fixed icon sorts the list of the page (RF-65).
 
 import { useRouter, type Href } from "expo-router";
 import { useEffect, useRef } from "react";
@@ -35,6 +36,7 @@ import {
 } from "@/shared/horizon-request";
 import { HabitsPage, LongTermPage, WeeklyPage } from "@/ui/horizon-pages";
 import { HorizonPager, HorizonTitles, useHorizons } from "@/ui/horizons";
+import { ListOrderButtons } from "@/ui/list-order-button";
 import { LongTermGoalOptionsSheet } from "@/ui/long-term-goal-options-sheet";
 import { Sheet, SheetOption, useOpenSheetGesture, useSheet } from "@/ui/sheet";
 import { SyncWarning } from "@/ui/sync-status";
@@ -204,6 +206,20 @@ export default function Today() {
               },
             }}
           />
+          <ListOrderButtons
+            horizons={horizons}
+            orders={{
+              habits: { order: day.listOrder, onPress: day.cycleListOrder },
+              weekly: {
+                order: weekPage.listOrder,
+                onPress: weekPage.cycleListOrder,
+              },
+              longTerm: {
+                order: longTermPage.listOrder,
+                onPress: longTermPage.cycleListOrder,
+              },
+            }}
+          />
         </View>
       </GestureDetector>
 
@@ -318,8 +334,11 @@ export default function Today() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
+  // The title on the left and the icon of the order on the right, both centered on the line.
   dateArea: {
-    alignItems: "flex-start",
+    alignItems: "center",
+    flexDirection: "row",
+    gap: spacing.md,
     paddingBottom: spacing.md,
     paddingHorizontal: spacing.md + spacing.md,
   },
