@@ -3,7 +3,7 @@
 
 import type { LocalDate } from "./dates";
 import { canRecordOn } from "./entries";
-import type { Habit } from "./habits";
+import { canArchiveHabit, canEditHabit, type Habit } from "./habits";
 import {
   canEditLongTermGoal,
   canRecordLongTermGoal,
@@ -20,7 +20,9 @@ export type HabitOption =
  * - What was recorded can be corrected on past days and today, also in an archived habit
  *   (RF-10, RF-19), but not on future days (RF-20). Only quantitative and limit habits need
  *   options for it: a boolean one is unmarked with a tap.
- * - An archived habit can no longer be edited or archived (RF-10).
+ * - An archived habit can no longer be edited or archived (RF-10), and neither can a one-off
+ *   habit whose day has passed be edited (RF-08).
+ * - Only a recurring habit can be archived: a one-off one ends with its day (RF-10).
  * - Any habit can be deleted from any day (RF-11).
  */
 export function habitOptions(
@@ -32,7 +34,8 @@ export function habitOptions(
   if (habit.type !== "boolean" && canRecordOn(date, today)) {
     options.push("decrement", "exact_amount");
   }
-  if (habit.archivedOn === null) options.push("edit", "archive");
+  if (canEditHabit(habit, today)) options.push("edit");
+  if (canArchiveHabit(habit)) options.push("archive");
   options.push("delete");
   return options;
 }

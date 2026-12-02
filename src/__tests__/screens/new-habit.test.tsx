@@ -55,6 +55,45 @@ describe("new habit", () => {
     expect(await screen.findByText("Meditar")).toBeTruthy();
   });
 
+  test("creates a one-off habit, which hides the days and says which one it is (RF-06)", async () => {
+    await openForm();
+
+    await fireEvent.changeText(
+      screen.getByLabelText("Nombre"),
+      "Hacer la compra",
+    );
+    await fireEvent(
+      screen.getByLabelText("Repetir cada semana"),
+      "valueChange",
+      false,
+    );
+    expect(screen.queryByLabelText("domingo")).toBeNull();
+    expect(screen.getByText("Solo hoy")).toBeTruthy();
+    await save();
+
+    expect(await screen.findByText("Hacer la compra")).toBeTruthy();
+    expect(await listHabits(db)).toEqual([
+      expect.objectContaining({ recurring: false, createdOn: "2026-11-12" }),
+    ]);
+    // 2026-11-12 is a Thursday.
+    expect(await listHabitVersions(db)).toEqual([
+      expect.objectContaining({ scheduledDays: scheduledDaysFrom([3]) }),
+    ]);
+  });
+
+  test("a recurring habit shows the days again, as they were", async () => {
+    await openForm();
+
+    await fireEvent.press(screen.getByLabelText("domingo"));
+    const repeat = screen.getByLabelText("Repetir cada semana");
+    await fireEvent(repeat, "valueChange", false);
+    await fireEvent(repeat, "valueChange", true);
+
+    expect(screen.queryByText("Solo hoy")).toBeNull();
+    expect(screen.getByLabelText("domingo")).not.toBeChecked();
+    expect(screen.getByLabelText("lunes")).toBeChecked();
+  });
+
   test("saves the time of the picker left open (RF-22)", async () => {
     await openForm();
 

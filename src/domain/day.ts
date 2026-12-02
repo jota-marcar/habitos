@@ -86,10 +86,12 @@ export function progressOf(
   return value / version.target;
 }
 
-// An archived habit stops appearing after the day it was archived. On that day it only appears
-// if it has an entry, so that no history is hidden. An entry brought back to 0 counts: if
-// unmarking it hid the habit, it could not be marked again (RF-10).
+// A one-off habit is retired after its day (RF-06). An archived habit stops appearing after the
+// day it was archived. On that day it only appears if it has an entry, so that no history is
+// hidden. An entry brought back to 0 counts: if unmarking it hid the habit, it could not be
+// marked again (RF-10).
 function isRetiredOn(habit: Habit, date: LocalDate, hasEntry: boolean) {
+  if (!habit.recurring && date > habit.createdOn) return true;
   if (habit.archivedOn === null || date < habit.archivedOn) return false;
   return date > habit.archivedOn || !hasEntry;
 }
@@ -123,7 +125,7 @@ export function nextStartAfter(
 
 /**
  * The habits shown on `date`, in the order of `habits`: those created on or before that day,
- * not retired by archiving, and scheduled for that weekday in the version in force then or
+ * not retired by archiving or by being one-off, and scheduled for that weekday in the version in force then or
  * with an entry that day, so that changing the scheduled days hides nothing already recorded
  * (RF-09, RF-12, RF-17). It works the same for past, present and future days; `today` only
  * tells whether the day of a limit habit is over (RF-64).

@@ -47,6 +47,7 @@ function cloudHabit(id: string, overrides: Partial<PulledRow> = {}): PulledRow {
     color: null,
     created_on: "2026-11-01",
     archived_on: null,
+    recurring: true,
     deleted: false,
     updated_at: T1,
     ...overrides,
@@ -104,6 +105,7 @@ describe("pendingRows", () => {
         color: "teal",
         created_on: "2026-11-01",
         archived_on: null,
+        recurring: true,
         deleted: false,
       },
     ]);

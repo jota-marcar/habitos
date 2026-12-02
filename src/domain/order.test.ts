@@ -145,6 +145,7 @@ function dayHabit(
       ...label,
       createdOn: localDate("2026-11-01"),
       archivedOn: null,
+      recurring: true,
     },
     version: {
       id: `${id}-v1`,

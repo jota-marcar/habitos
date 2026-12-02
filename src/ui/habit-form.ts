@@ -21,6 +21,7 @@ import {
   type ReminderError,
 } from "@/domain/reminders";
 import type { Result } from "@/domain/result";
+import { formatDayTitle, formatFullDate } from "@/shared/format";
 import type { LocalTime } from "@/domain/times";
 
 import {
@@ -34,6 +35,8 @@ export interface HabitFormValues extends AmountValues {
   readonly name: string;
   readonly color: TrackedColor | null;
   readonly scheduledDays: number;
+  /** Whether the habit repeats every week; once created, it cannot change (RF-06). */
+  readonly recurring: boolean;
   readonly reminderTimes: readonly LocalTime[];
 }
 
@@ -42,6 +45,8 @@ export const EMPTY_HABIT_FORM: HabitFormValues = {
   name: "",
   color: null,
   scheduledDays: DEFAULT_SCHEDULED_DAYS,
+  // On by default: a habit left like this comes back into view instead of going away (RF-06).
+  recurring: true,
   reminderTimes: [],
 };
 
@@ -68,6 +73,7 @@ export function buildHabit(
       name: values.name,
       type: values.type,
       color: values.color,
+      recurring: values.recurring,
       config: {
         scheduledDays: values.scheduledDays,
         ...amountsOf(values.type, values),
@@ -119,6 +125,7 @@ export function habitFormOf(
     name: habit.name,
     color: habit.color,
     scheduledDays: version.scheduledDays,
+    recurring: habit.recurring,
     reminderTimes: reminders.map((reminder) => reminder.time).sort(),
   };
 }
@@ -130,7 +137,7 @@ type HabitChangesResult =
 /**
  * Builds the changes to a habit from the form (RF-08). The name and the color change in the
  * whole history; the configuration, from today onwards or from the day the habit starts
- * (RF-09); and the type stays as it was, whatever the form says (RF-06). Only the reminders
+ * (RF-09); and the type and the repetition stay as they were, whatever the form says (RF-06). Only the reminders
  * whose time was added or removed change.
  */
 export function buildHabitChanges(
@@ -219,4 +226,24 @@ export function withPickedTime(
   if (picked === null) return values;
   const result = addReminderTime(values.reminderTimes, picked);
   return result.ok ? { ...values, reminderTimes: result.value } : values;
+}
+
+/**
+ * The discreet line above the form of a new recurring habit that starts on a future day (RF-06):
+ * "Empieza el 20 de noviembre de 2026". Null if it starts today, or if it is one-off: then the
+ * day is in `oneOffNote`.
+ */
+export function startNote(
+  recurring: boolean,
+  startsOn: LocalDate,
+  today: LocalDate,
+): string | null {
+  if (!recurring || startsOn === today) return null;
+  return `Empieza el ${formatFullDate(startsOn)}`;
+}
+
+/** The discreet line that says the day of a one-off habit (RF-06): "Solo hoy", "Solo el sábado, 5 dic". */
+export function oneOffNote(day: LocalDate, today: LocalDate): string {
+  if (day === today) return "Solo hoy";
+  return `Solo el ${formatDayTitle(day, today).toLowerCase()}`;
 }

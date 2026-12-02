@@ -53,6 +53,14 @@ describe("saveHabit and listHabits", () => {
     expect((await listHabits(db)).map((h) => h.id)).toEqual(["b", "c", "a"]);
   });
 
+  test("a one-off habit is read back as one-off (RF-06)", async () => {
+    const shopping = habit("shopping", { recurring: false });
+
+    await saveHabit(db, shopping);
+
+    expect(await listHabits(db)).toEqual([shopping]);
+  });
+
   test("a habit without a color is read back without it", async () => {
     await saveHabit(db, habit("read"));
 

@@ -2,6 +2,8 @@ import { localDate } from "./dates";
 import {
   DEFAULT_SCHEDULED_DAYS,
   archiveHabit,
+  canArchiveHabit,
+  canEditHabit,
   changeConfig,
   changesApplyFrom,
   createHabit,
@@ -44,12 +46,14 @@ const meditate: NewHabit = {
   name: "Meditar",
   type: "boolean",
   color: null,
+  recurring: true,
   config: booleanConfig,
 };
 const water: NewHabit = {
   name: "Beber agua",
   type: "quantitative",
   color: null,
+  recurring: true,
   config: waterConfig,
 };
 
@@ -124,6 +128,7 @@ describe("createHabit", () => {
         color: null,
         createdOn: today,
         archivedOn: null,
+        recurring: true,
       },
       version: {
         ...booleanConfig,
@@ -252,6 +257,32 @@ describe("createHabit", () => {
     ]);
   });
 
+  describe("a one-off habit (RF-06)", () => {
+    const shopping: NewHabit = { ...meditate, recurring: false };
+
+    test("is not recurring", () => {
+      expect(created(shopping).habit.recurring).toBe(false);
+    });
+
+    test("is due on the weekday of its day only, whatever the days it is given", () => {
+      const wednesday = scheduledDaysFrom([2]);
+      expect(created(shopping).version.scheduledDays).toBe(wednesday);
+      expect(
+        created({
+          ...shopping,
+          config: { ...booleanConfig, scheduledDays: NO_DAYS },
+        }).version.scheduledDays,
+      ).toBe(wednesday);
+    });
+
+    test("is due on the weekday of the day it starts", () => {
+      const result = createHabit(shopping, ids, localDate("2026-11-01"));
+      expect(result.ok && result.value.version.scheduledDays).toBe(
+        scheduledDaysFrom([6]),
+      );
+    });
+  });
+
   test("reports every error at once", () => {
     const config = {
       scheduledDays: NO_DAYS,
@@ -260,7 +291,13 @@ describe("createHabit", () => {
       increment: 0,
     };
     expect(
-      errorsOf({ name: "", type: "quantitative", color: null, config }),
+      errorsOf({
+        name: "",
+        type: "quantitative",
+        color: null,
+        recurring: true,
+        config,
+      }),
     ).toEqual([
       "name_empty",
       "scheduled_days_empty",
@@ -311,6 +348,7 @@ describe("recolorHabit", () => {
     color: "teal",
     createdOn: today,
     archivedOn: null,
+    recurring: true,
   };
 
   test("changes the color and nothing else", () => {
@@ -332,6 +370,41 @@ describe("archiveHabit", () => {
   test("keeps the original date if it was already archived", () => {
     const archived = archiveHabit(habit, today);
     expect(archiveHabit(archived, localDate("2026-11-05"))).toBe(archived);
+  });
+
+  test("leaves a one-off habit as it is: it ends with its day", () => {
+    const oneOff = { ...habit, recurring: false };
+    expect(archiveHabit(oneOff, today)).toBe(oneOff);
+  });
+});
+
+describe("canArchiveHabit", () => {
+  const { habit } = created(meditate);
+
+  test("a recurring habit can be archived, once (RF-10)", () => {
+    expect(canArchiveHabit(habit)).toBe(true);
+    expect(canArchiveHabit(archiveHabit(habit, today))).toBe(false);
+  });
+
+  test("a one-off habit cannot be archived", () => {
+    expect(canArchiveHabit({ ...habit, recurring: false })).toBe(false);
+  });
+});
+
+describe("canEditHabit", () => {
+  const { habit } = created(meditate);
+  const tomorrow = localDate("2026-10-29");
+
+  test("a recurring habit can be edited until it is archived (RF-08)", () => {
+    expect(canEditHabit(habit, tomorrow)).toBe(true);
+    expect(canEditHabit(archiveHabit(habit, today), today)).toBe(false);
+  });
+
+  test("a one-off habit can be edited until its day has passed", () => {
+    const oneOff = { ...habit, recurring: false };
+    expect(canEditHabit(oneOff, today)).toBe(true);
+    expect(canEditHabit(oneOff, localDate("2026-10-27"))).toBe(true);
+    expect(canEditHabit(oneOff, tomorrow)).toBe(false);
   });
 });
 
@@ -374,6 +447,7 @@ describe("changeConfig", () => {
     color: null,
     createdOn,
     archivedOn: null,
+    recurring: true,
   };
   const first: HabitVersion = {
     ...waterConfig,
@@ -445,6 +519,23 @@ describe("changeConfig", () => {
     ]);
   });
 
+  test("keeps the day of a one-off habit, whatever the days it is given (RF-06)", () => {
+    const oneOff: Habit = { ...habit, createdOn: today, recurring: false };
+    const own: HabitVersion = {
+      ...first,
+      effectiveFrom: today,
+      scheduledDays: scheduledDaysFrom([2]),
+    };
+    const result = changeConfig(
+      oneOff,
+      [own],
+      { ...newTarget, scheduledDays: EVERY_DAY },
+      "v2",
+      today,
+    );
+    expect(result).toEqual({ ok: true, value: [{ ...own, target: 3 }] });
+  });
+
   describe("a habit that has not started yet", () => {
     const start = localDate("2026-11-02");
     const planned: Habit = { ...habit, createdOn: start };
@@ -484,6 +575,7 @@ describe("changesApplyFrom", () => {
     color: null,
     createdOn: localDate("2026-10-01"),
     archivedOn: null,
+    recurring: true,
   };
 
   test("the changes to a habit that has started apply from today (RF-09)", () => {

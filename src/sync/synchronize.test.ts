@@ -414,6 +414,7 @@ describe("synchronize", () => {
         color: null,
         created_on: DAY,
         archived_on: null,
+        recurring: true,
         deleted: false,
         updated_at,
       },

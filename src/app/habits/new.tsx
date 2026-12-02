@@ -1,5 +1,6 @@
 // The form to create a habit (RF-06), presented as a modal. It is told the day on screen when it
-// was opened: a habit created from a future day starts that day, and the form says so.
+// was opened: a habit created from a future day starts that day, and the form says so. A one-off
+// habit is due that day only.
 
 import { useLocalSearchParams } from "expo-router";
 
@@ -9,7 +10,6 @@ import { startOfNewHabit } from "@/domain/habits";
 import { newId, today } from "@/shared/clock";
 import { useDatabase } from "@/ui/database";
 import { showDayOnReturn } from "@/ui/day-on-return";
-import { formatFullDate } from "@/shared/format";
 import {
   EMPTY_HABIT_FORM,
   buildHabit,
@@ -21,7 +21,6 @@ export default function NewHabit() {
   const { day } = useLocalSearchParams<{ day?: string }>();
   const db = useDatabase();
   const shown = (day === undefined ? null : parseLocalDate(day)) ?? today();
-  const start = startOfNewHabit(shown, today());
 
   const create = async (values: HabitFormValues) => {
     // The start is computed again: the form may have stayed open past midnight.
@@ -37,9 +36,7 @@ export default function NewHabit() {
   return (
     <HabitFormScreen
       initialValues={EMPTY_HABIT_FORM}
-      note={
-        start === today() ? undefined : `Empieza el ${formatFullDate(start)}`
-      }
+      startsOn={startOfNewHabit(shown, today())}
       onSubmit={create}
     />
   );

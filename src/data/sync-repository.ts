@@ -60,6 +60,7 @@ const COLUMNS: Record<SyncTable, readonly string[]> = {
     "color",
     "created_on",
     "archived_on",
+    "recurring",
     "deleted",
   ],
   habit_versions: [
