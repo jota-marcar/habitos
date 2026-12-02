@@ -290,8 +290,11 @@ describe("edit habit (RF-08)", () => {
     );
     await renderApp("/habits/walk/edit");
     await screen.findByDisplayValue("Pasear");
-    expect(screen.getByLabelText("Turquesa")).toBeChecked();
+    const colorButton = screen.getByRole("button", { name: "Color" });
+    expect(colorButton).toHaveAccessibilityValue({ text: "Turquesa" });
 
+    await fireEvent.press(colorButton);
+    expect(screen.getByLabelText("Turquesa")).toBeChecked();
     await fireEvent.press(screen.getByLabelText("Rosa"));
     await pressHeaderButton("Guardar");
 

@@ -81,14 +81,41 @@ describe("new habit", () => {
     expect(await listReminders(db)).toEqual([]);
   });
 
+  test("opens the colors from a button next to the name and closes them (RF-06)", async () => {
+    await openForm();
+
+    const colorButton = screen.getByRole("button", { name: "Color" });
+    expect(colorButton).toHaveAccessibilityValue({ text: "Ninguno" });
+    expect(colorButton).toBeCollapsed();
+    expect(screen.queryByLabelText("Azul")).toBeNull();
+
+    await fireEvent.press(colorButton);
+    expect(colorButton).toBeExpanded();
+    expect(screen.getByLabelText("Azul")).not.toBeChecked();
+
+    await fireEvent.press(colorButton);
+    expect(colorButton).toBeCollapsed();
+    expect(screen.queryByLabelText("Azul")).toBeNull();
+    expect(colorButton).toHaveAccessibilityValue({ text: "Ninguno" });
+  });
+
   test("gives the habit the color chosen last (RF-06)", async () => {
     await openForm();
 
     await fireEvent.changeText(screen.getByLabelText("Nombre"), "Meditar");
     expect(screen.getAllByRole("checkbox", { checked: true })).toHaveLength(7);
+    const colorButton = screen.getByRole("button", { name: "Color" });
+    await fireEvent.press(colorButton);
     await fireEvent.press(screen.getByLabelText("Azul"));
+    // Choosing a color closes them, and the button shows it.
+    expect(screen.queryByLabelText("Azul")).toBeNull();
+    expect(colorButton).toHaveAccessibilityValue({ text: "Azul" });
+
+    await fireEvent.press(colorButton);
     expect(screen.getByLabelText("Azul")).toBeChecked();
     await fireEvent.press(screen.getByLabelText("Verde"));
+    expect(colorButton).toHaveAccessibilityValue({ text: "Verde" });
+    await fireEvent.press(colorButton);
     expect(screen.getByLabelText("Azul")).not.toBeChecked();
     expect(screen.getByLabelText("Verde")).toBeChecked();
     await save();
@@ -108,9 +135,12 @@ describe("new habit", () => {
     await openForm();
 
     await fireEvent.changeText(screen.getByLabelText("Nombre"), "Meditar");
+    const colorButton = screen.getByRole("button", { name: "Color" });
+    await fireEvent.press(colorButton);
     await fireEvent.press(screen.getByLabelText("Azul"));
+    await fireEvent.press(colorButton);
     await fireEvent.press(screen.getByLabelText("Azul"));
-    expect(screen.getByLabelText("Azul")).not.toBeChecked();
+    expect(colorButton).toHaveAccessibilityValue({ text: "Ninguno" });
     await save();
 
     await waitFor(() => expect(screen).toHavePathname("/"));

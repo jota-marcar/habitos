@@ -141,7 +141,7 @@ La aplicación tiene una sola pantalla principal, con una página por horizonte:
   | Incremento | Solo cuantitativo o de límite | Número mayor que 0 y hasta 999.999, con 2 decimales como máximo. Por defecto, 1. |
   | Días programados | Sí | Al menos un día. Por defecto, todos. |
   | Recordatorios | No | Cero o más horas del día (ver 3.6). Un hábito de límite no tiene (RF-22). |
-  | Color | No | Uno de una paleta de 12 colores, o ninguno. Por defecto, ninguno. Tocar el color elegido lo quita. |
+  | Color | No | Uno de una paleta de 12 colores, o ninguno. Por defecto, ninguno. Se elige con un botón redondo a la derecha del nombre, que muestra el color elegido (o un degradado de la paleta si no hay ninguno) y despliega la paleta debajo; al tocar un color, la paleta se pliega. Tocar el color elegido lo quita. |
 
   El hábito empieza el día que se está viendo al crearlo si es un día futuro, para poder planificar hábitos que empiecen un día concreto; el formulario lo indica con una línea discreta: "Empieza el 20 de noviembre de 2026". Creado desde el día actual o desde un día pasado, empieza el día actual. Si se creó desde un día pasado, al guardarlo la pantalla pasa al día actual, para que se vea el hábito recién creado. No aparece en los días anteriores a su inicio.
 
