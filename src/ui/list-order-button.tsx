@@ -16,6 +16,12 @@ import type { HorizonsState } from "./horizons";
 import { spacing, useColors } from "./theme";
 
 const ICON_SIZE = 20;
+const HIT_SLOP = {
+  top: spacing.md,
+  bottom: spacing.md,
+  left: spacing.md,
+  right: spacing.md,
+};
 
 interface OrderIcon {
   readonly icon: SFSymbol;
@@ -101,7 +107,8 @@ function FadingOrderButton({
         accessibilityRole="button"
         accessibilityLabel={label}
         accessibilityHint="Cambia el orden de la lista"
-        hitSlop={spacing.md}
+        // Less on the left, where the title is, so that the two never share a touch.
+        hitSlop={{ ...HIT_SLOP, left: spacing.sm }}
         onPress={onPress}
         style={({ pressed }) => [styles.button, pressed && styles.pressed]}
       >
