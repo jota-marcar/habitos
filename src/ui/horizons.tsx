@@ -34,7 +34,7 @@ import { fontSize, radius, spacing, useColors } from "./theme";
 
 const LAST_PAGE = HORIZONS.length - 1;
 
-interface HorizonsState {
+export interface HorizonsState {
   /** The page that takes up most of the screen. */
   readonly horizon: Horizon;
   /** Where the carousel is, in pages: 0.5 is halfway between the first and the second. */
@@ -223,7 +223,7 @@ export function HorizonPager({
 const styles = StyleSheet.create({
   // The area is as wide as the screen, so that a long title fits over a short one, and each
   // title only as wide as its text, which is what can be touched.
-  titles: { alignSelf: "stretch" },
+  titles: { flex: 1 },
   fadingTitle: { alignSelf: "flex-start" },
   overlaidTitle: { left: 0, position: "absolute", top: 0 },
   titleRow: { alignItems: "baseline", flexDirection: "row", gap: spacing.sm },

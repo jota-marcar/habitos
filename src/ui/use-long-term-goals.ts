@@ -12,6 +12,7 @@ import {
   saveLongTermGoalEntry,
 } from "@/data/long-term-goals-repository";
 import type { LocalDate } from "@/domain/dates";
+import type { ListOrder } from "@/domain/list-order";
 import {
   canEditLongTermGoal,
   longTermGoalsForDay,
@@ -28,6 +29,10 @@ export interface LongTermGoalsPage {
   readonly goals: DayGroups<DayLongTermGoal> | null;
   /** Whether any goal is still in force, on this day or not: one that has not ended. */
   readonly hasAnyGoal: boolean;
+  /** How the goals are sorted within each group (RF-65). */
+  readonly listOrder: ListOrder;
+  /** Goes to the next order and sorts the goals in it at once (RF-65). */
+  readonly cycleListOrder: () => void;
   /** Marks or unmarks a yes-or-no goal, or adds the increment to one with an amount (RF-59). */
   readonly record: (goalId: string) => Promise<void>;
   /** Subtracts the increment from a goal with an amount (RF-60). */
@@ -66,8 +71,8 @@ export function useLongTermGoals(day: LocalDate): LongTermGoalsPage {
           // Like the habits and the weekly goals, a goal counts while it can be edited: until
           // its deadline has passed.
           hasAny: allGoals.some((g) => canEditLongTermGoal(g, currentDay)),
-          group: () => groupGoals(dayGoals),
-          settle: (order) => settleGoals(dayGoals, order),
+          group: (listOrder) => groupGoals(dayGoals, listOrder),
+          settle: (order, listOrder) => settleGoals(dayGoals, order, listOrder),
           save: async ({ goal }, value) => {
             const existing = entries.find((e) => e.longTermGoalId === goal.id);
             await saveLongTermGoalEntry(db, {
@@ -81,7 +86,7 @@ export function useLongTermGoals(day: LocalDate): LongTermGoalsPage {
     }),
     [db],
   );
-  const page = useTrackedPage(source, day);
+  const page = useTrackedPage("longTerm", source, day);
   const { show, change } = page;
 
   // Showing a day groups its goals: when it changes and when the screen gains focus, which
@@ -96,6 +101,8 @@ export function useLongTermGoals(day: LocalDate): LongTermGoalsPage {
   return {
     goals: page.items,
     hasAnyGoal: page.hasAny,
+    listOrder: page.listOrder,
+    cycleListOrder: page.cycleListOrder,
     record: page.record,
     decrement: page.decrement,
     setAmount: page.setAmount,
