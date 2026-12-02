@@ -1,6 +1,6 @@
 # ADR-0029: Límites en los objetivos semanales y las metas, con el mismo tipo que los hábitos
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado
 - **Fecha:** 2026-12-02
 
 ## Contexto
