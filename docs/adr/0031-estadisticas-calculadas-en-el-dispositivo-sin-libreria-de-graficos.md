@@ -1,6 +1,6 @@
 # ADR-0031: Estadísticas calculadas en el dispositivo sin librería de gráficos
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado
 - **Fecha:** 2026-12-02
 
 ## Contexto
