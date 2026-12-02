@@ -17,7 +17,11 @@ La `0.5.0` llegó a los probadores el 2026-12-02 como actualización del binario
 
 ## Qué viene después
 
-1. **Límites en los objetivos semanales y las metas** ([ADR-0029](adr/0029-limites-en-los-objetivos-semanales-y-las-metas-con-el-mismo-tipo-que-los-habitos.md)): hechos en `main` y publicados en Hábitos Dev el 2026-12-02, pendientes de probar allí. Salen por OTA, sin build. Antes de publicarlos en producción hay que aplicar en `habitos` la migración `20261202120000_limit_goals` y preparar la versión nueva con `node scripts/bump-version.mjs`. La OTA lleva una migración local que vuelve a crear `weekly_goals` y `long_term_goals`, así que no se puede deshacer.
+1. **Versión `0.6.0`, por OTA, con los límites en los objetivos semanales y las metas** ([ADR-0029](adr/0029-limites-en-los-objetivos-semanales-y-las-metas-con-el-mismo-tipo-que-los-habitos.md), PR [#144](https://github.com/jota-marcar/habitos/pull/144)), el botón de color junto al nombre ([#141](https://github.com/jota-marcar/habitos/pull/141)), la línea sobre el grupo de cumplidos ([#142](https://github.com/jota-marcar/habitos/pull/142)) y el orden de la lista por color o alfabético ([#143](https://github.com/jota-marcar/habitos/pull/143)). Desde `v0.5.0` no cambian `app.json`, `app.config.ts`, `package.json` ni `.gitignore`, así que no hace falta un build. Lleva una migración local que vuelve a crear `weekly_goals` y `long_term_goals`, así que la actualización **no se podrá deshacer**: cualquier fallo se corrige publicando otra hacia delante ([despliegue.md](despliegue.md#actualizaciones-con-una-migración-local)).
+   1. **En curso:** preparar la versión (`node scripts/bump-version.mjs`).
+   2. Probarla en Hábitos Dev desde `main`: la migración local sobre los datos de la `0.5.0`, los límites en los objetivos y las metas, también su sincronización.
+   3. Aplicar `20261202120000_limit_goals` en `habitos`, la de producción, y comprobarlo con `supabase migration list`.
+   4. Publicarla en producción con `npm run update:prod`, que lanza el usuario.
 2. **Cambios generales en la aplicación:** por definir y debatir con el usuario.
 3. **Estadísticas** ([IDEA-06](ideas.md#idea-06-estadísticas)): por debatir. Si no necesitan una librería nativa de gráficos, pueden salir por OTA; si la necesitan, hace falta un build.
 4. **Ideas por debatir:** las propuestas sin decidir están en [ideas.md](ideas.md), que se revisa a medida que avanza el desarrollo.
