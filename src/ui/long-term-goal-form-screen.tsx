@@ -31,7 +31,6 @@ import { useDatabase } from "./database";
 import {
   AmountsSection,
   GOAL_TYPE_OPTIONS,
-  ColorSection,
   NameSection,
   messagesByField,
 } from "./form-sections";
@@ -128,14 +127,11 @@ export function LongTermGoalFormScreen({
       <NameSection
         title="Meta"
         error={messages.name}
-        value={values.name}
+        name={values.name}
+        color={values.color}
         autoFocus={!editing}
-        onChange={(name) => update({ name })}
-      />
-
-      <ColorSection
-        value={values.color}
-        onChange={(color) => update({ color })}
+        onNameChange={(name) => update({ name })}
+        onColorChange={(color) => update({ color })}
       />
 
       <AmountsSection

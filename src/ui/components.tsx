@@ -278,11 +278,51 @@ export function ColorSwatch({
   );
 }
 
+/**
+ * A round button that opens and closes the colors to choose from. It shows the chosen color,
+ * so that it is seen without opening them, or `noColor` (a gradient) if there is none.
+ */
+export function ColorButton({
+  color,
+  noColor,
+  colorName,
+  expanded,
+  onPress,
+}: {
+  color: string | null;
+  noColor: string;
+  colorName: string;
+  expanded: boolean;
+  onPress: () => void;
+}) {
+  const colors = useColors();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Color"
+      accessibilityValue={{ text: colorName }}
+      accessibilityState={{ expanded }}
+      // As small as the color in a swatch, so that the row is not taller, but as easy to touch.
+      hitSlop={SWATCH_INSET}
+      onPress={onPress}
+      style={[
+        styles.swatchColor,
+        color === null
+          ? // The plain background, in case the gradient is not drawn, so the button is not lost.
+            { backgroundColor: colors.border, backgroundImage: noColor }
+          : { backgroundColor: color },
+      ]}
+    />
+  );
+}
+
 // Wide enough for an amount or a unit such as "páginas"; longer text scrolls inside.
 const FIELD_BOX_WIDTH = 120;
 
 const SWATCH_SIZE = 44;
 const SWATCH_COLOR_SIZE = 30;
+/** How far the color of a swatch is from its edge, to line up other colors with it. */
+export const SWATCH_INSET = (SWATCH_SIZE - SWATCH_COLOR_SIZE) / 2;
 
 const styles = StyleSheet.create({
   pressed: { opacity: 0.6 },
