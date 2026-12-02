@@ -139,12 +139,14 @@ function Separator() {
 }
 
 // The line over the done group, across the whole row, so that it reads apart from the lines
-// between the rows when the groups meet (RF-12).
+// between the rows when the groups meet (RF-12). It is a view of its own, and not part of the
+// first done row, so that it stays at the edge of the group while a row slides past it.
 function GroupLine({ testID }: { testID: string }) {
   const colors = useColors();
   return (
-    <View
+    <Animated.View
       testID={testID}
+      layout={MOVE}
       style={[styles.groupLine, { backgroundColor: colors.border }]}
     />
   );
@@ -177,21 +179,14 @@ export function TrackedList<T>({
     (entry) => itemOf(entry).color !== null,
   );
 
-  // A row with the line that separates it from the one above. The first done row carries the
-  // line over its group, if there are pending rows above it, and the first pending row carries
-  // none. The two groups are in the same container, so that a row that changes group keeps its
-  // view and slides from one place to the other, with its line.
-  const renderRow = (entry: T, index: number, group: "pending" | "done") => {
+  // A row with the line that separates it from the one above, unless it is the first of its
+  // group. The two groups are in the same container, so that a row that changes group keeps
+  // its view and slides from one place to the other.
+  const renderRow = (entry: T, index: number) => {
     const item = itemOf(entry);
-    const groupLine =
-      group === "done" && index === 0 && groups.pending.length > 0;
     return (
       <Animated.View key={item.id} layout={MOVE}>
-        {groupLine ? (
-          <GroupLine testID={`${testID}-group-line`} />
-        ) : index === 0 ? null : (
-          <Separator />
-        )}
+        {index === 0 ? null : <Separator />}
         <TrackedRow
           item={item}
           rowPrefix={rowPrefix}
@@ -219,11 +214,13 @@ export function TrackedList<T>({
       {/* A single list: with one per group, a row that changes group would be a new view,
           which appears in its place instead of sliding there. */}
       {[
-        ...groups.pending.map((entry, index) =>
-          renderRow(entry, index, "pending"),
-        ),
+        ...groups.pending.map(renderRow),
         <View key="gap" testID={`${testID}-gap`} style={styles.groupGap} />,
-        ...groups.done.map((entry, index) => renderRow(entry, index, "done")),
+        // Only with something above to separate the done group from.
+        groups.pending.length > 0 && groups.done.length > 0 ? (
+          <GroupLine key="group-line" testID={`${testID}-group-line`} />
+        ) : null,
+        ...groups.done.map(renderRow),
       ]}
     </ScrollView>
   );
