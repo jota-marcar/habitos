@@ -11,7 +11,9 @@ import {
   View,
   type TextInputProps,
 } from "react-native";
+import Animated from "react-native-reanimated";
 
+import { Fade, MOVE } from "./motion";
 import { fontSize, radius, spacing, useColors } from "./theme";
 
 /**
@@ -86,7 +88,11 @@ export function Button({
   );
 }
 
-/** A titled group of controls, like the sections of an iOS form. */
+/**
+ * A titled group of controls, like the sections of an iOS form. When what it holds changes, its
+ * box grows or shrinks smoothly and hides what does not fit yet, and the sections below slide
+ * with it (ADR-0032): what appears or disappears inside goes in a `Fade`.
+ */
 export function Section({
   title,
   error,
@@ -98,17 +104,22 @@ export function Section({
 }) {
   const colors = useColors();
   return (
-    <View style={styles.section}>
+    <Animated.View style={styles.section} layout={MOVE}>
       <Text style={[styles.sectionTitle, { color: colors.textSecondary }]}>
         {title.toUpperCase()}
       </Text>
-      <View style={[styles.sectionBody, { backgroundColor: colors.surface }]}>
+      <Animated.View
+        style={[styles.sectionBody, { backgroundColor: colors.surface }]}
+        layout={MOVE}
+      >
         {children}
-      </View>
+      </Animated.View>
       {error ? (
-        <Text style={[styles.error, { color: colors.danger }]}>{error}</Text>
+        <Fade>
+          <Text style={[styles.error, { color: colors.danger }]}>{error}</Text>
+        </Fade>
       ) : null}
-    </View>
+    </Animated.View>
   );
 }
 
@@ -359,6 +370,8 @@ const styles = StyleSheet.create({
   sectionBody: {
     borderRadius: radius.md,
     gap: spacing.md,
+    // While it grows, what has just appeared at its end is not drawn outside it.
+    overflow: "hidden",
     padding: spacing.md,
   },
   error: { fontSize: fontSize.caption, paddingHorizontal: spacing.md },

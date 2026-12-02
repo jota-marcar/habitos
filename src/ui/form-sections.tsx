@@ -1,13 +1,8 @@
 // The sections shared by the forms of a habit (RF-06), a weekly goal (RF-42) and a long-term
 // goal (RF-55): the name with its color, and the type with its amounts.
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Keyboard, StyleSheet, View } from "react-native";
-import Animated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from "react-native-reanimated";
 
 import { fitsMaxAmount } from "@/domain/amounts";
 import { type HabitError } from "@/domain/habits";
@@ -32,6 +27,7 @@ import { TRACKED_COLOR_NAMES } from "@/shared/format";
 import type { AmountValues } from "./amounts-form";
 import { fieldOf, type HabitFormField } from "./habit-form";
 import { HABIT_ERROR_MESSAGES } from "./messages";
+import { Fade } from "./motion";
 import { spacing, useColors } from "./theme";
 
 /** The types of a habit, a weekly goal or a long-term goal (RF-06, RF-42, RF-55). */
@@ -85,49 +81,46 @@ export function NameSection({
 
   return (
     <Section title={title} error={error}>
-      <View>
-        <View style={styles.nameRow}>
-          <View style={styles.name}>
-            <Field
-              label="Nombre"
-              labelHidden
-              placeholder="Nombre"
-              value={name}
-              // Not `maxLength`: it counts an emoji as two characters, and the rule as one.
-              onChangeText={(text) =>
-                onNameChange(limitedText(text, MAX_NAME_LENGTH))
-              }
-              autoFocus={autoFocus}
-              // Typing again, the colors would stay open under the keyboard.
-              onFocus={() => setPaletteOpen(false)}
-              returnKeyType="done"
-            />
-          </View>
-          <View style={styles.colorButton}>
-            <ColorButton
-              color={color === null ? null : colors.tracked[color]}
-              noColor={paletteGradient(colors.tracked)}
-              colorName={
-                color === null ? "Ninguno" : TRACKED_COLOR_NAMES[color]
-              }
-              expanded={paletteOpen}
-              onPress={() => {
-                // The keyboard would cover the colors.
-                if (!paletteOpen) Keyboard.dismiss();
-                setPaletteOpen(!paletteOpen);
-              }}
-            />
-          </View>
+      <View style={styles.nameRow}>
+        <View style={styles.name}>
+          <Field
+            label="Nombre"
+            labelHidden
+            placeholder="Nombre"
+            value={name}
+            // Not `maxLength`: it counts an emoji as two characters, and the rule as one.
+            onChangeText={(text) =>
+              onNameChange(limitedText(text, MAX_NAME_LENGTH))
+            }
+            autoFocus={autoFocus}
+            // Typing again, the colors would stay open under the keyboard.
+            onFocus={() => setPaletteOpen(false)}
+            returnKeyType="done"
+          />
         </View>
+        <View style={styles.colorButton}>
+          <ColorButton
+            color={color === null ? null : colors.tracked[color]}
+            noColor={paletteGradient(colors.tracked)}
+            colorName={color === null ? "Ninguno" : TRACKED_COLOR_NAMES[color]}
+            expanded={paletteOpen}
+            onPress={() => {
+              // The keyboard would cover the colors.
+              if (!paletteOpen) Keyboard.dismiss();
+              setPaletteOpen(!paletteOpen);
+            }}
+          />
+        </View>
+      </View>
+      {paletteOpen ? (
         <ColorPalette
-          open={paletteOpen}
           value={color}
           onChange={(chosen) => {
             onColorChange(chosen);
             setPaletteOpen(false);
           }}
         />
-      </View>
+      ) : null}
     </Section>
   );
 }
@@ -140,55 +133,35 @@ function paletteGradient(tracked: Readonly<Record<TrackedColor, string>>) {
   return `linear-gradient(135deg, ${stops.join(", ")})`;
 }
 
-/** The colors to choose from, unfolding under the name. Hidden, they cannot be touched or read. */
+/**
+ * The colors to choose from, under the name. They fade in whole while the box of the section
+ * grows to make room for them, and fade out as it shrinks (ADR-0032).
+ */
 function ColorPalette({
-  open,
   value,
   onChange,
 }: {
-  open: boolean;
   value: TrackedColor | null;
   onChange: (color: TrackedColor | null) => void;
 }) {
   const colors = useColors();
-  const contentHeight = useSharedValue(0);
-  const shown = useSharedValue(open ? 1 : 0);
-  useEffect(() => {
-    shown.set(withTiming(open ? 1 : 0, { duration: PALETTE_DURATION }));
-  }, [open, shown]);
-
-  const style = useAnimatedStyle(() => ({
-    height: shown.get() * contentHeight.get(),
-    opacity: shown.get(),
-  }));
-
   return (
-    <Animated.View
-      style={[styles.palette, style]}
-      pointerEvents={open ? "auto" : "none"}
-      accessibilityElementsHidden={!open}
-      importantForAccessibility={open ? "auto" : "no-hide-descendants"}
-    >
-      <View
-        style={styles.colors}
-        onLayout={(event) => contentHeight.set(event.nativeEvent.layout.height)}
-      >
-        {COLOR_ROWS.map((row) => (
-          <View key={row[0]} style={styles.colorRow}>
-            {row.map((color) => (
-              <ColorSwatch
-                key={color}
-                color={colors.tracked[color]}
-                accessibilityLabel={TRACKED_COLOR_NAMES[color]}
-                selected={value === color}
-                // Touching the chosen color takes it away (RF-06).
-                onPress={() => onChange(value === color ? null : color)}
-              />
-            ))}
-          </View>
-        ))}
-      </View>
-    </Animated.View>
+    <Fade style={styles.colors}>
+      {COLOR_ROWS.map((row) => (
+        <View key={row[0]} style={styles.colorRow}>
+          {row.map((color) => (
+            <ColorSwatch
+              key={color}
+              color={colors.tracked[color]}
+              accessibilityLabel={TRACKED_COLOR_NAMES[color]}
+              selected={value === color}
+              // Touching the chosen color takes it away (RF-06).
+              onPress={() => onChange(value === color ? null : color)}
+            />
+          ))}
+        </View>
+      ))}
+    </Fade>
   );
 }
 
@@ -217,8 +190,9 @@ export function AmountsSection({
 
   // Touching an amount selects it, so that what is typed replaces it: a target of 2 becomes
   // 3, not 23.
+  // They fade in and out with the type, as the box makes room for them (ADR-0032).
   const amounts = withAmounts ? (
-    <>
+    <Fade style={styles.amounts}>
       <Field
         label={targetLabel}
         placeholder={targetPlaceholder}
@@ -255,7 +229,7 @@ export function AmountsSection({
           }
         }}
       />
-    </>
+    </Fade>
   ) : null;
 
   if (editing) {
@@ -277,15 +251,13 @@ export function AmountsSection({
   );
 }
 
-const PALETTE_DURATION = 200;
-
 const styles = StyleSheet.create({
   nameRow: { alignItems: "center", flexDirection: "row", gap: spacing.md },
   name: { flex: 1 },
   // The button lines up with the last column of colors.
   colorButton: { marginRight: SWATCH_INSET },
-  palette: { overflow: "hidden" },
-  // Above the colors, the same space as between the rows of a section.
-  colors: { gap: spacing.xs, paddingTop: spacing.md },
+  colors: { gap: spacing.xs },
+  // The same space as between the rows of a section.
+  amounts: { gap: spacing.md },
   colorRow: { flexDirection: "row", justifyContent: "space-between" },
 });

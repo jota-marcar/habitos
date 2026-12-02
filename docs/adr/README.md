@@ -35,6 +35,7 @@ Cada ADR documenta una decisión técnica importante: el contexto, las opciones 
 | [0029](0029-limites-en-los-objetivos-semanales-y-las-metas-con-el-mismo-tipo-que-los-habitos.md) | Límites en los objetivos semanales y las metas, con el mismo tipo que los hábitos | Aceptado |
 | [0030](0030-habitos-puntuales-como-habitos-con-una-columna-recurring.md) | Hábitos puntuales como hábitos con una columna recurring | Aceptado |
 | [0031](0031-estadisticas-calculadas-en-el-dispositivo-sin-libreria-de-graficos.md) | Estadísticas calculadas en el dispositivo sin librería de gráficos | Aceptado |
+| [0032](0032-transiciones-suaves-con-las-animaciones-de-layout-de-reanimated.md) | Transiciones suaves con las animaciones de layout de Reanimated | Propuesto |
 
 ## Plantilla
 

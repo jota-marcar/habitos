@@ -21,6 +21,7 @@ import {
 } from "@/shared/format";
 import { ColorSwatch, EmptyState, SegmentedControl } from "@/ui/components";
 import { HabitStatisticsSheet } from "@/ui/habit-statistics-sheet";
+import { Fade, MotionScope } from "@/ui/motion";
 import { PROGRESS_DOT_SIZE } from "@/ui/progress-dot";
 import { useSheet } from "@/ui/sheet";
 import { fontSize, radius, spacing, useColors } from "@/ui/theme";
@@ -68,35 +69,38 @@ export default function StatisticsScreen() {
     detail.open();
   };
 
+  // Changing the period or the color, what changes fades and slides into place (ADR-0032).
   return (
-    <View style={[styles.screen, { backgroundColor: colors.background }]}>
-      <ScrollView contentContainerStyle={styles.content}>
-        <SegmentedControl
-          options={PERIOD_OPTIONS}
-          value={period}
-          onChange={setPeriod}
-        />
-        <OverallRate statistics={statistics} />
-        <ColorRow
-          statistics={statistics}
-          // Touching the chosen color goes back to every habit, as in the form (RF-06).
-          onPress={(chosen) =>
-            setColor(statistics.color === chosen ? null : chosen)
+    <MotionScope>
+      <View style={[styles.screen, { backgroundColor: colors.background }]}>
+        <ScrollView contentContainerStyle={styles.content}>
+          <SegmentedControl
+            options={PERIOD_OPTIONS}
+            value={period}
+            onChange={setPeriod}
+          />
+          <OverallRate statistics={statistics} />
+          <ColorRow
+            statistics={statistics}
+            // Touching the chosen color goes back to every habit, as in the form (RF-06).
+            onPress={(chosen) =>
+              setColor(statistics.color === chosen ? null : chosen)
+            }
+          />
+          <HabitList habits={statistics.habits} onPress={open} />
+        </ScrollView>
+        <HabitStatisticsSheet
+          sheet={detail}
+          // As it is now, in case the data changed while it is open.
+          item={
+            held === null
+              ? null
+              : (statistics.habits.find((h) => h.habit.id === held.habit.id) ??
+                held)
           }
         />
-        <HabitList habits={statistics.habits} onPress={open} />
-      </ScrollView>
-      <HabitStatisticsSheet
-        sheet={detail}
-        // As it is now, in case the data changed while it is open.
-        item={
-          held === null
-            ? null
-            : (statistics.habits.find((h) => h.habit.id === held.habit.id) ??
-              held)
-        }
-      />
-    </View>
+      </View>
+    </MotionScope>
   );
 }
 
@@ -106,25 +110,29 @@ function OverallRate({ statistics }: { statistics: Statistics }) {
   const percent = roundedPercent(statistics.rate);
   if (percent === null) {
     return (
-      <Text style={[styles.noDays, { color: colors.textSecondary }]}>
-        Aún no hay días terminados.
-      </Text>
+      <Fade key="no-days">
+        <Text style={[styles.noDays, { color: colors.textSecondary }]}>
+          Aún no hay días terminados.
+        </Text>
+      </Fade>
     );
   }
   return (
-    <View
-      testID="overall-rate"
-      accessible
-      accessibilityLabel={`${formatPercent(percent)}, ${formatRateCount(statistics.rate)}`}
-      style={styles.overall}
-    >
-      <Text style={[styles.overallPercent, { color: colors.text }]}>
-        {formatPercent(percent)}
-      </Text>
-      <Text style={[styles.overallCount, { color: colors.textSecondary }]}>
-        {formatRateCount(statistics.rate)}
-      </Text>
-    </View>
+    <Fade key="rate">
+      <View
+        testID="overall-rate"
+        accessible
+        accessibilityLabel={`${formatPercent(percent)}, ${formatRateCount(statistics.rate)}`}
+        style={styles.overall}
+      >
+        <Text style={[styles.overallPercent, { color: colors.text }]}>
+          {formatPercent(percent)}
+        </Text>
+        <Text style={[styles.overallCount, { color: colors.textSecondary }]}>
+          {formatRateCount(statistics.rate)}
+        </Text>
+      </View>
+    </Fade>
   );
 }
 
@@ -139,17 +147,18 @@ function ColorRow({
   const colors = useColors();
   if (statistics.colors.length === 0) return null;
   return (
-    <View style={styles.colors}>
+    <Fade style={styles.colors}>
       {statistics.colors.map((color) => (
-        <ColorSwatch
-          key={color}
-          color={colors.tracked[color]}
-          accessibilityLabel={TRACKED_COLOR_NAMES[color]}
-          selected={statistics.color === color}
-          onPress={() => onPress(color)}
-        />
+        <Fade key={color}>
+          <ColorSwatch
+            color={colors.tracked[color]}
+            accessibilityLabel={TRACKED_COLOR_NAMES[color]}
+            selected={statistics.color === color}
+            onPress={() => onPress(color)}
+          />
+        </Fade>
       ))}
-    </View>
+    </Fade>
   );
 }
 
@@ -166,50 +175,54 @@ function HabitList({
   // The dots only appear on a list with some habit that has a color, as in the day (RF-13).
   const showColor = habits.some(({ habit }) => habit.color !== null);
   return (
-    <View style={[styles.list, { backgroundColor: colors.surface }]}>
+    <Fade style={[styles.list, { backgroundColor: colors.surface }]}>
       {habits.map((item) => {
         const { habit, rate } = item;
         const percent = roundedPercent(rate);
+        // A habit that comes or goes fades, and the others slide to their place.
         return (
-          <Pressable
-            key={habit.id}
-            testID={`statistics-habit-${habit.id}`}
-            accessibilityRole="button"
-            accessibilityLabel={habit.name}
-            accessibilityValue={{
-              text: `${percent === null ? "" : formatPercent(percent)}, ${formatRateCount(rate)}`,
-            }}
-            onPress={() => onPress(item)}
-            style={({ pressed }) => [styles.row, pressed && styles.pressed]}
-          >
-            {showColor ? (
-              <View
-                style={[
-                  styles.dot,
-                  habit.color !== null && {
-                    backgroundColor: colors.tracked[habit.color],
-                  },
-                ]}
-              />
-            ) : null}
-            <Text
-              style={[styles.name, { color: colors.text }]}
-              numberOfLines={1}
+          <Fade key={habit.id}>
+            <Pressable
+              testID={`statistics-habit-${habit.id}`}
+              accessibilityRole="button"
+              accessibilityLabel={habit.name}
+              accessibilityValue={{
+                text: `${percent === null ? "" : formatPercent(percent)}, ${formatRateCount(rate)}`,
+              }}
+              onPress={() => onPress(item)}
+              style={({ pressed }) => [styles.row, pressed && styles.pressed]}
             >
-              {habit.name}
-            </Text>
-            {habit.archivedOn === null ? null : (
-              <Text style={[styles.archived, { color: colors.textSecondary }]}>
-                archivado
+              {showColor ? (
+                <View
+                  style={[
+                    styles.dot,
+                    habit.color !== null && {
+                      backgroundColor: colors.tracked[habit.color],
+                    },
+                  ]}
+                />
+              ) : null}
+              <Text
+                style={[styles.name, { color: colors.text }]}
+                numberOfLines={1}
+              >
+                {habit.name}
               </Text>
-            )}
-            <Text style={[styles.percent, { color: colors.text }]}>
-              {percent === null ? "" : formatPercent(percent)}
-            </Text>
-          </Pressable>
+              {habit.archivedOn === null ? null : (
+                <Text
+                  style={[styles.archived, { color: colors.textSecondary }]}
+                >
+                  archivado
+                </Text>
+              )}
+              <Text style={[styles.percent, { color: colors.text }]}>
+                {percent === null ? "" : formatPercent(percent)}
+              </Text>
+            </Pressable>
+          </Fade>
         );
       })}
-    </View>
+    </Fade>
   );
 }
 
@@ -233,7 +246,12 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
     justifyContent: "center",
   },
-  list: { borderRadius: radius.md, paddingVertical: spacing.xs },
+  // While it grows, a habit that has just appeared at its end is not drawn outside it.
+  list: {
+    borderRadius: radius.md,
+    overflow: "hidden",
+    paddingVertical: spacing.xs,
+  },
   row: {
     alignItems: "center",
     flexDirection: "row",

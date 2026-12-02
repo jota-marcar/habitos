@@ -21,6 +21,7 @@ import { formatTrackedProgress } from "@/shared/format";
 import { PROGRESS_DOT_SIZE, ProgressDot } from "./progress-dot";
 import { fontSize, spacing, useColors } from "./theme";
 import { SETTLE_DELAY_MS } from "./use-tracked-page";
+import { APPEAR, DISAPPEAR, MotionScope } from "./motion";
 
 // A done item is dimmed (RF-13), gradually during the pause before it moves to its group
 // (RF-12). With Reduce Motion on, it changes at once.
@@ -146,6 +147,8 @@ function GroupLine({ testID }: { testID: string }) {
   return (
     <Animated.View
       testID={testID}
+      entering={APPEAR}
+      exiting={DISAPPEAR}
       layout={MOVE}
       style={[styles.groupLine, { backgroundColor: colors.border }]}
     />
@@ -185,7 +188,14 @@ export function TrackedList<T>({
   const renderRow = (entry: T, index: number) => {
     const item = itemOf(entry);
     return (
-      <Animated.View key={item.id} layout={MOVE}>
+      // One that is archived or deleted fades out, and one that is created fades in, while the
+      // others make room (ADR-0032).
+      <Animated.View
+        key={item.id}
+        entering={APPEAR}
+        exiting={DISAPPEAR}
+        layout={MOVE}
+      >
         {index === 0 ? null : <Separator />}
         <TrackedRow
           item={item}
@@ -198,31 +208,34 @@ export function TrackedList<T>({
     );
   };
 
+  // A list that opens shows its rows as they are: only what changes later fades.
   return (
-    <ScrollView
-      testID={testID}
-      // The drag that opens the calendar goes along with the scroll of the list.
-      simultaneousWith={simultaneousWith}
-      // A list that fits does not move, so pulling it down only brings the calendar.
-      alwaysBounceVertical={false}
-      onScroll={onScroll}
-      scrollEventThrottle={16}
-      // The list fills the box, and the gap between the groups takes the space left, which
-      // pushes the done group to the bottom.
-      contentContainerStyle={styles.groups}
-    >
-      {/* A single list: with one per group, a row that changes group would be a new view,
+    <MotionScope>
+      <ScrollView
+        testID={testID}
+        // The drag that opens the calendar goes along with the scroll of the list.
+        simultaneousWith={simultaneousWith}
+        // A list that fits does not move, so pulling it down only brings the calendar.
+        alwaysBounceVertical={false}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
+        // The list fills the box, and the gap between the groups takes the space left, which
+        // pushes the done group to the bottom.
+        contentContainerStyle={styles.groups}
+      >
+        {/* A single list: with one per group, a row that changes group would be a new view,
           which appears in its place instead of sliding there. */}
-      {[
-        ...groups.pending.map(renderRow),
-        <View key="gap" testID={`${testID}-gap`} style={styles.groupGap} />,
-        // Only with something above to separate the done group from.
-        groups.pending.length > 0 && groups.done.length > 0 ? (
-          <GroupLine key="group-line" testID={`${testID}-group-line`} />
-        ) : null,
-        ...groups.done.map(renderRow),
-      ]}
-    </ScrollView>
+        {[
+          ...groups.pending.map(renderRow),
+          <View key="gap" testID={`${testID}-gap`} style={styles.groupGap} />,
+          // Only with something above to separate the done group from.
+          groups.pending.length > 0 && groups.done.length > 0 ? (
+            <GroupLine key="group-line" testID={`${testID}-group-line`} />
+          ) : null,
+          ...groups.done.map(renderRow),
+        ]}
+      </ScrollView>
+    </MotionScope>
   );
 }
 

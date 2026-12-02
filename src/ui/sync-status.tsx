@@ -11,6 +11,7 @@ import { readSyncRecord } from "@/sync/sync-record";
 
 import { now } from "@/shared/clock";
 import { useDatabase } from "./database";
+import { Fade } from "./motion";
 import { syncStatusText } from "./sync-status-text";
 import { fontSize, spacing, useColors } from "./theme";
 
@@ -51,19 +52,22 @@ export function SyncStatusLine() {
   const status = useSyncStatus();
   const text = status === null ? null : syncStatusText(status, now().getTime());
   if (text === null) return null;
+  // It appears once the state is read, after the screen: it fades in (ADR-0032).
   return (
-    <Text
-      testID="sync-status"
-      style={[
-        styles.line,
-        {
-          color:
-            status?.kind === "stuck" ? colors.danger : colors.textSecondary,
-        },
-      ]}
-    >
-      {text}
-    </Text>
+    <Fade>
+      <Text
+        testID="sync-status"
+        style={[
+          styles.line,
+          {
+            color:
+              status?.kind === "stuck" ? colors.danger : colors.textSecondary,
+          },
+        ]}
+      >
+        {text}
+      </Text>
+    </Fade>
   );
 }
 
@@ -73,12 +77,14 @@ export function SyncWarning() {
   const status = useSyncStatus();
   if (status?.kind !== "stuck") return null;
   return (
-    <Text
-      testID="sync-warning"
-      style={[styles.warning, { color: colors.danger }]}
-    >
-      {syncStatusText(status, now().getTime())}
-    </Text>
+    <Fade>
+      <Text
+        testID="sync-warning"
+        style={[styles.warning, { color: colors.danger }]}
+      >
+        {syncStatusText(status, now().getTime())}
+      </Text>
+    </Fade>
   );
 }
 
