@@ -84,14 +84,28 @@ test("formatDaysLeft says what is left of a long-term goal (RF-58)", () => {
 });
 
 test("formatPace says how a long-term goal is going against its pace (RF-62)", () => {
-  expect(formatPace({ kind: "on_pace" }, "libros")).toBe("al día");
-  expect(formatPace({ kind: "behind", amount: 2 }, "libros")).toBe(
-    "2 libros por detrás",
+  expect(formatPace({ kind: "on_pace" }, "quantitative", "libros")).toBe(
+    "al día",
   );
-  expect(formatPace({ kind: "ahead", amount: 1.5 }, "km")).toBe(
+  expect(
+    formatPace({ kind: "behind", amount: 2 }, "quantitative", "libros"),
+  ).toBe("2 libros por detrás");
+  expect(formatPace({ kind: "ahead", amount: 1.5 }, "quantitative", "km")).toBe(
     "1,5 km por delante",
   );
-  expect(formatPace({ kind: "behind", amount: 3 }, null)).toBe("3 por detrás");
+  expect(formatPace({ kind: "behind", amount: 3 }, "quantitative", null)).toBe(
+    "3 por detrás",
+  );
+});
+
+test("formatPace says how much a limit goal has consumed beyond its share, or what it has left", () => {
+  expect(formatPace({ kind: "on_pace" }, "limit", "€")).toBe("al día");
+  expect(formatPace({ kind: "behind", amount: 40 }, "limit", "€")).toBe(
+    "40 € de más",
+  );
+  expect(formatPace({ kind: "ahead", amount: 60 }, "limit", "€")).toBe(
+    "60 € de margen",
+  );
 });
 
 test("formatDaysLeftLine starts a line with it (RF-55)", () => {

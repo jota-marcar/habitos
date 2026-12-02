@@ -116,6 +116,23 @@ describe("longTermGoalDigestNotification (RF-63)", () => {
     );
   });
 
+  test("names a limit goal with what it has consumed and how much beyond its share", () => {
+    const clothes: GoalNeedingAttention = {
+      ...behind("Ropa", 340, 500, "€", 40),
+      goal: longTermGoal("Ropa", {
+        name: "Ropa",
+        type: "limit",
+        target: 500,
+        unit: "€",
+        increment: 10,
+      }),
+    };
+
+    expect(longTermGoalDigestNotification(digest(clothes)).body).toBe(
+      "Ropa 340 de 500 €, 40 de más",
+    );
+  });
+
   test("says when it is the last day", () => {
     const { body } = longTermGoalDigestNotification(
       digest(deadline("App", 0), deadline("Mudanza", 1)),

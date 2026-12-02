@@ -132,7 +132,7 @@ erDiagram
         uuid id
         uuid user_id
         text name
-        text type "boolean | quantitative"
+        text type "boolean | quantitative | limit"
         text color "nullable, clave de paleta"
         numeric target "nullable"
         text unit "nullable"
@@ -150,7 +150,7 @@ erDiagram
         uuid id
         uuid user_id
         text name
-        text type "boolean | quantitative"
+        text type "boolean | quantitative | limit"
         text color "nullable, clave de paleta"
         boolean recurring "no cambia"
         date first_week "lunes"
@@ -218,10 +218,11 @@ Decisiones del modelo:
 - **Ayuda del gesto:** si ya se ha usado un botón y desde qué día se explica se guardan en el almacén clave-valor de `expo-sqlite`, solo en el dispositivo (RF-25). Va fuera de la base a propósito: el arranque se niega a abrir una base con un esquema más nuevo que la app, así que una migración impediría deshacer con seguridad la actualización OTA que la añadiera.
 - **Avisos de pendientes:** uno al día, por defecto a las 21:00, los días en que queda algún hábito sin cumplir (RF-37). No se guardan en la base: se calculan, como los recordatorios. Comparten la ventana de 60 con ellos (ver "Programar los recordatorios"). Si está activado y a qué hora es una elección del dispositivo: se guarda en el almacén clave-valor de `expo-sqlite`, como la ayuda del gesto, fuera de la base y sin sincronizarse.
 - **Orden de las listas:** el orden elegido con el icono de cada página (RF-65) también se guarda en el almacén clave-valor de `expo-sqlite`, una clave por página (`listOrder.<horizonte>`), fuera de la base y sin sincronizarse. Se lee de forma síncrona al montar la página, para que la lista nunca aparezca primero en otro orden. El dominio aplica el orden elegido sobre el orden habitual (`sortInListOrder`), que solo desempata.
-- **Avisos de progreso:** dos a la semana a horas fijas (jueves a las 20:00 y domingo a las 11:00), si quedan objetivos de esa semana sin conseguir (RF-49). Tampoco se guardan en la base y van en la misma ventana.
-- **Avisos de metas:** uno a la semana, los lunes a las 20:00, si alguna meta de cantidad va por detrás de su ritmo o a alguna de sí o no le quedan 7 días o menos (RF-62, RF-63). Se calculan con el total de ahora, porque lo acumulado de una meta no guarda el día, y van en la misma ventana.
+- **Avisos de progreso:** dos a la semana a horas fijas (jueves a las 20:00 y domingo a las 11:00), si quedan objetivos de esa semana sin conseguir, sin contar los de límite (RF-49). Tampoco se guardan en la base y van en la misma ventana.
+- **Avisos de metas:** uno a la semana, los lunes a las 20:00, si alguna meta de cantidad va por detrás de su ritmo, alguna de límite ha consumido más de su parte o a alguna de sí o no le quedan 7 días o menos (RF-62, RF-63). Se calculan con el total de ahora, porque lo acumulado de una meta no guarda el día, y van en la misma ventana.
 - **Objetivos semanales:** tablas propias con la misma forma que los hábitos, y un único total por objetivo y semana (clave única `weekly_goal_id + week`). Las semanas se guardan por su lunes. Qué objetivos tocan una semana se calcula con `first_week`, `recurring` y `archived_week` (RF-44, RF-48) ([ADR-0022](adr/0022-objetivos-semanales-en-tablas-propias-con-un-total-por-semana.md)).
 - **Metas:** dos tablas propias, sin versiones ni archivado: la configuración en `long_term_goals` y un único total por meta en `long_term_goal_entries` (clave única `long_term_goal_id`). El total va en su propia fila para que editar la meta en un dispositivo y apuntar en otro no choquen, porque la sincronización resuelve los conflictos fila a fila. Una meta está en curso de `first_day` a `deadline`, ambos incluidos, y `deadline > first_day` en las dos bases (RF-55, RF-58) ([ADR-0027](adr/0027-metas-en-dos-tablas-propias-sin-versiones-con-un-total-por-meta.md)).
+- **Tipos:** hábitos, objetivos semanales y metas comparten los mismos tres tipos (`TrackedType`): sí o no, cantidad y límite. Uno de límite guarda lo consumido en `value` y solo se cumple cuando termina lo que lo mide (su día, su semana o su fecha límite) sin haber superado la cantidad (`isTrackedDone`) ([ADR-0028](adr/0028-habitos-de-limite-como-tercer-tipo-de-habito.md), [ADR-0029](adr/0029-limites-en-los-objetivos-semanales-y-las-metas-con-el-mismo-tipo-que-los-habitos.md)).
 - **Campos de sincronización** en todas las tablas: identificador generado en el dispositivo (UUID), `updated_at` asignado por el servidor y `deleted` (borrado lógico) para propagar eliminaciones.
 - **En la base local** no existe `user_id` (es de un solo usuario) y cada tabla añade `pending_sync`, que marca las filas con cambios sin subir. Las claves únicas ignoran las filas borradas. Dos tablas solo existen en el dispositivo y guardan el estado de la sincronización: `sync_cursors`, hasta dónde ha bajado cada tabla, y `sync_account`, de qué cuenta son los datos ([ADR-0018](adr/0018-sincronizacion-con-pull-antes-que-push-y-union-por-clave-natural.md)).
 - **Migraciones locales:** lista ordenada en `src/data/migrations.ts`; la base guarda su versión y al abrir se aplican las que faltan. Una migración publicada no se edita. SQLite no permite cambiar un `CHECK`, así que cambiarlo exige reconstruir la tabla: una migración de tipo `rebuild` se aplica con las claves foráneas desactivadas, para que borrar la tabla antigua no borre en cascada las filas que dependen de ella, y comprueba las referencias antes de confirmar ([ADR-0028](adr/0028-habitos-de-limite-como-tercer-tipo-de-habito.md)).

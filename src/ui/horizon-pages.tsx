@@ -77,7 +77,7 @@ const longTermGoalItem =
         ? undefined
         : pace === null
           ? left
-          : `${left} · ${formatPace(pace, goal.unit)}`,
+          : `${left} · ${formatPace(pace, goal.type, goal.unit)}`,
     };
   };
 

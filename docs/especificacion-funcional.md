@@ -30,12 +30,12 @@ La aplicación empezó por los hábitos diarios, que fueron su MVP. Se ha amplia
 | **Hábito** | `Habit` | Algo que el usuario quiere hacer de forma periódica (por ejemplo, "Meditar" o "Beber agua"). |
 | **Hábito booleano** | `boolean` | Se cumple o no se cumple (por ejemplo, "Meditar"). |
 | **Hábito cuantitativo** | `quantitative` | Tiene una cantidad que alcanzar, con unidad (por ejemplo, "Beber agua: 2 L"). |
-| **Hábito de límite** | `limit` | Tiene una cantidad que no se debe superar en un día, con unidad (por ejemplo, "Dulces: 3"). Lo ideal es no consumir nada. |
-| **Cantidad** | `target` | Lo que hay que alcanzar para cumplir un hábito cuantitativo en un día, un objetivo semanal de cantidad en una semana o una meta de cantidad (por ejemplo, 2 L o 5 h). En un hábito de límite, lo que no se debe superar en un día. |
-| **Lo acumulado** | `value` | Lo que se lleva apuntado de un hábito cuantitativo o de límite en un día, de un objetivo semanal de cantidad en una semana o de una meta de cantidad. En un hábito de límite, lo consumido. |
-| **Lo disponible** | `available` | Lo que aún se puede consumir de un hábito de límite en un día: la cantidad menos lo acumulado. Es negativo si se ha superado la cantidad. |
-| **Incremento** | `increment` | Cantidad que se suma con cada toque en un hábito cuantitativo o de límite (por ejemplo, 250 ml). |
-| **Unidad** | `unit` | Texto corto que acompaña a las cantidades de un hábito cuantitativo o de límite (por ejemplo, "L" o "páginas"). |
+| **Hábito de límite** | `limit` | Tiene una cantidad que no se debe superar en un día, con unidad (por ejemplo, "Dulces: 3"). Lo ideal es no consumir nada. Un objetivo semanal o una meta también pueden ser de límite: la cantidad no se debe superar en la semana o hasta la fecha límite (RF-64). |
+| **Cantidad** | `target` | Lo que hay que alcanzar para cumplir un hábito cuantitativo en un día, un objetivo semanal de cantidad en una semana o una meta de cantidad (por ejemplo, 2 L o 5 h). En uno de límite, lo que no se debe superar en su día, en su semana o hasta su fecha límite. |
+| **Lo acumulado** | `value` | Lo que se lleva apuntado de un hábito cuantitativo o de límite en un día, de un objetivo semanal de cantidad o de límite en una semana o de una meta de cantidad o de límite. En uno de límite, lo consumido. |
+| **Lo disponible** | `available` | Lo que aún se puede consumir de un hábito, un objetivo o una meta de límite: la cantidad menos lo acumulado. Es negativo si se ha superado la cantidad. |
+| **Incremento** | `increment` | Cantidad que se suma con cada toque en un hábito, un objetivo o una meta de cantidad o de límite (por ejemplo, 250 ml). |
+| **Unidad** | `unit` | Texto corto que acompaña a las cantidades de un hábito, un objetivo o una meta de cantidad o de límite (por ejemplo, "L" o "páginas"). |
 | **Días programados** | `scheduledDays` | Días de la semana en los que toca un hábito. |
 | **Registro** | `Entry` | Lo que se ha apuntado de un hábito en un día concreto: cumplido o no, o lo acumulado. |
 | **Día** | `day` | Periodo de 00:00 a 23:59 en la hora local del dispositivo. |
@@ -76,8 +76,8 @@ La aplicación empezó por los hábitos diarios, que fueron su MVP. Se ha amplia
 | **Fecha límite** | `deadline` | Último día en que una meta está en curso. |
 | **Registro de una meta** | `LongTermGoalEntry` | Total apuntado de una meta. |
 | **Lo que queda** | `daysLeft` | Días que faltan, desde el día que se ve, hasta la fecha límite de una meta: 0 el último día. |
-| **Ritmo** | `pace` | Lo que debería llevar acumulado a estas alturas una meta de cantidad para conseguirla a tiempo avanzando cada día lo mismo. |
-| **Aviso de metas** | `LongTermGoalDigest` | Aviso a una hora fija de la semana que nombra las metas que van por detrás de su ritmo o a las que les queda poco. |
+| **Ritmo** | `pace` | Lo que debería llevar acumulado a estas alturas una meta de cantidad para conseguirla a tiempo avanzando cada día lo mismo. En una meta de límite, lo que podría llevar consumido a estas alturas sin pasarse, gastando cada día lo mismo. |
+| **Aviso de metas** | `LongTermGoalDigest` | Aviso a una hora fija de la semana que nombra las metas que van por detrás de su ritmo, las de límite que han consumido de más o a las que les queda poco. |
 | **Aviso final** | `finalNotice` | Aviso que pide abrir la aplicación cuando los recordatorios ya preparados están a punto de acabarse. |
 
 La columna "En el código" es el nombre en inglés con el que cada término aparece en el código y en el modelo de datos ([ADR-0007](adr/0007-codigo-en-ingles-y-documentacion-en-espanol.md)). Cada término se traduce siempre igual; uno nuevo se añade aquí antes de usarlo en el código. `goal` abrevia `WeeklyGoal` en el código de los objetivos semanales; las metas usan siempre su nombre completo, `LongTermGoal`, para no confundirse con ellos. `Record` se evita porque ya tiene otro significado en el lenguaje de programación.
@@ -199,6 +199,7 @@ Es la pantalla principal de la aplicación (ver 3.1).
   - En los días pasados está cumplido o no según lo consumido, y se muestra en su grupo (RF-12).
   - Se puede superar la cantidad, para que lo apuntado sea fiel a lo que pasó (principio 4).
   - La cantidad exacta (RF-34) es lo consumido, que es lo que el usuario sabe ("he comido 2"), no lo disponible.
+  - Un objetivo semanal y una meta también pueden ser de límite, con la semana o la fecha límite en lugar del día (RF-47, RF-59, RF-62).
 - **RF-39.** Los toques sobre la lista se notan en la mano, con las mismas vibraciones que usa el propio sistema del teléfono:
   - El toque que cumple un hábito (marcar uno booleano o alcanzar la cantidad de uno cuantitativo) da la vibración de tarea terminada.
   - El toque que supera la cantidad de un hábito de límite da la vibración de aviso del sistema, y los siguientes también: se nota en la mano que se ha pasado.
@@ -283,10 +284,10 @@ Un objetivo semanal se mide por la semana completa, de lunes a domingo: cuenta l
   | Dato | Obligatorio | Notas |
   |------|-------------|-------|
   | Nombre | Sí | Texto corto, de 40 caracteres como máximo. |
-  | Tipo | Sí | Sí o no, o cantidad. No se puede cambiar después de crearlo. |
-  | Cantidad | Solo cantidad | Número mayor que 0 y hasta 999.999, con 2 decimales como máximo. |
-  | Unidad | Solo cantidad | Texto libre corto, de 10 caracteres como máximo: "h", "veces", "km"… |
-  | Incremento | Solo cantidad | Número mayor que 0 y hasta 999.999, con 2 decimales como máximo. Por defecto, 1. |
+  | Tipo | Sí | Sí o no, cantidad o límite (RF-64). No se puede cambiar después de crearlo. |
+  | Cantidad | Solo cantidad o límite | Número mayor que 0 y hasta 999.999, con 2 decimales como máximo. En uno de límite, lo que no se debe superar en la semana ("Cenas fuera: 2"). |
+  | Unidad | Solo cantidad o límite | Texto libre corto, de 10 caracteres como máximo: "h", "veces", "km"… |
+  | Incremento | Solo cantidad o límite | Número mayor que 0 y hasta 999.999, con 2 decimales como máximo. Por defecto, 1. |
   | Repetir cada semana | Sí | Activado por defecto. No se puede cambiar después de crearlo. |
   | Color | No | Uno de la paleta de los hábitos (RF-06), o ninguno. |
 
@@ -303,21 +304,23 @@ Un objetivo semanal se mide por la semana completa, de lunes a domingo: cuenta l
   - Un objetivo puntual no se archiva: termina con su semana.
 - **RF-45.** El usuario puede eliminar un objetivo de forma permanente, tras una confirmación explícita. Desaparece de todas las semanas junto con lo apuntado, y como en RF-11 no se conserva nada de su contenido.
 - **RF-46.** La página semanal muestra los objetivos de la semana que se está viendo, cada uno con su nombre y su progreso, en dos grupos como los hábitos (RF-12): los pendientes arriba y los conseguidos abajo.
-- **RF-47.** Un objetivo de sí o no se marca y desmarca con un toque, y uno de cantidad suma su incremento. Se consigue al alcanzar la cantidad, que se puede superar.
+  - El progreso se muestra como en los hábitos (RF-13): uno de cantidad, con lo acumulado y la cantidad ("2 / 5 h"), y uno de límite, con lo disponible ("1 / 2 cenas", o "+1 / 2 cenas" si se ha pasado).
+- **RF-47.** Un objetivo de sí o no se marca y desmarca con un toque, y uno de cantidad o de límite suma su incremento. Uno de cantidad se consigue al alcanzar la cantidad, que se puede superar.
+  - Uno de límite funciona como un hábito de límite (RF-64), con la semana en lugar del día: está pendiente durante la semana actual y en las futuras, aunque se haya superado la cantidad, y nunca cambia de grupo en ellas. Al terminar la semana, se consigue si lo acumulado no supera la cantidad.
   - Se guarda un único total por objetivo y semana, sin el día en que se hizo.
   - Se puede apuntar en la semana actual y en las pasadas, no en las futuras.
 - **RF-50.** Al mantener pulsado un objetivo se abren sus opciones, igual que en un hábito (RF-34). Las que aparecen dependen de la semana y del objetivo:
 
   | Opción | Cuándo aparece |
   |--------|----------------|
-  | Restar el incremento (solo cantidad) | En la semana actual y en las pasadas |
-  | Escribir la cantidad exacta (solo cantidad) | En la semana actual y en las pasadas |
+  | Restar el incremento (solo cantidad o límite) | En la semana actual y en las pasadas |
+  | Escribir la cantidad exacta (solo cantidad o límite) | En la semana actual y en las pasadas |
   | Editar (RF-43) | Salvo en un objetivo puntual de una semana pasada o en uno archivado |
   | Archivar (RF-44) | Solo en un objetivo recurrente sin archivar |
   | Eliminar (RF-45) | Siempre |
 - **RF-48.** Al terminar la semana, un objetivo recurrente empieza la siguiente de cero. Un objetivo puntual sin conseguir se queda en su semana como no conseguido y no pasa a la siguiente.
 - **RF-49.** La aplicación envía un **aviso de progreso** los jueves a las 20:00 y los domingos a las 11:00.
-  - Solo se envía si a esa hora quedan objetivos de la semana sin conseguir. Un objetivo archivado no cuenta, aunque siga a la vista esa semana por tener algo apuntado (RF-44).
+  - Solo se envía si a esa hora quedan objetivos de la semana sin conseguir. Un objetivo archivado no cuenta, aunque siga a la vista esa semana por tener algo apuntado (RF-44). Uno de límite tampoco, como en el aviso de pendientes (RF-37): no hay nada que hacer, y contarlo haría llegar el aviso todas las semanas.
   - El título dice cuántos quedan ("Te quedan 3 objetivos") y el texto los nombra en el orden habitual de la página semanal (RF-65), los de cantidad con lo que llevan y los de sí o no solo con su nombre (por ejemplo, "Proyectos 2 de 5 h · Correr 1 de 3 · Llamar a casa"). Si son muchos, la lista se recorta como en RF-37 ("… y 2 más").
   - Al tocarlo se abre la aplicación en la página semanal de la semana actual, aunque se toque más tarde y la semana del aviso ya haya terminado. No tiene botones, porque reúne varios objetivos.
   - Las horas son fijas.
@@ -331,10 +334,10 @@ Una meta es algo que el usuario quiere conseguir antes de una fecha límite, a l
   | Dato | Obligatorio | Notas |
   |------|-------------|-------|
   | Nombre | Sí | Texto corto, de 40 caracteres como máximo. |
-  | Tipo | Sí | Sí o no, o cantidad. No se puede cambiar después de crearla. |
-  | Cantidad | Solo cantidad | Número mayor que 0 y hasta 999.999, con 2 decimales como máximo. |
-  | Unidad | Solo cantidad | Texto libre corto, de 10 caracteres como máximo: "libros", "km"… |
-  | Incremento | Solo cantidad | Número mayor que 0 y hasta 999.999, con 2 decimales como máximo. Por defecto, 1. |
+  | Tipo | Sí | Sí o no, cantidad o límite (RF-64). No se puede cambiar después de crearla. |
+  | Cantidad | Solo cantidad o límite | Número mayor que 0 y hasta 999.999, con 2 decimales como máximo. En una de límite, lo que no se debe superar hasta la fecha límite ("Ropa: 500 €"). |
+  | Unidad | Solo cantidad o límite | Texto libre corto, de 10 caracteres como máximo: "libros", "km"… |
+  | Incremento | Solo cantidad o límite | Número mayor que 0 y hasta 999.999, con 2 decimales como máximo. Por defecto, 1. |
   | Fecha límite | Sí | Un día posterior a aquel en que empieza la meta. No tiene valor por defecto, para que se elija a conciencia. |
   | Color | No | Uno de la paleta de los hábitos (RF-06), o ninguno. |
 
@@ -351,7 +354,8 @@ Una meta es algo que el usuario quiere conseguir antes de una fecha límite, a l
   - Están en dos grupos, como los hábitos (RF-12): las pendientes arriba y las conseguidas abajo. Dentro de cada grupo, primero la fecha límite más próxima y, a igualdad, el orden de creación.
   - Cada meta muestra su nombre y su progreso como un objetivo semanal (RF-46). Las pendientes indican además lo que queda hasta su fecha límite desde el día que se está viendo ("quedan 40 días", "queda 1 día", "último día"). Las conseguidas se muestran atenuadas.
   - Mientras no haya metas, el recuadro indica que todavía no hay ninguna y cómo crear una. Si las hay, pero ninguna en curso ese día, lo dice.
-- **RF-59.** Una meta de sí o no se marca y desmarca con un toque, y una de cantidad suma su incremento. Se consigue al alcanzar la cantidad, que se puede superar.
+- **RF-59.** Una meta de sí o no se marca y desmarca con un toque, y una de cantidad o de límite suma su incremento. Una de cantidad se consigue al alcanzar la cantidad, que se puede superar.
+  - Una de límite funciona como un hábito de límite (RF-64), hasta la fecha límite: está pendiente mientras está en curso, aunque se haya superado la cantidad. Al pasar su fecha límite, se consigue si lo acumulado no supera la cantidad (RF-61).
   - Se guarda un único total por meta, sin el día en que se hizo.
   - Se puede apuntar viendo un día en que la meta está en curso, siempre que no sea futuro. Así, si se olvidó apuntarla antes de su fecha límite, se puede hacer desde el calendario.
   - Los toques vibran como en los hábitos (RF-39).
@@ -359,22 +363,24 @@ Una meta es algo que el usuario quiere conseguir antes de una fecha límite, a l
 
   | Opción | Cuándo aparece |
   |--------|----------------|
-  | Restar el incremento (solo cantidad) | Cuando se puede apuntar (RF-59) |
-  | Escribir la cantidad exacta (solo cantidad) | Cuando se puede apuntar (RF-59) |
+  | Restar el incremento (solo cantidad o límite) | Cuando se puede apuntar (RF-59) |
+  | Escribir la cantidad exacta (solo cantidad o límite) | Cuando se puede apuntar (RF-59) |
   | Editar (RF-56) | Salvo si su fecha límite ya ha pasado |
   | Eliminar (RF-57) | Siempre |
 - **RF-61.** Al pasar su fecha límite, una meta se queda como conseguida o no conseguida y deja de aparecer en los días siguientes. Sigue visible en los días en que estuvo en curso.
-- **RF-62.** Una meta de cantidad pendiente indica en la página de Metas, junto a lo que queda (RF-58), cómo va frente a su **ritmo**: "al día", "2 libros por detrás" o "3 libros por delante".
+- **RF-62.** Una meta de cantidad o de límite pendiente indica en la página de Metas, junto a lo que queda (RF-58), cómo va frente a su **ritmo**: "al día", "2 libros por detrás" o "3 libros por delante"; en una de límite, "al día", "40 € de más" o "60 € de margen".
   - El ritmo reparte la cantidad a partes iguales entre los días de la meta, del primero a la fecha límite, ambos incluidos. A estas alturas tendría que llevarse la parte de los días ya terminados: el día en curso aún no cuenta, así que el primer día el ritmo es 0.
   - Solo se dice "por detrás" o "por delante" si la diferencia llega al menos a un incremento, y se indica en incrementos enteros, redondeando hacia abajo. Por debajo de un incremento, la meta va "al día": un día sin apuntar no debe parecer un retraso.
   - Se muestra solo viendo el día actual. Lo acumulado es un único total, sin el día en que se hizo (RF-59), así que en otro día no se sabría cuánto se llevaba entonces.
   - Una meta de sí o no no tiene ritmo: le basta con lo que queda. Una meta conseguida tampoco lo indica.
   - Es un reparto uniforme a propósito. Una meta que no avanza de forma lineal, como un entrenamiento que va de menos a más, puede ir "por detrás" sin que sea un problema.
+  - En una meta de límite el ritmo es lo que se podría llevar consumido sin pasarse, y cuenta también el día en curso, porque su parte ya se puede gastar: el primer día ya admite la parte de ese día. Va "de más" si lo acumulado supera el ritmo, y "de margen" si se queda por debajo, con la misma regla de incrementos enteros. Lo sigue indicando aunque haya superado la cantidad, hasta su fecha límite.
 - **RF-63.** La aplicación envía un **aviso de metas** los lunes a las 20:00, solo si a esa hora alguna meta en curso necesita atención:
-  - una meta de cantidad pendiente que va por detrás de su ritmo (RF-62), o
+  - una meta de cantidad pendiente que va por detrás de su ritmo (RF-62),
+  - una meta de límite que va de más frente a su ritmo (RF-62), o
   - una meta de sí o no pendiente a la que le quedan 7 días o menos, incluido el último.
 
-  El título es "Cómo van tus metas" y el texto nombra esas metas en el orden habitual de la página de Metas (RF-65): las de cantidad con lo que llevan y cuánto les falta para ir al día, y las de sí o no con lo que queda (por ejemplo, "Leer 8 de 24 libros, 2 por detrás · Media maratón, quedan 5 días"). Si son muchas, la lista se recorta como en RF-37 ("… y 2 más"). El aviso informa sin culpabilizar: no se avisa de ir por delante, que ya se ve en la página.
+  El título es "Cómo van tus metas" y el texto nombra esas metas en el orden habitual de la página de Metas (RF-65): las de cantidad con lo que llevan y cuánto les falta para ir al día, las de límite con lo que han consumido y cuánto llevan de más, y las de sí o no con lo que queda (por ejemplo, "Leer 8 de 24 libros, 2 por detrás · Ropa 340 de 500 €, 40 de más · Media maratón, quedan 5 días"). Si son muchas, la lista se recorta como en RF-37 ("… y 2 más"). El aviso informa sin culpabilizar: no se avisa de ir por delante, que ya se ve en la página.
 
   Al tocarlo se abre la aplicación en la página de Metas, en el día actual. No tiene botones, porque reúne varias metas. La hora es fija.
 
@@ -385,7 +391,7 @@ Funcionalidades descartadas por ahora, en orden aproximado de interés:
 1. Estadísticas: rachas, porcentaje de cumplimiento, calendario de actividad. Cuando existan, tendrán su opción en el menú (RF-32); hasta entonces el menú no la muestra.
 2. Widget en la pantalla de inicio para marcar hábitos.
 3. Más tipos de frecuencia en los hábitos. "3 veces por semana" se cubre con un objetivo semanal (ver [3.8](#38-objetivos-semanales)).
-4. Más tipos de hábito, y límites en los objetivos semanales ("como mucho 2 cenas fuera a la semana"). Un hábito de límite de 0 ("no fumar") también queda fuera: es un booleano en negativo y merece su propio diseño (RF-64).
+4. Más tipos de hábito, de objetivo semanal y de meta. Un límite de 0 ("no fumar") también queda fuera: es un sí o no en negativo y merece su propio diseño (RF-64).
 5. Reordenar manualmente los hábitos.
 6. Automatizaciones (registrar hábitos sin intervención del usuario).
 7. Compartir o comparar hábitos con amigos.

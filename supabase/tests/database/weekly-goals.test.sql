@@ -1,7 +1,7 @@
 -- The rules of the weekly goals (ADR-0022): valid values, one live row per natural key, and
 -- each user only with their own rows.
 begin;
-select plan(15);
+select plan(17);
 
 -- Two users: Ana (aaaa…) and Bea (bbbb…), each with a goal and its rows.
 insert into auth.users (id, email) values
@@ -17,6 +17,21 @@ insert into public.weekly_goal_versions (id, user_id, weekly_goal_id, effective_
 insert into public.weekly_goal_entries (id, user_id, weekly_goal_id, week, value) values
   ('aaaaaaaa-0000-4000-8000-000000000023', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'aaaaaaaa-0000-4000-8000-000000000021', '2026-11-16', 1),
   ('bbbbbbbb-0000-4000-8000-000000000023', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'bbbbbbbb-0000-4000-8000-000000000021', '2026-11-16', 1);
+
+-- A goal is boolean, quantitative or limit (ADR-0029).
+select throws_ok(
+  $$ insert into public.weekly_goals (id, user_id, name, type, recurring, first_week)
+     values (gen_random_uuid(), 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'Swim', 'daily', true, '2026-11-16') $$,
+  '23514', null,
+  'A goal is boolean, quantitative or limit'
+);
+select lives_ok(
+  $$ insert into public.weekly_goals (id, user_id, name, type, recurring, first_week)
+     values ('aaaaaaaa-0000-4000-8000-000000000029', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'Dinners out', 'limit', true, '2026-11-16') $$,
+  'A goal can be a limit goal'
+);
+-- Gone again, so that the tests below see only the rows above.
+delete from public.weekly_goals where id = 'aaaaaaaa-0000-4000-8000-000000000029';
 
 -- Weeks are Mondays.
 select throws_ok(

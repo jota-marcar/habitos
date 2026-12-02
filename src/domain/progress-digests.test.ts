@@ -179,6 +179,21 @@ describe("upcomingProgressDigests", () => {
     expect(digests).toEqual([]);
   });
 
+  test("a limit goal does not count: there is nothing to do, and it would warn every week (RF-49)", () => {
+    const digests = upcomingProgressDigests(
+      {
+        goals: [goal("dinners", { type: "limit" })],
+        versions: [
+          version("dinners", { target: 2, unit: "cenas", increment: 1 }),
+        ],
+        entries: [],
+      },
+      at("2026-11-10", "09:00"),
+    );
+
+    expect(digests).toEqual([]);
+  });
+
   test("a one-off goal only warns in its week (RF-48)", () => {
     const digests = upcomingProgressDigests(
       {

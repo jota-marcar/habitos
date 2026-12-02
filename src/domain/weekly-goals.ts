@@ -4,7 +4,7 @@
 // Every week is identified by its Monday.
 
 import type { LocalDate } from "./dates";
-import { isDone } from "./day";
+import { isTrackedDone } from "./day";
 import { later } from "./dates";
 import {
   normalizeAmounts,
@@ -220,7 +220,10 @@ function appearsIn(
   return monday === goal.archivedWeek && hasEntry;
 }
 
-/** The goals of `week`, in the order of `goals`, each with its total (RF-46). */
+/**
+ * The goals of `week`, in the order of `goals`, each with its total (RF-46). `today` only tells
+ * whether the week of a limit goal is over (RF-64).
+ */
 export function goalsForWeek(
   data: {
     readonly goals: readonly WeeklyGoal[];
@@ -228,6 +231,7 @@ export function goalsForWeek(
     readonly entries: readonly WeeklyGoalEntry[];
   },
   week: Week,
+  today: LocalDate,
 ): WeekGoal[] {
   const valueByGoal = new Map(
     data.entries
@@ -248,7 +252,7 @@ export function goalsForWeek(
       goal,
       version,
       value,
-      done: isDone(goal.type, version, value),
+      done: isTrackedDone(goal.type, version, value, week.end < today),
     });
   }
   return weekGoals;

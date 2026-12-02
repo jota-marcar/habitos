@@ -10,7 +10,7 @@
 import * as Haptics from "expo-haptics";
 
 import { isDone, isOverLimit } from "@/domain/day";
-import type { Amounts, HabitType } from "@/domain/tracked";
+import type { Amounts, TrackedType } from "@/domain/tracked";
 
 /** What a tap on a habit did to it. */
 type RecordedFeedback = "done" | "exceeded" | "changed";
@@ -20,7 +20,7 @@ type RecordedFeedback = "done" | "exceeded" | "changed";
  * (RF-39). A limit habit is never done by a tap: its day has to end (RF-64).
  */
 export function recordedFeedback(
-  type: HabitType,
+  type: TrackedType,
   amounts: Pick<Amounts, "target">,
   wasDone: boolean,
   value: number,

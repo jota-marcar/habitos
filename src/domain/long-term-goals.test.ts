@@ -295,6 +295,7 @@ describe("longTermGoalsForDay", () => {
         ],
       },
       TODAY,
+      TODAY,
     );
     expect(goals).toEqual([
       { goal: marathon, value: 0, done: false },
@@ -307,6 +308,7 @@ describe("longTermGoalsForDay", () => {
     const goals = longTermGoalsForDay(
       { goals: [app, books], entries: [] },
       TODAY,
+      TODAY,
     );
     expect(goals.map(({ goal: { id } }) => id)).toEqual(["app", "books"]);
   });
@@ -315,8 +317,41 @@ describe("longTermGoalsForDay", () => {
     const goals = longTermGoalsForDay(
       { goals: [marathon, books], entries: [] },
       TODAY,
+      TODAY,
     );
     expect(goals.map(({ goal: { id } }) => id)).toEqual(["marathon", "books"]);
+  });
+
+  describe("a limit goal (RF-64)", () => {
+    const clothes = goal({
+      id: "clothes",
+      type: "limit",
+      target: 500,
+      unit: "€",
+      increment: 10,
+      firstDay: localDate("2026-11-20"),
+      deadline: YESTERDAY,
+    });
+    const doneOn = (value: number, day: string, today: string) =>
+      longTermGoalsForDay(
+        {
+          goals: [clothes],
+          entries: [{ id: "e", longTermGoalId: "clothes", value }],
+        },
+        localDate(day),
+        localDate(today),
+      )[0].done;
+
+    test("is pending until its deadline has passed, even exceeded", () => {
+      expect(doneOn(0, "2026-11-24", "2026-11-24")).toBe(false);
+      expect(doneOn(600, "2026-11-22", "2026-11-24")).toBe(false);
+    });
+
+    test("once its deadline has passed, it is done if the target was not exceeded", () => {
+      expect(doneOn(500, "2026-11-24", "2026-11-25")).toBe(true);
+      expect(doneOn(510, "2026-11-24", "2026-11-25")).toBe(false);
+      expect(doneOn(0, "2026-11-20", "2026-11-25")).toBe(true);
+    });
   });
 });
 
@@ -384,6 +419,45 @@ describe("paceOf (RF-62)", () => {
   test("the last day counts all the days before it", () => {
     expect(paceOf(tenDays, 9, localDate("2026-11-29"))).toEqual({
       kind: "on_pace",
+    });
+  });
+
+  describe("of a limit goal", () => {
+    // Ten days to spend 100 € at most: 10 € a day.
+    const clothes = goal({
+      type: "limit",
+      target: 100,
+      unit: "€",
+      increment: 10,
+      firstDay: localDate("2026-11-20"),
+      deadline: localDate("2026-11-29"),
+    });
+    // On the 25th, the share of six days can be spent: the 20th to the 25th.
+
+    test("counts the day in progress: its share can already be spent", () => {
+      expect(paceOf(clothes, 60, TODAY)).toEqual({ kind: "on_pace" });
+      expect(paceOf(clothes, 10, localDate("2026-11-20"))).toEqual({
+        kind: "on_pace",
+      });
+    });
+
+    test("is behind with more consumed than its share, and ahead with less", () => {
+      expect(paceOf(clothes, 85, TODAY)).toEqual({
+        kind: "behind",
+        amount: 20,
+      });
+      expect(paceOf(clothes, 30, TODAY)).toEqual({ kind: "ahead", amount: 30 });
+    });
+
+    test("is still behind once its whole target is exceeded, until its deadline", () => {
+      expect(paceOf(clothes, 130, localDate("2026-11-29"))).toEqual({
+        kind: "behind",
+        amount: 30,
+      });
+    });
+
+    test("has no pace once its deadline has passed", () => {
+      expect(paceOf(clothes, 50, localDate("2026-11-30"))).toBeNull();
     });
   });
 });

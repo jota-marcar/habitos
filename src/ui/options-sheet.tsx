@@ -6,7 +6,7 @@ import { Alert } from "react-native";
 
 import { parseAmount } from "@/domain/amounts";
 import { exactAmount } from "@/domain/entries";
-import type { Amounts, HabitType } from "@/domain/tracked";
+import type { Amounts, TrackedType } from "@/domain/tracked";
 import type { HabitOption } from "@/domain/options";
 
 import { formatAmount, formatTrackedProgress } from "@/shared/format";
@@ -27,7 +27,7 @@ const ICONS: Readonly<
 interface OptionsItem {
   readonly id: string;
   readonly name: string;
-  readonly type: HabitType;
+  readonly type: TrackedType;
   readonly amounts: Amounts;
   readonly value: number;
   readonly options: readonly HabitOption[];

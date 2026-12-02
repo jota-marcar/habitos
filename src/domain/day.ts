@@ -6,7 +6,7 @@ import { weekdayOf, type LocalDate } from "./dates";
 import type { Entry } from "./entries";
 import { type Habit, type HabitVersion } from "./habits";
 import { versionOn } from "./versions";
-import { type Amounts, type HabitType, type TrackedType } from "./tracked";
+import { type Amounts, type TrackedType } from "./tracked";
 import { isScheduledOn } from "./schedule";
 
 export interface DayHabit {
@@ -20,10 +20,11 @@ export interface DayHabit {
 
 /**
  * A boolean habit, weekly goal or long-term goal is done when it is marked; a quantitative one,
- * when the accumulated amount reaches the target in force then (RF-16, RF-47, RF-59).
+ * when the accumulated amount reaches the target in force then (RF-16, RF-47, RF-59). A limit
+ * one is not done by what is recorded: see `isTrackedDone`.
  */
 export function isDone(
-  type: TrackedType,
+  type: Exclude<TrackedType, "limit">,
   version: Pick<Amounts, "target">,
   value: number,
 ): boolean {
@@ -32,8 +33,8 @@ export function isDone(
 }
 
 /**
- * What can still be consumed of a limit habit: its target minus what is recorded, negative once
- * the target is exceeded (RF-64).
+ * What can still be consumed of a limit habit, weekly goal or long-term goal: its target minus
+ * what is recorded, negative once the target is exceeded (RF-64).
  */
 export function availableOf(
   version: Pick<Amounts, "target">,
@@ -42,7 +43,7 @@ export function availableOf(
   return roundAmount((version.target ?? 0) - value);
 }
 
-/** Whether a limit habit has more recorded than its target (RF-64). Reaching it is fine. */
+/** Whether a limit one has more recorded than its target (RF-64). Reaching it is fine. */
 export function isOverLimit(
   version: Pick<Amounts, "target">,
   value: number,
@@ -51,27 +52,28 @@ export function isOverLimit(
 }
 
 /**
- * Whether a habit is done on `date`. A limit habit is only done once its day is over, if it
- * was not exceeded: until then there is still something to do, holding back (RF-64).
+ * Whether a habit, weekly goal or long-term goal is done, given whether what it is measured by
+ * (its day, its week or its deadline) is `over`. A limit one is only done once it is over, if
+ * it was not exceeded: until then there is still something to do, holding back (RF-64).
  */
-export function isHabitDone(
-  type: HabitType,
+export function isTrackedDone(
+  type: TrackedType,
   version: Pick<Amounts, "target">,
   value: number,
-  date: LocalDate,
-  today: LocalDate,
+  over: boolean,
 ): boolean {
-  if (type === "limit") return date < today && !isOverLimit(version, value);
+  if (type === "limit") return over && !isOverLimit(version, value);
   return isDone(type, version, value);
 }
 
 /**
- * How much of the day's goal is done, from 0 to 1 (RF-13). A boolean habit is either not done
- * or done; a quantitative one goes up with the amount and stays at 1 past the target. A limit
- * habit goes the other way: it starts full and empties with what is consumed (RF-64).
+ * How much of a habit, weekly goal or long-term goal is done, from 0 to 1 (RF-13). A boolean one
+ * is either not done or done; a quantitative one goes up with the amount and stays at 1 past the
+ * target. A limit one goes the other way: it starts full and empties with what is consumed
+ * (RF-64).
  */
 export function progressOf(
-  type: HabitType,
+  type: TrackedType,
   version: Pick<Amounts, "target">,
   value: number,
 ): number {
@@ -159,7 +161,7 @@ export function habitsForDay(
       habit,
       version,
       value,
-      done: isHabitDone(habit.type, version, value, date, today),
+      done: isTrackedDone(habit.type, version, value, date < today),
     });
   }
   return dayHabits;

@@ -3,14 +3,11 @@
 
 import { MAX_AMOUNT, isAmount } from "./amounts";
 
-/** The types of weekly goals and long-term goals. */
-export type TrackedType = "boolean" | "quantitative";
-
 /**
- * Habits can also be limit habits: an amount not to exceed in a day, with a unit and an
- * increment like a quantitative one (RF-64, ADR-0028).
+ * The types of habits, weekly goals and long-term goals. A limit one has an amount not to
+ * exceed, with a unit and an increment like a quantitative one (RF-64, ADR-0028, ADR-0029).
  */
-export type HabitType = TrackedType | "limit";
+export type TrackedType = "boolean" | "quantitative" | "limit";
 
 /**
  * The colors a habit, weekly goal or long-term goal can be given to tell it apart from others
@@ -101,7 +98,7 @@ function validateAmount(
 
 /** Boolean ones have no amounts; quantitative and limit ones need all of them. */
 export function validateAmounts(
-  type: HabitType,
+  type: TrackedType,
   amounts: Amounts,
 ): AmountsError[] {
   if (type === "boolean") {

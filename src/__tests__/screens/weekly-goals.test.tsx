@@ -300,6 +300,30 @@ describe("weekly goals (RF-42 to RF-50)", () => {
     await waitFor(() => expect(achievedNames()).toEqual(["Proyectos"]));
   });
 
+  test("a limit goal shows what is left, and stays pending even when exceeded (RF-64)", async () => {
+    await renderWeek();
+    await openNewGoal("Cenas fuera");
+    await fireEvent.press(screen.getByText("Límite"));
+    await fireEvent.changeText(screen.getByLabelText("Límite"), "2");
+    await fireEvent.changeText(screen.getByLabelText("Unidad"), "cenas");
+    await save();
+
+    const [goal] = await listWeeklyGoals(db);
+    expect(goal).toMatchObject({ name: "Cenas fuera", type: "limit" });
+    await screen.findByText("2 / 2 cenas");
+    for (const shown of ["1 / 2 cenas", "0 / 2 cenas", "+1 / 2 cenas"]) {
+      await fireEvent.press(screen.getByTestId(`goal-${goal.id}`));
+      await screen.findByText(shown);
+    }
+
+    await waitForTheMove();
+
+    expect(achievedNames()).toEqual([]);
+    expect(await listWeeklyGoalEntries(db, THIS_WEEK)).toEqual([
+      expect.objectContaining({ weeklyGoalId: goal.id, value: 3 }),
+    ]);
+  });
+
   test("the options subtract the increment and write the exact total", async () => {
     const prompt = jest.spyOn(Alert, "prompt").mockImplementation(() => {});
     await addHours();

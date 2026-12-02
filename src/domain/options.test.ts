@@ -119,6 +119,12 @@ describe("weeklyGoalOptions (RF-50)", () => {
     ).toEqual(["edit", "archive", "delete"]);
   });
 
+  test("a limit goal corrects what was consumed, like one with an amount (RF-64)", () => {
+    expect(weeklyGoalOptions(goal({ type: "limit" }), thisWeek, today)).toEqual(
+      ["decrement", "exact_amount", "edit", "archive", "delete"],
+    );
+  });
+
   test("nothing is recorded in a future week", () => {
     expect(weeklyGoalOptions(goal(), nextWeek, today)).toEqual([
       "edit",
@@ -189,6 +195,15 @@ describe("longTermGoalOptions (RF-60)", () => {
     expect(
       longTermGoalOptions(goal({ type: "boolean" }), today, today),
     ).toEqual(["edit", "delete"]);
+  });
+
+  test("a limit goal corrects what was consumed, like one with an amount (RF-64)", () => {
+    expect(longTermGoalOptions(goal({ type: "limit" }), today, today)).toEqual([
+      "decrement",
+      "exact_amount",
+      "edit",
+      "delete",
+    ]);
   });
 
   test("nothing is recorded on a future day", () => {

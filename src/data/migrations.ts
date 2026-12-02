@@ -191,6 +191,60 @@ const LIMIT_HABITS: Rebuild = {
   `,
 };
 
+// Limit weekly goals and long-term goals (ADR-0029): the third type reaches them too. Their
+// tables are rebuilt like the habits one, with the same columns in the same order.
+const LIMIT_GOALS: Rebuild = {
+  rebuild: `
+    CREATE TABLE weekly_goals_rebuilt (
+      id TEXT PRIMARY KEY NOT NULL,
+      name TEXT NOT NULL,
+      type TEXT NOT NULL CHECK (type IN ('boolean', 'quantitative', 'limit')),
+      color TEXT,
+      recurring INTEGER NOT NULL CHECK (recurring IN (0, 1)),
+      first_week TEXT NOT NULL CHECK (${isMonday("first_week")}),
+      archived_week TEXT CHECK (archived_week IS NULL OR ${isMonday("archived_week")}),
+      ${SYNC_COLUMNS},
+      CHECK (recurring = 1 OR archived_week IS NULL)
+    ) STRICT;
+
+    INSERT INTO weekly_goals_rebuilt
+      (id, name, type, color, recurring, first_week, archived_week, updated_at, deleted,
+       pending_sync)
+    SELECT id, name, type, color, recurring, first_week, archived_week, updated_at, deleted,
+      pending_sync
+    FROM weekly_goals;
+
+    DROP TABLE weekly_goals;
+
+    ALTER TABLE weekly_goals_rebuilt RENAME TO weekly_goals;
+
+    CREATE TABLE long_term_goals_rebuilt (
+      id TEXT PRIMARY KEY NOT NULL,
+      name TEXT NOT NULL,
+      type TEXT NOT NULL CHECK (type IN ('boolean', 'quantitative', 'limit')),
+      color TEXT,
+      target REAL,
+      unit TEXT,
+      increment REAL,
+      first_day TEXT NOT NULL,
+      deadline TEXT NOT NULL,
+      ${SYNC_COLUMNS},
+      CHECK (deadline > first_day)
+    ) STRICT;
+
+    INSERT INTO long_term_goals_rebuilt
+      (id, name, type, color, target, unit, increment, first_day, deadline, updated_at, deleted,
+       pending_sync)
+    SELECT id, name, type, color, target, unit, increment, first_day, deadline, updated_at,
+      deleted, pending_sync
+    FROM long_term_goals;
+
+    DROP TABLE long_term_goals;
+
+    ALTER TABLE long_term_goals_rebuilt RENAME TO long_term_goals;
+  `,
+};
+
 /**
  * A migration that drops a table other tables refer to and creates it again (see `migrate`).
  * Every other migration is just its SQL.
@@ -210,6 +264,7 @@ export const MIGRATIONS: readonly Migration[] = [
   QUERY_INDEXES,
   LONG_TERM_GOALS,
   LIMIT_HABITS,
+  LIMIT_GOALS,
 ];
 
 /** The version of the schema of `db`: 0 for a new database. */

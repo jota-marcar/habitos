@@ -1,7 +1,8 @@
 // Long-term goal digests: a warning a week, at a fixed time, that names the goals that need
-// attention: those with an amount that are behind their pace, and the yes-or-no ones close to
-// their deadline (RF-63). Like reminders, they are local notifications scheduled ahead
-// (ADR-0005), so a digest has to be cancelled as soon as no goal needs attention.
+// attention: those with an amount that are behind their pace (a limit one, with more consumed
+// than its share), and the yes-or-no ones close to their deadline (RF-63). Like reminders, they
+// are local notifications scheduled ahead (ADR-0005), so a digest has to be cancelled as soon as
+// no goal needs attention.
 
 import { addDays, type LocalDate } from "./dates";
 import {
@@ -40,7 +41,10 @@ export type GoalNeedingAttention = DayLongTermGoal &
         readonly reason: "behind";
         /** The amount of the goal: a goal with a pace always has one. */
         readonly target: number;
-        /** How much it lacks to be on pace, in whole increments. */
+        /**
+         * How far it is from its pace, in whole increments: what a quantitative goal lacks, or
+         * what a limit one has consumed beyond its share.
+         */
         readonly amount: number;
       }
     | { readonly reason: "deadline"; readonly daysLeft: number }
@@ -91,7 +95,8 @@ export function upcomingLongTermGoalDigests(
     .filter((date) => date > now.date || (date === now.date && time > now.time))
     .slice(0, UPCOMING_LONG_TERM_GOAL_MOMENTS)
     .flatMap((date) => {
-      const goals = longTermGoalsForDay(data, date).flatMap((dayGoal) => {
+      // The day of the digest stands for the current one: it is never past.
+      const goals = longTermGoalsForDay(data, date, date).flatMap((dayGoal) => {
         const attention = attentionOf(dayGoal, date);
         return attention === null ? [] : [attention];
       });

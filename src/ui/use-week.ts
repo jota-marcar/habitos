@@ -68,11 +68,12 @@ export function useWeek(monday: LocalDate): WeekPage {
           listWeeklyGoalVersions(db),
           listWeeklyGoalEntries(db, week),
         ]);
+        const currentDay = today();
         const weekGoals = goalsForWeek(
           { goals: allGoals, versions, entries },
           weekOf(week),
+          currentDay,
         );
-        const currentDay = today();
         return {
           items: weekGoals,
           // Like the habits, a goal still counts while it can be edited: not archived.

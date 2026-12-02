@@ -23,12 +23,7 @@ import { syncSoon } from "@/sync/app-sync";
 
 import { Button, FormHeader, Section, ToggleChip } from "./components";
 import { useDatabase } from "./database";
-import {
-  AmountsSection,
-  HABIT_TYPE_OPTIONS,
-  NameSection,
-  messagesByField,
-} from "./form-sections";
+import { AmountsSection, NameSection, messagesByField } from "./form-sections";
 import { WEEKDAY_INITIALS, WEEKDAY_NAMES } from "@/shared/format";
 import {
   addReminderTime,
@@ -163,7 +158,6 @@ export function HabitFormScreen({
 
       <AmountsSection
         editing={editing}
-        typeOptions={HABIT_TYPE_OPTIONS}
         values={values}
         error={messages.amounts}
         targetPlaceholder="2"

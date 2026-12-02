@@ -51,7 +51,7 @@ export function weeklyGoalOptions(
   today: LocalDate,
 ): HabitOption[] {
   const options: HabitOption[] = [];
-  if (goal.type === "quantitative" && canRecordOn(week.start, today)) {
+  if (goal.type !== "boolean" && canRecordOn(week.start, today)) {
     options.push("decrement", "exact_amount");
   }
   if (canEditWeeklyGoal(goal, today)) options.push("edit");
@@ -75,7 +75,7 @@ export function longTermGoalOptions(
   today: LocalDate,
 ): HabitOption[] {
   const options: HabitOption[] = [];
-  if (goal.type === "quantitative" && canRecordLongTermGoal(goal, day, today)) {
+  if (goal.type !== "boolean" && canRecordLongTermGoal(goal, day, today)) {
     options.push("decrement", "exact_amount");
   }
   if (canEditLongTermGoal(goal, today)) options.push("edit");
