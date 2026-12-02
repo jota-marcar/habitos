@@ -105,7 +105,7 @@ Convenciones del dominio:
   - `ui/amounts-form.ts`: las cantidades tal como las escribe el usuario en un formulario.
   - `ui/use-held-options.ts`: la hoja de opciones de una página y el elemento que se mantuvo pulsado.
   - `domain/order.ts`: los grupos de pendientes y conseguidos de las páginas de objetivos y de metas (`groupGoals`, `settleGoals`), que mantienen el orden en que llegan.
-  - `ui/horizon-pages.tsx`: lo que muestra cada página en su recuadro, la lista o el texto de cuando no hay nada.
+  - `ui/horizon-pages.tsx`: lo que muestra cada página en su recuadro, la lista o el texto de cuando no hay nada. El texto de cuando no hay nada es `EmptyState` (`ui/components.tsx`), que usan también las estadísticas.
   - `ui/use-reveal-end.ts`: el desplazamiento del formulario que deja a la vista un selector nativo abierto al final, como el de la hora de un recordatorio o el calendario de la fecha límite.
 
 Las pantallas están en `src/app/` porque es la ubicación de la plantilla de Expo; dentro solo van rutas, y los tests van fuera (en `src/__tests__/` o junto al código que prueban, fuera de `src/app/`). Los de las pantallas están en `src/__tests__/screens/`, uno por funcionalidad, y comparten `harness.tsx`: los mocks de los módulos nativos, del reloj y de los servicios, y las utilidades. Cada test lo importa antes que nada, porque un módulo que se cargue antes que los mocks se queda con los reales. Los imports usan el alias `@/` → `src/`.
@@ -258,8 +258,8 @@ Decisiones del modelo:
 
 ### Estadísticas
 
-1. La pantalla es un modal, como Ajustes. Al abrirse lee de la base local los hábitos, sus versiones y sus registros, sin caché ([ADR-0031](adr/0031-estadisticas-calculadas-en-el-dispositivo-sin-libreria-de-graficos.md)).
-2. El dominio recorre los días terminados del periodo y decide, con las mismas reglas que la vista del día, qué hábitos tocaban y cuáles se cumplieron. Con eso calcula los porcentajes de todos, de cada color y de cada hábito, y los patrones de las últimas 12 semanas (RF-67 a RF-71).
+1. La pantalla es un modal, como Ajustes. Al abrirse lee de la base local los hábitos, sus versiones y sus registros desde el primer día de cualquier hábito hasta ayer, sin caché, y vuelve a leerlos si una sincronización trae cambios ([ADR-0031](adr/0031-estadisticas-calculadas-en-el-dispositivo-sin-libreria-de-graficos.md)). Cambiar de periodo o de color no lee nada: se vuelve a calcular en memoria (`ui/use-statistics.ts`).
+2. El dominio (`domain/statistics.ts`) recorre los días terminados del periodo y decide, con las mismas reglas que la vista del día, qué hábitos tocaban y cuáles se cumplieron (`dueDays`). La regla de un hábito en un día es `habitOnDay` (`domain/day.ts`), la misma que usa `habitsForDay`, así que un cambio en ella cambia a la vez la lista y las estadísticas. Los registros se agrupan por hábito y por día una sola vez. Con esos días calcula los porcentajes de todos, de cada color, de cada hábito y de cada día de la semana (`statisticsOf`, RF-67 a RF-70). Los patrones de las últimas 12 semanas (RF-71) llegarán en otro Pull Request.
 3. Las barras por día de la semana son vistas propias, sin librería de gráficos, así que las estadísticas salen por OTA.
 
 ### Recordatorios

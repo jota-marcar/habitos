@@ -19,7 +19,7 @@ La `0.6.0` llegó a los probadores el 2026-12-02 como actualización del binario
 
 1. **Hábitos puntuales** ([ADR-0030](adr/0030-habitos-puntuales-como-habitos-con-una-columna-recurring.md)): en un Pull Request, sin publicar. Lleva la migración `20261202180000_one_off_habits`, que hay que aplicar en `habitos-dev` y en `habitos` antes de publicar la OTA, y una migración local, así que la OTA **no se puede deshacer**.
 2. **Cambios generales en la aplicación:** por definir y debatir con el usuario.
-3. **Estadísticas** ([IDEA-06](ideas.md#idea-06-estadísticas)): aprobadas el 2026-12-02, en la sección 3.10 de la especificación (RF-66 a RF-71). Se implementan en dos Pull Requests, primero el porcentaje de cumplimiento con la pantalla y después los patrones. Sin librería de gráficos ni migraciones, así que salen por OTA ([ADR-0031](adr/0031-estadisticas-calculadas-en-el-dispositivo-sin-libreria-de-graficos.md)).
+3. **Estadísticas** ([IDEA-06](ideas.md#idea-06-estadísticas)): aprobadas el 2026-12-02, en la sección 3.10 de la especificación (RF-66 a RF-71). El porcentaje de cumplimiento con la pantalla (RF-66 a RF-70) está en un Pull Request, sin publicar; los patrones (RF-71), después, en otro. Sin librería de gráficos ni migraciones, así que salen por OTA ([ADR-0031](adr/0031-estadisticas-calculadas-en-el-dispositivo-sin-libreria-de-graficos.md)).
 4. **Ideas por debatir:** las propuestas sin decidir están en [ideas.md](ideas.md), que se revisa a medida que avanza el desarrollo.
 5. **Pendiente de la auditoría del 2026-11-22:** TypeScript más estricto (C5: `noUncheckedIndexedAccess` y `no-floating-promises`). Las otras 46 propuestas están resueltas.
 

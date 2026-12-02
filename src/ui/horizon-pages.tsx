@@ -2,8 +2,6 @@
 // goals of a week (RF-46) or the long-term goals in progress (RF-58), or, while it has none, what
 // to do about it (RF-40, RF-58).
 
-import { StyleSheet, Text, View } from "react-native";
-
 import type { LocalDate } from "@/domain/dates";
 import type { DayHabit } from "@/domain/day";
 import {
@@ -15,7 +13,7 @@ import type { DayGroups } from "@/domain/order";
 import type { WeekGoal } from "@/domain/weekly-goals";
 
 import { formatDaysLeft, formatPace } from "@/shared/format";
-import { fontSize, spacing, useColors } from "./theme";
+import { EmptyState } from "./components";
 import {
   TrackedList,
   type ListScrollProps,
@@ -84,21 +82,6 @@ const longTermGoalItem =
 const isEmpty = <T,>(groups: DayGroups<T>) =>
   groups.pending.length === 0 && groups.done.length === 0;
 
-/** What a page says while it has nothing to show, and how to create something if it never had. */
-function EmptyPage({ title, hint }: { title: string; hint?: string }) {
-  const colors = useColors();
-  return (
-    <View style={styles.empty}>
-      <Text style={[styles.emptyTitle, { color: colors.text }]}>{title}</Text>
-      {hint === undefined ? null : (
-        <Text style={[styles.emptyHint, { color: colors.textSecondary }]}>
-          {hint}
-        </Text>
-      )}
-    </View>
-  );
-}
-
 export function HabitsPage({
   day,
   isToday,
@@ -109,7 +92,7 @@ export function HabitsPage({
   if (groups === null) return null;
   if (isEmpty(groups)) {
     return (
-      <EmptyPage
+      <EmptyState
         title={
           !hasAny
             ? "Todavía no tienes hábitos."
@@ -147,7 +130,7 @@ export function WeeklyPage({
   if (groups === null) return null;
   if (isEmpty(groups)) {
     return (
-      <EmptyPage
+      <EmptyState
         title={
           !hasAny
             ? "Todavía no tienes objetivos semanales."
@@ -181,7 +164,7 @@ export function LongTermPage({
   if (groups === null) return null;
   if (isEmpty(groups)) {
     return (
-      <EmptyPage
+      <EmptyState
         title={
           !hasAny
             ? "Todavía no tienes metas."
@@ -204,15 +187,3 @@ export function LongTermPage({
     />
   );
 }
-
-const styles = StyleSheet.create({
-  empty: {
-    alignItems: "center",
-    flex: 1,
-    gap: spacing.sm,
-    justifyContent: "center",
-    padding: spacing.xl,
-  },
-  emptyTitle: { fontSize: fontSize.body, textAlign: "center" },
-  emptyHint: { fontSize: fontSize.caption, textAlign: "center" },
-});

@@ -10,6 +10,8 @@ import {
   formatFullDate,
   formatMonthTitle,
   formatPace,
+  formatPercent,
+  formatRateCount,
   formatLimitProgress,
   formatProgress,
   formatTrackedProgress,
@@ -126,4 +128,9 @@ test("formatTrackedProgress follows the type: nothing for sí o no", () => {
   expect(formatTrackedProgress("boolean", 1, amounts)).toBeNull();
   expect(formatTrackedProgress("quantitative", 1, amounts)).toBe("1 / 3 h");
   expect(formatTrackedProgress("limit", 1, amounts)).toBe("2 / 3 h");
+});
+
+test("formatPercent and formatRateCount write a completion rate (RF-67)", () => {
+  expect(formatPercent(82)).toBe("82 %");
+  expect(formatRateCount({ done: 96, due: 120 })).toBe("96 de 120");
 });

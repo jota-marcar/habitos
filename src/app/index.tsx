@@ -170,6 +170,11 @@ export default function Today() {
     });
   };
 
+  const openStatistics = () => {
+    menu.close();
+    router.push("/statistics");
+  };
+
   const openSettings = () => {
     menu.close();
     router.push("/settings");
@@ -295,6 +300,12 @@ export default function Today() {
           fallbackIcon="+"
           label="Crear"
           onPress={create}
+        />
+        <SheetOption
+          icon="chart.bar"
+          fallbackIcon="▥"
+          label="Estadísticas"
+          onPress={openStatistics}
         />
         <SheetOption
           icon="gearshape"
