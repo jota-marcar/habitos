@@ -33,7 +33,7 @@ Cada ADR documenta una decisión técnica importante: el contexto, las opciones 
 | [0027](0027-metas-en-dos-tablas-propias-sin-versiones-con-un-total-por-meta.md) | Metas en dos tablas propias, sin versiones, con un total por meta | Aceptado |
 | [0028](0028-habitos-de-limite-como-tercer-tipo-de-habito.md) | Hábitos de límite como tercer tipo de hábito | Aceptado |
 | [0029](0029-limites-en-los-objetivos-semanales-y-las-metas-con-el-mismo-tipo-que-los-habitos.md) | Límites en los objetivos semanales y las metas, con el mismo tipo que los hábitos | Aceptado |
-| [0030](0030-habitos-puntuales-como-habitos-con-una-columna-recurring.md) | Hábitos puntuales como hábitos con una columna recurring | Propuesto |
+| [0030](0030-habitos-puntuales-como-habitos-con-una-columna-recurring.md) | Hábitos puntuales como hábitos con una columna recurring | Aceptado |
 | [0031](0031-estadisticas-calculadas-en-el-dispositivo-sin-libreria-de-graficos.md) | Estadísticas calculadas en el dispositivo sin librería de gráficos | Propuesto |
 
 ## Plantilla
