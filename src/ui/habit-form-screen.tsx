@@ -182,7 +182,11 @@ export function HabitFormScreen({
         onChange={update}
       />
 
-      <Section title="Días" error={messages.scheduledDays}>
+      <Section
+        title="Días"
+        // A one-off habit has no days to choose: their error no longer applies.
+        error={values.recurring ? messages.scheduledDays : undefined}
+      >
         {editing ? null : (
           <SwitchRow
             label="Repetir cada semana"
