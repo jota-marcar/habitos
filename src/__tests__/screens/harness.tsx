@@ -19,6 +19,7 @@ import Today from "@/app/index";
 import EditHabit from "@/app/habits/[id]/edit";
 import NewHabit from "@/app/habits/new";
 import Settings from "@/app/settings";
+import Statistics from "@/app/statistics";
 import SignIn from "@/app/sign-in";
 import EditLongTermGoal from "@/app/long-term-goals/[id]/edit";
 import NewLongTermGoal from "@/app/long-term-goals/new";
@@ -356,6 +357,7 @@ export async function renderApp(initialUrl = "/") {
       "long-term-goals/new": NewLongTermGoal,
       "long-term-goals/[id]/edit": EditLongTermGoal,
       settings: Settings,
+      statistics: Statistics,
       "sign-in": SignIn,
     },
     { initialUrl },

@@ -139,8 +139,7 @@ export function habitsForDay(
   date: LocalDate,
   today: LocalDate,
 ): DayHabit[] {
-  const weekday = weekdayOf(date);
-  const versionsByHabit = groupBy(data.versions, (v) => v.habitId);
+  const versionsByHabit = versionsByHabitOf(data.versions);
   const valueByHabit = new Map(
     data.entries
       .filter((e) => e.date === date)
@@ -149,24 +148,55 @@ export function habitsForDay(
 
   const dayHabits: DayHabit[] = [];
   for (const habit of data.habits) {
-    if (habit.createdOn > date) continue;
-
-    const hasEntry = valueByHabit.has(habit.id);
-    if (isRetiredOn(habit, date, hasEntry)) continue;
-
-    const version = versionOn(versionsByHabit.get(habit.id) ?? [], date);
-    if (version === null) continue;
-    if (!hasEntry && !isScheduledOn(version.scheduledDays, weekday)) continue;
-
-    const value = valueByHabit.get(habit.id) ?? 0;
-    dayHabits.push({
+    const dayHabit = habitOnDay(
       habit,
-      version,
-      value,
-      done: isTrackedDone(habit.type, version, value, date < today),
-    });
+      versionsByHabit.get(habit.id) ?? [],
+      valueByHabit.get(habit.id),
+      date,
+      today,
+    );
+    if (dayHabit !== null) dayHabits.push(dayHabit);
   }
   return dayHabits;
+}
+
+/** The versions of each habit, by the id of the habit. */
+export function versionsByHabitOf(
+  versions: readonly HabitVersion[],
+): Map<string, HabitVersion[]> {
+  return groupBy(versions, (v) => v.habitId);
+}
+
+/**
+ * How `habit` is on `date`, or null if it is not shown that day: the rule of `habitsForDay` for
+ * a single habit. `versions` are those of the habit, and `value` what is recorded that day, or
+ * undefined if it has no entry. The statistics count the days with the same rule (ADR-0031).
+ */
+export function habitOnDay(
+  habit: Habit,
+  versions: readonly HabitVersion[],
+  value: number | undefined,
+  date: LocalDate,
+  today: LocalDate,
+): DayHabit | null {
+  if (habit.createdOn > date) return null;
+
+  const hasEntry = value !== undefined;
+  if (isRetiredOn(habit, date, hasEntry)) return null;
+
+  const version = versionOn(versions, date);
+  if (version === null) return null;
+  if (!hasEntry && !isScheduledOn(version.scheduledDays, weekdayOf(date))) {
+    return null;
+  }
+
+  const recorded = value ?? 0;
+  return {
+    habit,
+    version,
+    value: recorded,
+    done: isTrackedDone(habit.type, version, recorded, date < today),
+  };
 }
 
 /**

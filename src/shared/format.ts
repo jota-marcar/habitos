@@ -4,6 +4,7 @@ import type { Month } from "@/domain/calendar";
 import { weekdayOf, type LocalDate, type Weekday } from "@/domain/dates";
 import type { Pace } from "@/domain/long-term-goals";
 import { availableOf } from "@/domain/day";
+import type { CompletionRate } from "@/domain/statistics";
 import type { Amounts, TrackedType, TrackedColor } from "@/domain/tracked";
 import type { Week } from "@/domain/weeks";
 
@@ -185,4 +186,17 @@ export function formatPace(
   const behind = pace.kind === "behind";
   if (type === "limit") return `${amount} ${behind ? "de más" : "de margen"}`;
   return `${amount} ${behind ? "por detrás" : "por delante"}`;
+}
+
+/**
+ * A whole percent (RF-67): "82 %", with a space that does not break, so that the sign never
+ * goes to another line.
+ */
+export function formatPercent(percent: number): string {
+  return `${percent}\u00a0%`;
+}
+
+/** The times a completion rate is based on (RF-67): "96 de 120". */
+export function formatRateCount(rate: CompletionRate): string {
+  return `${rate.done} de ${rate.due}`;
 }

@@ -316,6 +316,24 @@ export function ColorButton({
   );
 }
 
+/**
+ * What a screen or a page says while it has nothing to show and, if it never had anything, how
+ * to create something (RF-40, RF-58, RF-69).
+ */
+export function EmptyState({ title, hint }: { title: string; hint?: string }) {
+  const colors = useColors();
+  return (
+    <View style={styles.empty}>
+      <Text style={[styles.emptyTitle, { color: colors.text }]}>{title}</Text>
+      {hint === undefined ? null : (
+        <Text style={[styles.emptyHint, { color: colors.textSecondary }]}>
+          {hint}
+        </Text>
+      )}
+    </View>
+  );
+}
+
 // Wide enough for an amount or a unit such as "páginas"; longer text scrolls inside.
 const FIELD_BOX_WIDTH = 120;
 
@@ -388,4 +406,13 @@ const styles = StyleSheet.create({
     height: SWATCH_COLOR_SIZE,
     width: SWATCH_COLOR_SIZE,
   },
+  empty: {
+    alignItems: "center",
+    flex: 1,
+    gap: spacing.sm,
+    justifyContent: "center",
+    padding: spacing.xl,
+  },
+  emptyTitle: { fontSize: fontSize.body, textAlign: "center" },
+  emptyHint: { fontSize: fontSize.caption, textAlign: "center" },
 });

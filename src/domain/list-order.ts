@@ -29,6 +29,10 @@ export interface Labeled {
 // their value, so "Leer 2" goes before "Leer 10".
 const names = new Intl.Collator("es", { sensitivity: "base", numeric: true });
 
+/** Compares two names as the alphabetical order does (RF-65). */
+export const compareNames = (a: string, b: string): number =>
+  names.compare(a, b);
+
 // The colors go in the order of the palette, and the items without one at the end.
 const colorRank = (color: TrackedColor | null) =>
   color === null ? TRACKED_COLORS.length : TRACKED_COLORS.indexOf(color);
@@ -36,7 +40,7 @@ const colorRank = (color: TrackedColor | null) =>
 const COMPARE: Record<ListOrder, (a: Labeled, b: Labeled) => number> = {
   usual: () => 0,
   color: (a, b) => colorRank(a.color) - colorRank(b.color),
-  name: (a, b) => names.compare(a.name, b.name),
+  name: (a, b) => compareNames(a.name, b.name),
 };
 
 /**

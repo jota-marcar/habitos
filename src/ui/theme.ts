@@ -57,6 +57,8 @@ export const fontSize = {
   heading: 20,
   title: 22,
   large: 28,
+  /** The completion rate of every habit, at the top of the statistics (RF-69). */
+  display: 56,
 } as const;
 
 /**

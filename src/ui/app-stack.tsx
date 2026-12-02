@@ -57,6 +57,10 @@ export function AppStack() {
           options={{ title: "Editar meta", presentation: "modal" }}
         />
         <Stack.Screen
+          name="statistics"
+          options={{ title: "Estadísticas", presentation: "modal" }}
+        />
+        <Stack.Screen
           name="settings"
           options={{ title: "Ajustes", presentation: "modal" }}
         />
