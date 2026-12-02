@@ -100,24 +100,22 @@ Este contexto sale del análisis del 2026-11-25 frente a Recordatorios de Apple 
 ## IDEA-06. Estadísticas
 
 - **Propuesta:** el 2026-11-25, por el usuario.
-- **Estado:** por debatir.
-- **Qué se propone:** mostrar lo registrado. Hay que valorar su alcance, cómo hacerlas y qué gráficos mostrar.
-- **Puntos a debatir:**
-  - **Alcance.** Hay varias opciones:
-    - por hábito o de todos a la vez,
-    - solo los hábitos o también los objetivos semanales y las metas,
-    - qué periodo mostrar: semana, mes, año o desde el principio.
-  - **Qué mostrar.** Hay varias opciones:
-    - un calendario de cumplimiento por hábito (cada día, cumplido o no),
-    - el porcentaje de cumplimiento,
-    - las rachas,
-    - gráficos de cantidad para los cuantitativos.
-    Las rachas motivan, pero romper una puede desanimar.
-  - **Cómo se cuenta.** El porcentaje tiene que contar solo los días programados de cada momento: los días programados cambian con el tiempo (RF-09). También hay que decidir qué pasa con los hábitos archivados.
-  - **Dónde se ven.** Puede ser una opción del menú, como prevé el punto 1 de "Fuera del alcance", o la opción de cada hábito (RF-34).
-  - **El minimalismo.** Una sola vista sencilla puede bastar para cerrar el ciclo de "apunto y me doy cuenta" de la visión.
-- **Datos:** el historial completo ya se guarda (RF-29).
-- **Coste aproximado:** depende de los gráficos. Si necesitan una librería nativa nueva, hace falta un build.
+- **Estado:** aprobada el 2026-12-02. Está en la sección 3.10 de la especificación (RF-66 a RF-71).
+- **Qué se propuso:** mostrar lo registrado. El 2026-12-02 el usuario lo concretó: una pantalla nueva desde el menú, con un porcentaje de cumplimiento global, el de cada hábito o el de todos los hábitos de un color, y patrones que se le hagan saber, como un hábito que suele fallar los martes.
+- **Qué se debatió:**
+  - **Cómo se cuenta.** Solo los días programados de cada momento (RF-09) y solo los días terminados: si contara el día actual, el porcentaje bajaría cada mañana, y uno de límite no se cumple hasta que acaba el día. Un cuantitativo a medias no cuenta como cumplido, igual que en la lista. Un límite sin apuntar sí cuenta como cumplido, como dice RF-64, aunque eso haga parecer perfecto a quien se olvida de apuntar.
+  - **El porcentaje de varios hábitos.** La suma de todas las veces, no la media de los porcentajes, para que un hábito de un solo día no pese como uno diario. Junto al porcentaje se muestran las veces en que se basa ("96 de 120"), para que un "3 de 3" no engañe.
+  - **Los archivados y los puntuales.** Lo que se hizo, pasó: los archivados cuentan hasta que se archivaron. Los puntuales cuentan en los totales, pero listarlos llenaría la lista de porcentajes de 0 o de 100.
+  - **El periodo.** Un porcentaje de todo el historial apenas se mueve con el tiempo. Se eligió un selector de 30 días, 90 días o todo, que empieza en 30 días.
+  - **Dónde se ven.** Una opción del menú en los tres horizontes, porque un menú que cambia de opciones según la página despista (RF-33). Seleccionar un color reutiliza el gesto de elegir el color de un hábito.
+  - **Los patrones.** Con pocos datos aparecen patrones falsos, y uno falso hace desconfiar de los verdaderos. Por eso se buscan en una ventana fija de 12 semanas, con mínimos de días y de diferencia, y cada frase dice en qué se basa. Se descartaron los patrones por horas, porque los registros no guardan a qué hora se apuntan, y las correlaciones entre hábitos, que con tan pocos datos serían casi siempre ruido.
+  - **Los gráficos.** Basta una barra por día de la semana, que se dibuja sin librería: sin una librería nativa, las estadísticas salen por OTA ([ADR-0031](adr/0031-estadisticas-calculadas-en-el-dispositivo-sin-libreria-de-graficos.md)).
+- **Qué se decidió:**
+  - **Solo los hábitos.** Los objetivos semanales y las metas ya muestran su progreso en su página.
+  - **Una pantalla de Estadísticas (RF-66 a RF-70):** el porcentaje de todos los hábitos, una fila de colores para ver solo los de uno, la lista de hábitos de menor a mayor porcentaje y, al tocar uno, su detalle con una barra por día de la semana.
+  - **Tres tipos de patrón (RF-71):** el día flojo de un hábito, el día flojo en general y la tendencia de un hábito, que también avisa de las subidas.
+  - **Quedan fuera** las rachas, el calendario de actividad, los gráficos de cantidad y los avisos con patrones (sección 4, punto 1).
+  - Se implementa en dos Pull Requests: primero el porcentaje y la pantalla, y después los patrones.
 
 ## IDEA-07. Avisos de ritmo
 
@@ -140,5 +138,5 @@ Es una propuesta, pendiente de debate:
 
 1. **IDEA-02.** Aprobada: sale con la `0.4.0`.
 2. **IDEA-07 e IDEA-01.** Aprobadas juntas, porque ambas tratan de los avisos y de cuántos recibe el usuario.
-3. **IDEA-06.**
+3. **IDEA-06.** Aprobada el 2026-12-02.
 4. **IDEA-04 e IDEA-03.** Juntas, en el mismo build, con lo que digan los probadores.
