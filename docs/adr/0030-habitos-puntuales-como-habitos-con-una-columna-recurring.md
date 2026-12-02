@@ -1,6 +1,6 @@
 # ADR-0030: Hábitos puntuales como hábitos con una columna recurring
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado
 - **Fecha:** 2026-12-02
 
 ## Contexto
