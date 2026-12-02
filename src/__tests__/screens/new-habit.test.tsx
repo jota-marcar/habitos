@@ -81,6 +81,29 @@ describe("new habit", () => {
     ]);
   });
 
+  test("a form left open past midnight says the new day, the one it saves", async () => {
+    await openForm();
+    await fireEvent(
+      screen.getByLabelText("Repetir cada semana"),
+      "valueChange",
+      false,
+    );
+    expect(screen.getByText("Solo hoy")).toBeTruthy();
+
+    // Midnight comes within a day, whatever the time the test runs at.
+    mockState.today = "2026-11-13";
+    await act(async () => {
+      jest.advanceTimersByTime(24 * 60 * 60 * 1000);
+    });
+
+    await fireEvent.changeText(screen.getByLabelText("Nombre"), "Compra");
+    expect(screen.getByText("Solo hoy")).toBeTruthy();
+    await save();
+    expect(await listHabits(db)).toEqual([
+      expect.objectContaining({ createdOn: "2026-11-13" }),
+    ]);
+  });
+
   test("a recurring habit shows the days again, as they were", async () => {
     await openForm();
 

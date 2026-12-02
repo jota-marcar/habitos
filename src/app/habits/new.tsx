@@ -3,11 +3,12 @@
 // habit is due that day only.
 
 import { useLocalSearchParams } from "expo-router";
+import { useEffect, useState } from "react";
 
 import { addHabit } from "@/data/habits-repository";
 import { parseLocalDate } from "@/domain/dates";
 import { startOfNewHabit } from "@/domain/habits";
-import { newId, today } from "@/shared/clock";
+import { msUntilTomorrow, newId, today } from "@/shared/clock";
 import { useDatabase } from "@/ui/database";
 import { showDayOnReturn } from "@/ui/day-on-return";
 import {
@@ -21,6 +22,12 @@ export default function NewHabit() {
   const { day } = useLocalSearchParams<{ day?: string }>();
   const db = useDatabase();
   const shown = (day === undefined ? null : parseLocalDate(day)) ?? today();
+  // At midnight the form is drawn again, so that the day it says is the one it saves.
+  const [current, setCurrent] = useState(today);
+  useEffect(() => {
+    const timer = setTimeout(() => setCurrent(today()), msUntilTomorrow());
+    return () => clearTimeout(timer);
+  }, [current]);
 
   const create = async (values: HabitFormValues) => {
     // The start is computed again: the form may have stayed open past midnight.
