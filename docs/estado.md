@@ -9,7 +9,7 @@ Qué hay publicado, qué viene ahora y qué falta por decidir. Una sesión nueva
 | Entorno | Binario | Actualización OTA | Nube |
 |---------|---------|-------------------|------|
 | **Producción** (Hábitos, TestFlight) | `0.3.0 (3)`, tag `v0.3.0`, del 2026-11-24, con Sentry. Caduca hacia el **2027-02-22** | `0.5.0`, tag `v0.5.0`, del 2026-12-02, con la migración local de los hábitos de límite | `habitos`: al día hasta `20261130120000_limit_habits`, aplicada el 2026-12-02 |
-| **Desarrollo** (Hábitos Dev) | `0.3.0 (1)`, del 2026-11-24 | `0.5.0`, del 2026-12-02, desde la rama del PR 139 (el mismo código que salió en producción), con la migración local de los hábitos de límite | `habitos-dev`: al día hasta `20261130120000_limit_habits` |
+| **Desarrollo** (Hábitos Dev) | `0.3.0 (1)`, del 2026-11-24 | `0.5.0`, del 2026-12-02, desde la rama del PR 144, con la migración local de los objetivos semanales y las metas de límite | `habitos-dev`: al día hasta `20261202120000_limit_goals`, aplicada el 2026-12-02 |
 
 Las migraciones de la nube las aplica el usuario. Lo que dice esta tabla sobre ellas es lo último registrado: antes de publicar, compruébalo con `supabase migration list`.
 
@@ -17,7 +17,7 @@ La `0.5.0` llegó a los probadores el 2026-12-02 como actualización del binario
 
 ## Qué viene después
 
-1. **Límites en los objetivos semanales y las metas** ([ADR-0029](adr/0029-limites-en-los-objetivos-semanales-y-las-metas-con-el-mismo-tipo-que-los-habitos.md)): hechos en `main`, sin publicar. Salen por OTA, sin build. Antes de publicar en cada entorno hay que aplicar en su proyecto de Supabase la migración `20261202120000_limit_goals`. La OTA lleva una migración local que vuelve a crear `weekly_goals` y `long_term_goals`, así que no se puede deshacer.
+1. **Límites en los objetivos semanales y las metas** ([ADR-0029](adr/0029-limites-en-los-objetivos-semanales-y-las-metas-con-el-mismo-tipo-que-los-habitos.md)): hechos en `main` y publicados en Hábitos Dev el 2026-12-02, pendientes de probar allí. Salen por OTA, sin build. Antes de publicarlos en producción hay que aplicar en `habitos` la migración `20261202120000_limit_goals` y preparar la versión nueva con `node scripts/bump-version.mjs`. La OTA lleva una migración local que vuelve a crear `weekly_goals` y `long_term_goals`, así que no se puede deshacer.
 2. **Cambios generales en la aplicación:** por definir y debatir con el usuario.
 3. **Estadísticas** ([IDEA-06](ideas.md#idea-06-estadísticas)): por debatir. Si no necesitan una librería nativa de gráficos, pueden salir por OTA; si la necesitan, hace falta un build.
 4. **Ideas por debatir:** las propuestas sin decidir están en [ideas.md](ideas.md), que se revisa a medida que avanza el desarrollo.
