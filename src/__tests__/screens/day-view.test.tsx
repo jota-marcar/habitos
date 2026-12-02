@@ -279,6 +279,36 @@ describe("day view", () => {
     expect(doneNames()).toEqual(["Pasear"]);
   });
 
+  test("draws a thin line over the done group when both groups have habits (RF-12)", async () => {
+    await addBoolean("read", "Leer", "22:00");
+    await addBoolean("walk", "Pasear", "08:00");
+    await renderApp();
+    await screen.findByText("Pasear");
+    const order = () =>
+      screen
+        .getAllByTestId(/^habit-|^day-habits-(gap|group-line)$/)
+        .map((item) => item.props.testID as string);
+
+    // Nothing done: no line.
+    expect(screen.queryByTestId("day-habits-group-line")).toBeNull();
+
+    // A done habit, with a pending one above: the line goes right over it.
+    await fireEvent.press(screen.getByTestId("habit-walk"));
+    await waitForTheMove();
+    expect(order()).toEqual([
+      "habit-read",
+      "day-habits-gap",
+      "day-habits-group-line",
+      "habit-walk",
+    ]);
+
+    // Everything done: nothing above to separate it from.
+    await fireEvent.press(screen.getByTestId("habit-read"));
+    await waitForTheMove();
+    expect(doneNames()).toEqual(["Pasear", "Leer"]);
+    expect(screen.queryByTestId("day-habits-group-line")).toBeNull();
+  });
+
   test("still sorts the day if a synchronization overtakes the read (RF-12)", async () => {
     await addBoolean("read", "Leer", "22:00");
     await addBoolean("walk", "Pasear", "08:00");

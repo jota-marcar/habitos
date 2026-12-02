@@ -1,6 +1,6 @@
 // The list of a page of the main screen: the habits of a day (RF-12), the goals of a week (RF-46)
 // or the long-term goals in progress (RF-58). What is pending sits at the top and what is done at the bottom, with the free space
-// between them. An item that was done or undone slides to its group, after a pause in the taps.
+// between them and a thin line over the done group. An item that was done or undone slides to its group, after a pause in the taps.
 
 import { useEffect, type ComponentProps } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
@@ -138,6 +138,18 @@ function Separator() {
   );
 }
 
+// The line over the done group, across the whole row, so that it reads apart from the lines
+// between the rows when the groups meet (RF-12).
+function GroupLine({ testID }: { testID: string }) {
+  const colors = useColors();
+  return (
+    <View
+      testID={testID}
+      style={[styles.groupLine, { backgroundColor: colors.border }]}
+    />
+  );
+}
+
 export type ListScrollProps = Pick<
   ComponentProps<typeof ScrollView>,
   "simultaneousWith" | "onScroll"
@@ -165,14 +177,21 @@ export function TrackedList<T>({
     (entry) => itemOf(entry).color !== null,
   );
 
-  // A row with the line that separates it from the one above, unless it is the first of its
-  // group. The two groups are in the same container, so that a row that changes group keeps
-  // its view and slides from one place to the other.
-  const renderRow = (entry: T, index: number) => {
+  // A row with the line that separates it from the one above. The first done row carries the
+  // line over its group, if there are pending rows above it, and the first pending row carries
+  // none. The two groups are in the same container, so that a row that changes group keeps its
+  // view and slides from one place to the other, with its line.
+  const renderRow = (entry: T, index: number, group: "pending" | "done") => {
     const item = itemOf(entry);
+    const groupLine =
+      group === "done" && index === 0 && groups.pending.length > 0;
     return (
       <Animated.View key={item.id} layout={MOVE}>
-        {index === 0 ? null : <Separator />}
+        {groupLine ? (
+          <GroupLine testID={`${testID}-group-line`} />
+        ) : index === 0 ? null : (
+          <Separator />
+        )}
         <TrackedRow
           item={item}
           rowPrefix={rowPrefix}
@@ -200,9 +219,11 @@ export function TrackedList<T>({
       {/* A single list: with one per group, a row that changes group would be a new view,
           which appears in its place instead of sliding there. */}
       {[
-        ...groups.pending.map(renderRow),
+        ...groups.pending.map((entry, index) =>
+          renderRow(entry, index, "pending"),
+        ),
         <View key="gap" testID={`${testID}-gap`} style={styles.groupGap} />,
-        ...groups.done.map(renderRow),
+        ...groups.done.map((entry, index) => renderRow(entry, index, "done")),
       ]}
     </ScrollView>
   );
@@ -236,4 +257,5 @@ const styles = StyleSheet.create({
     height: StyleSheet.hairlineWidth,
     marginLeft: spacing.md,
   },
+  groupLine: { height: StyleSheet.hairlineWidth },
 });
