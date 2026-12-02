@@ -1,6 +1,6 @@
 // The list of a page of the main screen: the habits of a day (RF-12), the goals of a week (RF-46)
 // or the long-term goals in progress (RF-58). What is pending sits at the top and what is done at the bottom, with the free space
-// between them. An item that was done or undone slides to its group, after a pause in the taps.
+// between them and a thin line over the done group. An item that was done or undone slides to its group, after a pause in the taps.
 
 import { useEffect, type ComponentProps } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
@@ -138,6 +138,20 @@ function Separator() {
   );
 }
 
+// The line over the done group, across the whole row, so that it reads apart from the lines
+// between the rows when the groups meet (RF-12). It is a view of its own, and not part of the
+// first done row, so that it stays at the edge of the group while a row slides past it.
+function GroupLine({ testID }: { testID: string }) {
+  const colors = useColors();
+  return (
+    <Animated.View
+      testID={testID}
+      layout={MOVE}
+      style={[styles.groupLine, { backgroundColor: colors.border }]}
+    />
+  );
+}
+
 export type ListScrollProps = Pick<
   ComponentProps<typeof ScrollView>,
   "simultaneousWith" | "onScroll"
@@ -202,6 +216,10 @@ export function TrackedList<T>({
       {[
         ...groups.pending.map(renderRow),
         <View key="gap" testID={`${testID}-gap`} style={styles.groupGap} />,
+        // Only with something above to separate the done group from.
+        groups.pending.length > 0 && groups.done.length > 0 ? (
+          <GroupLine key="group-line" testID={`${testID}-group-line`} />
+        ) : null,
         ...groups.done.map(renderRow),
       ]}
     </ScrollView>
@@ -236,4 +254,5 @@ const styles = StyleSheet.create({
     height: StyleSheet.hairlineWidth,
     marginLeft: spacing.md,
   },
+  groupLine: { height: StyleSheet.hairlineWidth },
 });
