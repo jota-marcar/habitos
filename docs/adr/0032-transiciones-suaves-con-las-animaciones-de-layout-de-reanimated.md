@@ -1,6 +1,6 @@
 # ADR-0032: Transiciones suaves con las animaciones de layout de Reanimated
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado
 - **Fecha:** 2026-12-02
 
 ## Contexto
