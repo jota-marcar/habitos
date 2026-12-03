@@ -69,6 +69,16 @@ export const topGap = spacing.lg;
 
 export const radius = { sm: 8, md: 12, round: 999 } as const;
 
+/**
+ * The light theme of Google's sign-in button, which its branding guidelines fix: the only button
+ * of the interface whose colors are not the app's (see docs/arquitectura-sesion.md).
+ */
+export const GOOGLE_BUTTON_COLORS = {
+  fill: "#FFFFFF",
+  stroke: "#747775",
+  text: "#1F1F1F",
+} as const;
+
 /** The colors of the interface. A hook so that screens keep working if a light set returns. */
 export function useColors(): Colors {
   return COLORS;

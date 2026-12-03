@@ -146,22 +146,14 @@ export const mockGoogle = {
   revokeAccess: jest.fn(),
   hasPreviousSignIn: jest.fn(),
 };
-jest.mock("@react-native-google-signin/google-signin", () => {
-  const { createElement } = jest.requireActual("react");
-  const { Pressable } = jest.requireActual("react-native");
-  const GoogleSigninButton = (props: object) => createElement(Pressable, props);
-  GoogleSigninButton.Size = { Wide: 1 };
-  GoogleSigninButton.Color = { Light: "light" };
-  return {
-    // Read when used: the mock is created after this factory runs.
-    get GoogleSignin() {
-      return mockGoogle;
-    },
-    GoogleSigninButton,
-    isErrorWithCode: () => false,
-    statusCodes: {},
-  };
-});
+jest.mock("@react-native-google-signin/google-signin", () => ({
+  // Read when used: the mock is created after this factory runs.
+  get GoogleSignin() {
+    return mockGoogle;
+  },
+  isErrorWithCode: () => false,
+  statusCodes: {},
+}));
 
 export function session(
   provider: string,

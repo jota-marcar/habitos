@@ -63,7 +63,10 @@ describe("sign-in", () => {
     });
     await renderApp();
 
-    await fireEvent.press(await screen.findByTestId("sign-in-google"));
+    // The app draws Google's button, with the title its guidelines allow, in Spanish.
+    await fireEvent.press(
+      await screen.findByRole("button", { name: "Iniciar sesión con Google" }),
+    );
 
     await waitFor(() =>
       expect(mockAuth.signInWithIdToken).toHaveBeenCalledWith({
