@@ -17,10 +17,14 @@ La `0.6.0` llegó a los probadores el 2026-12-02 como actualización del binario
 
 ## Qué viene después
 
-1. **Publicar lo que ya está en `main`:** los hábitos puntuales ([ADR-0030](adr/0030-habitos-puntuales-como-habitos-con-una-columna-recurring.md)) y las estadísticas (sección 3.10 de la especificación, [ADR-0031](adr/0031-estadisticas-calculadas-en-el-dispositivo-sin-libreria-de-graficos.md)), fusionados y sin publicar. Los hábitos puntuales llevan la migración `20261202180000_one_off_habits`, que hay que aplicar en `habitos-dev` y en `habitos` antes de publicar la OTA, y una migración local, así que la OTA **no se puede deshacer**.
-2. **Transiciones suaves** ([ADR-0032](adr/0032-transiciones-suaves-con-las-animaciones-de-layout-de-reanimated.md)): en la rama `feat/transiciones-suaves`, sin fusionar.
-3. **Limpieza y pulido:** las funcionalidades están cerradas (hábitos, objetivos semanales, metas y estadísticas). Lo que queda es pulir lo hecho, sin funcionalidades nuevas.
-4. **Pendiente de la auditoría del 2026-11-22:** TypeScript más estricto (C5: `noUncheckedIndexedAccess` y `no-floating-promises`). Las otras 46 propuestas están resueltas.
+1. **Versión `0.7.0`, por OTA,** con los hábitos puntuales ([ADR-0030](adr/0030-habitos-puntuales-como-habitos-con-una-columna-recurring.md), PR [#147](https://github.com/jota-marcar/habitos/pull/147)), las estadísticas (sección 3.10 de la especificación, [ADR-0031](adr/0031-estadisticas-calculadas-en-el-dispositivo-sin-libreria-de-graficos.md), [#151](https://github.com/jota-marcar/habitos/pull/151)), las transiciones suaves ([ADR-0032](adr/0032-transiciones-suaves-con-las-animaciones-de-layout-de-reanimated.md), [#152](https://github.com/jota-marcar/habitos/pull/152)) y la pantalla de inicio de sesión rediseñada ([#154](https://github.com/jota-marcar/habitos/pull/154)). Desde `v0.6.0` no cambian `app.json`, `app.config.ts`, `package.json` ni `.gitignore`, y la huella coincide con la del build de desarrollo (comprobado el 2026-12-03), así que no hace falta un build. Lleva la migración de la nube `20261202180000_one_off_habits` y una migración local, así que la actualización **no se podrá deshacer**: cualquier fallo se corrige publicando otra hacia delante ([despliegue.md](despliegue.md#actualizaciones-con-una-migración-local)).
+   1. **En curso:** preparar la versión (`node scripts/bump-version.mjs`).
+   2. Aplicar `20261202180000_one_off_habits` en `habitos-dev` y comprobarlo con `supabase migration list --remote`.
+   3. Probarla en Hábitos Dev con `npm run update:dev` desde `main`: la migración local sobre los datos de la `0.6.0`, un hábito puntual y su sincronización, las estadísticas, las transiciones y el inicio de sesión.
+   4. Aplicar la migración en `habitos`, la de producción, y comprobarlo con `supabase migration list --remote=REF_PROD`.
+   5. Publicarla en producción con `npm run update:prod`.
+2. **Limpieza y pulido:** las funcionalidades están cerradas (hábitos, objetivos semanales, metas y estadísticas). Lo que queda es pulir lo hecho, sin funcionalidades nuevas.
+3. **Pendiente de la auditoría del 2026-11-22:** TypeScript más estricto (C5: `noUncheckedIndexedAccess` y `no-floating-promises`). Las otras 46 propuestas están resueltas.
 
 **Para el próximo build:** cambian la huella nativa, así que hacerlos antes bloquearía las OTA a los binarios instalados.
 
