@@ -466,7 +466,7 @@ describe("new habit", () => {
     expect(screen.queryByText("08:30")).toBeNull();
   });
 
-  test("the header has native buttons, with save highlighted (INC-11)", async () => {
+  test("the header has native buttons, with save highlighted (RF-52)", async () => {
     await openForm();
 
     const { left, right } = headerButtons();

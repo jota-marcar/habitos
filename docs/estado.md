@@ -2,7 +2,7 @@
 
 Qué hay publicado, qué viene ahora y qué falta por decidir. Una sesión nueva puede empezar por aquí. Se actualiza en el mismo Pull Request que cambia algo de lo que cuenta, y al publicar.
 
-**Última actualización:** 2026-12-02.
+**Última actualización:** 2026-12-03.
 
 ## Qué hay publicado
 
@@ -17,11 +17,10 @@ La `0.6.0` llegó a los probadores el 2026-12-02 como actualización del binario
 
 ## Qué viene después
 
-1. **Hábitos puntuales** ([ADR-0030](adr/0030-habitos-puntuales-como-habitos-con-una-columna-recurring.md)): en un Pull Request, sin publicar. Lleva la migración `20261202180000_one_off_habits`, que hay que aplicar en `habitos-dev` y en `habitos` antes de publicar la OTA, y una migración local, así que la OTA **no se puede deshacer**.
-2. **Cambios generales en la aplicación:** por definir y debatir con el usuario.
-3. **Estadísticas** ([IDEA-06](ideas.md#idea-06-estadísticas)): aprobadas el 2026-12-02, en la sección 3.10 de la especificación (RF-66 a RF-71). El porcentaje de cumplimiento con la pantalla (RF-66 a RF-70) está en un Pull Request, sin publicar; los patrones (RF-71), después, en otro. Sin librería de gráficos ni migraciones, así que salen por OTA ([ADR-0031](adr/0031-estadisticas-calculadas-en-el-dispositivo-sin-libreria-de-graficos.md)).
-4. **Ideas por debatir:** las propuestas sin decidir están en [ideas.md](ideas.md), que se revisa a medida que avanza el desarrollo.
-5. **Pendiente de la auditoría del 2026-11-22:** TypeScript más estricto (C5: `noUncheckedIndexedAccess` y `no-floating-promises`). Las otras 46 propuestas están resueltas.
+1. **Publicar lo que ya está en `main`:** los hábitos puntuales ([ADR-0030](adr/0030-habitos-puntuales-como-habitos-con-una-columna-recurring.md)) y las estadísticas (sección 3.10 de la especificación, [ADR-0031](adr/0031-estadisticas-calculadas-en-el-dispositivo-sin-libreria-de-graficos.md)), fusionados y sin publicar. Los hábitos puntuales llevan la migración `20261202180000_one_off_habits`, que hay que aplicar en `habitos-dev` y en `habitos` antes de publicar la OTA, y una migración local, así que la OTA **no se puede deshacer**.
+2. **Transiciones suaves** ([ADR-0032](adr/0032-transiciones-suaves-con-las-animaciones-de-layout-de-reanimated.md)): en la rama `feat/transiciones-suaves`, sin fusionar.
+3. **Limpieza y pulido:** las funcionalidades están cerradas (hábitos, objetivos semanales, metas y estadísticas). Lo que queda es pulir lo hecho, sin funcionalidades nuevas.
+4. **Pendiente de la auditoría del 2026-11-22:** TypeScript más estricto (C5: `noUncheckedIndexedAccess` y `no-floating-promises`). Las otras 46 propuestas están resueltas.
 
 **Para el próximo build:** cambian la huella nativa, así que hacerlos antes bloquearía las OTA a los binarios instalados.
 
@@ -31,15 +30,10 @@ La `0.6.0` llegó a los probadores el 2026-12-02 como actualización del binario
 
 ## Decisiones pendientes
 
-Aplazadas en su momento hasta que la app se abriera a más gente, cosa que ya ha pasado con los amigos en TestFlight:
-
 | Decisión | Recomendación | Dónde |
 |----------|---------------|-------|
-| Plan de Supabase | Revisado el 2026-11-23: seguir en Free con los amigos y pasar a Pro (desde 25 USD/mes) antes de la App Store. Free no tiene copias automáticas y pausa los proyectos tras 1 semana sin actividad | [ADR-0003](adr/0003-supabase-como-backend.md) |
-| Nonce del inicio de sesión con Google | Mantenerlo mientras sean amigos; revisarlo antes de la App Store | [ADR-0017](adr/0017-inicio-de-sesion-nativo-con-apple-y-google-y-sesion-en-el-llavero.md) |
+| Publicar en la App Store o quedarse en TestFlight | Por debatir: la app es para uso personal y de portfolio. En TestFlight cada build caduca a los 90 días, así que habría que hacer uno antes del 2027-02-22. La App Store pediría una política de privacidad (la app envía informes de errores anónimos a Sentry), revisar el inicio de sesión obligatorio y el nonce del inicio de sesión con Google, y valorar pasar Supabase a Pro (desde 25 USD/mes): Free no tiene copias automáticas y pausa los proyectos tras 1 semana sin actividad | [ADR-0003](adr/0003-supabase-como-backend.md), [ADR-0017](adr/0017-inicio-de-sesion-nativo-con-apple-y-google-y-sesion-en-el-llavero.md), [Riesgos](arquitectura.md#9-riesgos-conocidos) |
 | Purgar las filas borradas, ya vacías | No hace falta aún: ocupan poco y sin ellas un dispositivo antiguo no sabría qué se borró | [ADR-0009](adr/0009-sql-directo-y-migraciones-propias-en-la-capa-de-datos-local.md), [ADR-0023](adr/0023-vaciar-las-filas-borradas-y-hacer-definitivo-el-borrado.md) |
 | Mismo correo con Apple y con Google | Comprobar si da una sola cuenta. Con "Ocultar mi correo" de Apple serían dos | [ADR-0017](adr/0017-inicio-de-sesion-nativo-con-apple-y-google-y-sesion-en-el-llavero.md) |
-| Inicio de sesión obligatorio en la App Store | Revisarlo antes de enviarla | [Riesgos](arquitectura.md#9-riesgos-conocidos) |
-| Política de privacidad | Necesaria antes de la App Store: la app guarda datos de otras personas y envía informes de errores anónimos a Sentry | Sin escribir |
 
 **Huella nativa, comprobada el 2026-11-23:** la calculada en Windows con las variables de EAS coincide con la de los builds de desarrollo y de producción, hechos en macOS ([ADR-0020](adr/0020-actualizaciones-ota-con-eas-update-primero-en-desarrollo-y-despues-en-produccion.md)). `update:dev` y `update:prod` lo vuelven a comprobar antes de publicar.

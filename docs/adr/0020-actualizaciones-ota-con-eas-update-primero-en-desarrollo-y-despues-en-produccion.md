@@ -5,7 +5,7 @@
 
 ## Contexto
 
-- Desde el 2026-11-19 la aplicación la usan en TestFlight el usuario y unos amigos. Cada incidencia del testeo que se corrige ([incidencias-del-testeo.md](../incidencias-del-testeo.md)) solo les llega con un build nuevo, aunque sea un cambio solo de JavaScript, como lo fueron las ocho primeras.
+- Desde el 2026-11-19 la aplicación la usan en TestFlight el usuario y unos amigos. Cada incidencia del testeo que se corrige solo les llega con un build nuevo, aunque sea un cambio solo de JavaScript, como lo fueron las ocho primeras.
 - Los builds de iOS en EAS son limitados (15 en el plan gratuito), y cada uno pasa por la compilación y por TestFlight ([ADR-0002](0002-expo-como-plataforma.md)).
 - La [arquitectura](../arquitectura.md#8-entornos-y-publicación) preveía desde el principio que los cambios de JavaScript llegarían a producción con EAS Update, pero `expo-updates` no se instaló en el primer build de producción.
 - Una actualización que llega a todos los probadores a la vez también les lleva cualquier fallo a la vez: el usuario quiere probarla antes que nadie.

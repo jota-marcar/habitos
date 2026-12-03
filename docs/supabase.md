@@ -19,7 +19,7 @@ Hay dos proyectos de Supabase, uno por entorno ([ADR-0008](adr/0008-variantes-de
 | Entorno | Nombre del proyecto | Para qué |
 |---------|---------------------|----------|
 | Desarrollo | `habitos-dev` | La variante Hábitos Dev. Las migraciones nuevas se aplican aquí primero |
-| Producción | `habitos` | La variante Hábitos de TestFlight y la App Store |
+| Producción | `habitos` | La variante Hábitos de TestFlight |
 
 ## 1. Crear los dos proyectos (una sola vez)
 
