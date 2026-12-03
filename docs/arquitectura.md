@@ -259,7 +259,7 @@ Decisiones del modelo:
 ### Estadísticas
 
 1. La pantalla es un modal, como Ajustes. Al abrirse lee de la base local los hábitos, sus versiones y sus registros desde el primer día de cualquier hábito hasta ayer, sin caché, y vuelve a leerlos si una sincronización trae cambios ([ADR-0031](adr/0031-estadisticas-calculadas-en-el-dispositivo-sin-libreria-de-graficos.md)). Cambiar de periodo o de color no lee nada: se vuelve a calcular en memoria (`ui/use-statistics.ts`).
-2. El dominio (`domain/statistics.ts`) recorre los días terminados del periodo y decide, con las mismas reglas que la vista del día, qué hábitos tocaban y cuáles se cumplieron (`dueDays`). La regla de un hábito en un día es `habitOnDay` (`domain/day.ts`), la misma que usa `habitsForDay`, así que un cambio en ella cambia a la vez la lista y las estadísticas. Los registros se agrupan por hábito y por día una sola vez. Con esos días calcula los porcentajes de todos, de cada color, de cada hábito y de cada día de la semana (`statisticsOf`, RF-67 a RF-70). Los patrones de las últimas 12 semanas (RF-71) llegarán en otro Pull Request.
+2. El dominio (`domain/statistics.ts`) recorre los días terminados del periodo y decide, con las mismas reglas que la vista del día, qué hábitos tocaban y cuáles se cumplieron (`dueDays`). La regla de un hábito en un día es `habitOnDay` (`domain/day.ts`), la misma que usa `habitsForDay`, así que un cambio en ella cambia a la vez la lista y las estadísticas. Los registros se agrupan por hábito y por día una sola vez. Con esos días calcula los porcentajes de todos, de cada color, de cada hábito y de cada día de la semana (`statisticsOf`, RF-67 a RF-70).
 3. Las barras por día de la semana son vistas propias, sin librería de gráficos, así que las estadísticas salen por OTA.
 
 ### Recordatorios
@@ -291,7 +291,7 @@ Primero baja y después sube, tabla a tabla, y gana el último cambio en llegar 
 | Entorno | Aplicación | Uso | Backend |
 |---------|------------|-----|---------|
 | Desarrollo | Hábitos Dev (`com.jotamarcar.habitos.dev`) | Development build en el iPhone, conectado al servidor de desarrollo del PC por wifi | Proyecto Supabase de desarrollo |
-| Producción | Hábitos (`com.jotamarcar.habitos`) | Build de producción distribuido por TestFlight (y, más adelante, la App Store) | Proyecto Supabase de producción |
+| Producción | Hábitos (`com.jotamarcar.habitos`) | Build de producción distribuido por TestFlight | Proyecto Supabase de producción |
 
 - Cada entorno es una variante de la aplicación con su propio nombre, identificador y scheme, así que las dos conviven en el mismo iPhone sin compartir datos ([ADR-0008](adr/0008-variantes-de-desarrollo-y-produccion.md)).
 - La variante la decide `APP_VARIANT`, que fija cada perfil de `eas.json`. Si falta, es desarrollo; un valor desconocido detiene la compilación.

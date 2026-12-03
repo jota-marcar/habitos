@@ -8,7 +8,15 @@ Una aplicación móvil para registrar cada día qué hábitos se han cumplido.
 
 El problema que resuelve no es la falta de motivación, sino el **olvido**: con el ajetreo diario se pasan cosas que uno quiere hacer. Apuntar lo que se hace genera conciencia, y los recordatorios evitan que se olvide.
 
-La aplicación empezó por los hábitos diarios, que fueron su MVP. Se ha ampliado con los objetivos semanales (ver [3.8](#38-objetivos-semanales)) y con las metas a largo plazo (ver [3.9](#39-metas)), los tres horizontes de la [visión a futuro](#6-visión-a-futuro-tres-horizontes). Las estadísticas (ver [3.10](#310-estadísticas)) devuelven lo registrado en los hábitos.
+La aplicación empezó por los hábitos diarios, que fueron su MVP. Se ha ampliado con los objetivos semanales (ver [3.8](#38-objetivos-semanales)) y con las metas a largo plazo (ver [3.9](#39-metas)), los tres horizontes de la aplicación. Las estadísticas (ver [3.10](#310-estadísticas)) devuelven lo registrado en los hábitos.
+
+Cada horizonte es una página de la pantalla principal (RF-33) y responde a una pregunta distinta:
+
+| Horizonte | Parte | Pregunta | Para qué sirve | Ejemplo |
+|-----------|-------|----------|----------------|---------|
+| Diario | **Hábitos** | ¿Qué hago hoy? | Mantener un orden en el día | Tomar el sol, leer 20 minutos |
+| Corto plazo | **Objetivos semanales** | ¿Cómo voy esta semana? | Ver el progreso de la semana | Dedicar 5 horas a proyectos personales |
+| Largo plazo | **Metas** | ¿Hacia dónde voy? | Mantener el foco y no desviarse del camino | Correr una media maratón, terminar una aplicación antes de una fecha |
 
 ### Principios
 
@@ -81,7 +89,7 @@ La aplicación empezó por los hábitos diarios, que fueron su MVP. Se ha amplia
 | **Ritmo** | `pace` | Lo que debería llevar acumulado a estas alturas una meta de cantidad para conseguirla a tiempo avanzando cada día lo mismo. En una meta de límite, lo que podría llevar consumido a estas alturas sin pasarse, gastando cada día lo mismo. |
 | **Aviso de metas** | `LongTermGoalDigest` | Aviso a una hora fija de la semana que nombra las metas que van por detrás de su ritmo, las de límite que han consumido de más o a las que les queda poco. |
 | **Aviso final** | `finalNotice` | Aviso que pide abrir la aplicación cuando los recordatorios ya preparados están a punto de acabarse. |
-| **Estadísticas** | `statistics` | Pantalla que muestra cuánto se cumplen los hábitos y los patrones que hay en lo registrado. Se abre desde el menú. |
+| **Estadísticas** | `statistics` | Pantalla que muestra cuánto se cumplen los hábitos. Se abre desde el menú. |
 | **Día que toca** | `dueDay` | Día terminado en que un hábito aparece en la vista del día y está en sus días programados. Es lo que cuentan las estadísticas. |
 | **Porcentaje de cumplimiento** | `completionRate` | De los días que tocan de uno o varios hábitos en un periodo, la parte en que se cumplieron. |
 | **Periodo** | `period` | Días que abarcan las estadísticas: los últimos 30, los últimos 90 o todos. |
@@ -118,7 +126,7 @@ La aplicación tiene una sola pantalla principal, con una página por horizonte:
 - **RF-31.** Al deslizar hacia abajo desde la fecha, o desde la lista cuando ya está arriba del todo, se despliega el **calendario** desde arriba (RF-18). Se cierra deslizándolo hacia arriba o tocando fuera de él.
 - **RF-32.** Al deslizar hacia arriba desde la franja se despliega el **menú** desde abajo. Se cierra deslizándolo hacia abajo o tocando fuera de él. Tiene tres opciones, cada una con su icono, y son las mismas en todos los horizontes:
   - **Crear**, que crea un elemento del horizonte que se esté viendo. En Hábitos crea un hábito (RF-06); en Objetivos semanales, un objetivo (RF-42), y en Metas, una meta (RF-55).
-  - **Estadísticas**, con el cumplimiento de los hábitos y sus patrones (3.10).
+  - **Estadísticas**, con el cumplimiento de los hábitos (3.10).
   - **Ajustes**, con las opciones de la cuenta (RF-03, RF-04) y las del aviso de pendientes (RF-37).
 - **RF-33.** Deslizar el recuadro hacia la izquierda o hacia la derecha cambia de horizonte. El orden es Hábitos, Objetivos semanales y Metas, y el carrusel termina en sus extremos.
   - Solo se desplaza el recuadro. El título no se mueve: el anterior desaparece y aparece el nuevo a medida que avanza el desplazamiento.
@@ -173,7 +181,7 @@ La aplicación tiene una sola pantalla principal, con una página por horizonte:
 
   Un hábito puntual funciona como uno recurrente en su día, con sus recordatorios y en el aviso de pendientes. Si no se cumple, se queda en su día como no cumplido y no pasa al siguiente.
 
-- **RF-07.** *Retirado.* Los hábitos se gestionan desde un día en que tocan (RF-08). El listado de todos los hábitos queda fuera del alcance (sección 4).
+- **RF-07.** *Retirado.* Los hábitos se gestionan desde un día en que tocan (RF-08). No hay un listado de todos los hábitos, independiente del día.
 - **RF-08.** El usuario puede editar cualquier dato de un hábito salvo el tipo y la repetición. Se edita desde sus opciones (RF-34), en cualquier día en que aparezca: pasado, actual o futuro.
   - Un hábito puntual conserva su día: el formulario no muestra los días programados, sino la línea que lo indica (RF-06). Cuando su día ha pasado, ya no se edita.
 - **RF-52.** Un formulario de hábito, objetivo o meta con cambios sin guardar no se cierra por accidente: tanto el botón de cancelar (✕) como el gesto de deslizarlo hacia abajo piden confirmación ("Seguir editando" o "Descartar"). Sin cambios, se cierra directamente. Un selector de hora abierto cuenta como cambio, porque al guardar se añadiría su hora (RF-22).
@@ -294,7 +302,7 @@ Es la pantalla principal de la aplicación (ver 3.1).
 
 ### 3.8 Objetivos semanales
 
-Un objetivo semanal se mide por la semana completa, de lunes a domingo: cuenta lo mismo si se hace en un día o en cinco. Por ahora es independiente de los hábitos.
+Un objetivo semanal se mide por la semana completa, de lunes a domingo: cuenta lo mismo si se hace en un día o en cinco. Es lo que sirve para lo que se quiere hacer varias veces por semana sin días fijos ("3 veces por semana"). Es independiente de los hábitos.
 
 - **RF-42.** El usuario puede crear un objetivo semanal con estos datos:
 
@@ -344,7 +352,7 @@ Un objetivo semanal se mide por la semana completa, de lunes a domingo: cuenta l
 
 ### 3.9 Metas
 
-Una meta es algo que el usuario quiere conseguir antes de una fecha límite, a largo plazo: correr una media maratón, leer 24 libros en el año. Sirve para no perder de vista hacia dónde se va, no para el registro diario. Por ahora es independiente de los hábitos y de los objetivos semanales.
+Una meta es algo que el usuario quiere conseguir antes de una fecha límite, a largo plazo: correr una media maratón, leer 24 libros en el año. Sirve para no perder de vista hacia dónde se va, no para el registro diario. Es independiente de los hábitos y de los objetivos semanales.
 
 - **RF-55.** El usuario puede crear una meta con estos datos:
 
@@ -403,7 +411,7 @@ Una meta es algo que el usuario quiere conseguir antes de una fecha límite, a l
 
 ### 3.10 Estadísticas
 
-Las estadísticas devuelven lo registrado: cuánto se cumplen los hábitos y qué patrones hay en ello, para que apuntar sirva también para darse cuenta. Por ahora solo tratan los hábitos; los objetivos semanales y las metas ya muestran su progreso en su página.
+Las estadísticas devuelven lo registrado: cuánto se cumplen los hábitos, para que apuntar sirva también para darse cuenta. Solo tratan los hábitos; los objetivos semanales y las metas ya muestran su progreso en su página.
 
 - **RF-66.** Las estadísticas se abren desde el menú (RF-32), en cualquier horizonte, y se cierran como Ajustes. Su título es "Estadísticas".
 - **RF-67.** El **porcentaje de cumplimiento** es la parte de los **días que tocan** en que el hábito se cumplió.
@@ -416,88 +424,13 @@ Las estadísticas devuelven lo registrado: cuánto se cumplen los hábitos y qu�
   - Si en el periodo no hay ningún día que toque, en lugar del porcentaje se indica que aún no hay días terminados.
 - **RF-68.** Arriba de la pantalla, una fila con tres opciones elige el **periodo**: "30 días", "90 días" y "Todo". Los periodos acaban el día anterior al actual, el último día terminado: "30 días" son los 30 días hasta ayer, y "Todo", desde el primer día de cualquier hábito. La opción elegida se distingue del resto.
   - Las estadísticas se abren siempre con "30 días": el mes reciente es lo que más dice de cómo se va, y un porcentaje de todo el historial apenas se mueve.
-  - El periodo se aplica a todo lo que muestra la pantalla, también al detalle de un hábito (RF-70), salvo a los patrones (RF-71).
+  - El periodo se aplica a todo lo que muestra la pantalla, también al detalle de un hábito (RF-70).
 - **RF-69.** Debajo del periodo, la pantalla muestra:
   - **El porcentaje de cumplimiento de todos los hábitos** del periodo, en grande (RF-67).
-  - **Una fila con los colores** de los hábitos que cuentan en el periodo, en el orden de la paleta (RF-06). Al tocar un color, el porcentaje, la lista y los patrones pasan a ser solo los de los hábitos de ese color, y el color tocado se distingue. Tocar otro color cambia a ese, y tocar el elegido vuelve a todos los hábitos, como al elegir el color de un hábito (RF-06). Si ningún hábito tiene color, la fila no aparece. Al cambiar de periodo, si el color elegido ya no tiene hábitos que cuenten, se vuelve a todos.
+  - **Una fila con los colores** de los hábitos que cuentan en el periodo, en el orden de la paleta (RF-06). Al tocar un color, el porcentaje y la lista pasan a ser solo los de los hábitos de ese color, y el color tocado se distingue. Tocar otro color cambia a ese, y tocar el elegido vuelve a todos los hábitos, como al elegir el color de un hábito (RF-06). Si ningún hábito tiene color, la fila no aparece. Al cambiar de periodo, si el color elegido ya no tiene hábitos que cuenten, se vuelve a todos.
   - **La lista de hábitos** que cuentan, cada uno con su color (RF-13) y su porcentaje. Va del porcentaje más bajo al más alto, para que primero se vea lo que pide atención, y a igualdad, por el nombre (RF-65). Un hábito archivado lo indica con una palabra discreta: "archivado".
   - Los hábitos puntuales cuentan en el porcentaje de todos y en el de su color, pero no aparecen en la lista: son tareas de un día, y llenarían la lista de porcentajes de 0 o de 100.
-  - **Los patrones** (RF-71).
   - Si no hay ningún hábito, la pantalla indica que todavía no hay ninguno y cómo crear uno, como la página de Hábitos.
 - **RF-70.** Al tocar un hábito de la lista se despliega su detalle desde abajo, como sus opciones (RF-34), y se cierra igual. Muestra:
   - su nombre y su porcentaje de cumplimiento en el periodo, con las veces en que se basa (RF-67);
-  - una barra por día de la semana, de lunes a domingo, con el porcentaje de ese día de la semana. Un día de la semana sin días que toquen en el periodo se deja vacío y atenuado, sin porcentaje;
-  - sus patrones (RF-71).
-- **RF-71.** Los **patrones** señalan lo que se repite en lo registrado. Se buscan siempre en las **últimas 12 semanas** (los 84 días terminados hasta ayer), sea cual sea el periodo elegido: hacen falta varias semanas para ver una regularidad, y un periodo de 30 días solo tiene 4 de cada día de la semana. La sección lo indica: "En las últimas 12 semanas". Solo se dice lo que tiene suficientes días detrás, porque un patrón falso haría desconfiar de los verdaderos. Hay tres tipos:
-  - **Día flojo de un hábito:** un día de la semana en que un hábito recurrente sin archivar se cumple bastante menos que el resto. Hacen falta al menos 4 días que toquen ese día de la semana, al menos 3 de ellos sin cumplir, y que su porcentaje quede al menos 30 puntos por debajo del de los demás días del hábito. Si hay varios, solo se indica el que más se aleja; a igualdad, el primero de la semana. Dice cuántas veces se cumplió: "Leer se te resiste los martes: 2 de 8". En un hábito de límite dice cuántas veces se pasó: "Dulces se te resiste los sábados: te pasaste 5 de 8".
-  - **Día flojo en general:** un día de la semana en que el conjunto de los hábitos que se ven (todos o los de un color, RF-69) se cumple bastante menos que el resto. Hacen falta al menos 8 días que toquen ese día de la semana, contando todos los hábitos, y que su porcentaje quede al menos 20 puntos por debajo del de los demás días. Como en el anterior, solo el que más se aleja: "Los domingos cumples menos: 45 % frente a 80 %". No aparece en el detalle de un hábito, donde ya está su día flojo.
-  - **Tendencia de un hábito:** un hábito recurrente sin archivar que en las últimas 4 semanas se cumple bastante más o bastante menos que en las 8 anteriores. Hacen falta al menos 8 días que toquen en cada tramo y una diferencia de al menos 25 puntos: "Meditar ha bajado del 90 % al 60 % en las últimas 4 semanas", o "Correr ha subido del 40 % al 85 %". Se indica también la subida, para que los patrones no sean solo malas noticias.
-  - Se muestran como mucho 5, de mayor a menor diferencia de puntos; a igualdad, primero el día flojo en general y después por el nombre del hábito. En el detalle de un hábito, solo los suyos.
-  - Si ningún hábito de los que se ven tiene aún 4 semanas de días terminados, la sección indica que aún no hay datos suficientes para encontrar patrones. Si los hay, pero no se encuentra ninguno, indica que no hay ningún patrón destacable.
-  - Como los avisos (RF-63), los patrones informan sin culpabilizar: describen lo que pasó, sin consejos ni reproches.
-
-## 4. Fuera del alcance
-
-Funcionalidades descartadas por ahora, en orden aproximado de interés:
-
-1. Más estadísticas (3.10): rachas, calendario de actividad, gráficos de cantidad, estadísticas de los objetivos semanales y de las metas, y avisos con los patrones. Los patrones que dependen de la hora ("lo haces tarde") necesitarían guardar a qué hora se apunta cada registro, y hoy no se guarda.
-2. Widget en la pantalla de inicio para marcar hábitos.
-3. Más tipos de frecuencia en los hábitos. "3 veces por semana" se cubre con un objetivo semanal (ver [3.8](#38-objetivos-semanales)), y una tarea de un día, con un hábito puntual (RF-06).
-4. Tareas que pasan al día siguiente hasta que se hacen. Un hábito puntual sin cumplir se queda en su día (RF-06): arrastrarlo sería una lista de tareas, otro concepto.
-5. Más tipos de hábito, de objetivo semanal y de meta. Un límite de 0 ("no fumar") también queda fuera: es un sí o no en negativo y merece su propio diseño (RF-64).
-6. Reordenar manualmente los hábitos.
-7. Automatizaciones (registrar hábitos sin intervención del usuario).
-8. Compartir o comparar hábitos con amigos.
-9. Reloj inteligente.
-10. Reactivar un hábito archivado conservando su historial. Hoy se crea un hábito nuevo (RF-10).
-11. Un listado de todos los hábitos, independiente del día. Solo haría falta si aparecen acciones que no encajan en las opciones de un hábito (RF-34), como reactivar archivados o reordenar.
-12. Pasar al día anterior o al siguiente sin abrir el calendario.
-13. Accesibilidad con lector de pantalla (VoiceOver): acciones equivalentes a los gestos para quien no puede verlos.
-14. Carrusel circular: que al deslizar desde el último horizonte se vuelva al primero (RF-33).
-15. Un tutorial que explique los gestos de la aplicación, también el paso entre horizontes.
-16. Hitos intermedios en las metas: pasos que se van cumpliendo hasta conseguirla (RF-55).
-17. Vincular las metas con hábitos y objetivos semanales (ver [Vínculo entre horizontes](#vínculo-entre-horizontes)).
-
-## 5. Preguntas abiertas
-
-Puntos a decidir antes de implementar la parte correspondiente. Ahora mismo no queda ninguno: los últimos, si la cuenta es obligatoria y qué pasa con los datos del dispositivo al iniciar y cerrar sesión, se resolvieron en RF-01, RF-03 y RF-38.
-
-## 6. Visión a futuro: tres horizontes
-
-> **Los tres horizontes ya tienen sus requisitos:** los hábitos en las secciones 3.1 a 3.7, los objetivos semanales en la [3.8](#38-objetivos-semanales) y las metas en la [3.9](#39-metas). Lo que sigue siendo solo una idea es el vínculo entre ellos, que se concretará cuando el desarrollo avance.
-
-La aplicación podría organizarse en tres partes, una por cada horizonte de tiempo. Cada una responde a una pregunta distinta:
-
-| Horizonte | Parte | Pregunta | Para qué sirve | Ejemplo |
-|-----------|-------|----------|----------------|---------|
-| Diario | **Hábitos** | ¿Qué hago hoy? | Mantener un orden en el día | Tomar el sol, leer 20 minutos |
-| Corto plazo | **Objetivos semanales** | ¿Cómo voy esta semana? | Ver el progreso de la semana | Dedicar 5 horas a proyectos personales |
-| Largo plazo | **Metas** | ¿Hacia dónde voy? | Mantener el foco y no desviarse del camino | Correr una media maratón, terminar una aplicación antes de una fecha |
-
-### Hábitos
-
-Es lo que define el MVP (secciones 3.1 a 3.7) y la base de las otras dos partes. Se empieza por aquí.
-
-### Objetivos semanales
-
-Definidos en la sección [3.8](#38-objetivos-semanales).
-
-### Metas
-
-Definidas en la sección [3.9](#39-metas).
-
-### Vínculo entre horizontes
-
-Los tres horizontes podrían relacionarse: una meta se consigue con objetivos semanales y hábitos (la media maratón se prepara corriendo varias veces por semana). Vincularlos daría sentido al registro diario, porque mostraría **para qué** se hace cada cosa. El vínculo sería opcional. Es una idea valorada, pendiente de definir.
-
-### Puntos a tener en cuenta
-
-- **Estructura.** Cada horizonte es una página de la pantalla principal, y se pasa de una a otra deslizando hacia los lados (RF-33). Todas siguen la estructura de la sección 3.1: arriba el periodo (el día, la semana…), en el centro el recuadro con la lista y debajo el menú, cuya opción "Crear" crearía un elemento del horizonte que se esté viendo.
-- **Recordatorios en cada horizonte.** Siguiendo el principio de que el recordatorio es el punto fuerte, cada parte podría tener los suyos: a una hora para los hábitos, de progreso para la semana ("llevas 2 de 5 horas y es jueves") y de cuenta atrás para el largo plazo ("quedan 40 días").
-- **Minimalismo.** Cada parte nueva tendrá que justificar su presencia cuando llegue, como cualquier otra funcionalidad.
-- **Visión del producto.** Hoy el problema que se resuelve es el olvido. Con los tres horizontes se ampliaría a no perder de vista lo que uno quiere hacer, hoy, esta semana y a largo plazo. Si se adopta, habrá que revisar la sección 1.
-- **Nombres.** La tercera parte se llama "Metas" por ser una palabra corta, para títulos. Por eso la cantidad que hay que alcanzar, que antes se llamaba "meta", pasó a llamarse "cantidad" (ver el glosario).
-
-### Preguntas abiertas
-
-- ¿Cómo se vinculan los horizontes y qué se ve de ese vínculo?
+  - una barra por día de la semana, de lunes a domingo, con el porcentaje de ese día de la semana. Un día de la semana sin días que toquen en el periodo se deja vacío y atenuado, sin porcentaje.

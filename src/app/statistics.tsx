@@ -1,7 +1,7 @@
 // The statistics (RF-66 to RF-70): how much the habits are done. At the top, the period
 // (RF-68); under it, the completion rate of every habit, the colors to see only the habits of
 // one and the list of the habits, from the lowest rate to the highest (RF-69). Touching a habit
-// opens its detail from the bottom (RF-70). The patterns (RF-71) come later.
+// opens its detail from the bottom (RF-70).
 
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";

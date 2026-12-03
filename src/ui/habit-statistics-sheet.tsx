@@ -1,6 +1,6 @@
 // The detail of a habit in the statistics (RF-70), in a sheet from the bottom like its options
 // (RF-34): its name, its completion rate in the period and a bar for each day of the week, drawn
-// with plain views (ADR-0031). Its patterns (RF-71) come later.
+// with plain views (ADR-0031).
 
 import { StyleSheet, Text, View } from "react-native";
 

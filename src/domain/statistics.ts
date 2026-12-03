@@ -1,7 +1,6 @@
 // The statistics (RF-66 to RF-70): how much the habits are done in a period. They count the
 // due days of each habit: the finished days on which it is shown in the day view and is
-// scheduled, decided with the same rule as the day view (ADR-0031). The patterns (RF-71) come
-// later.
+// scheduled, decided with the same rule as the day view (ADR-0031).
 
 import {
   addDays,
